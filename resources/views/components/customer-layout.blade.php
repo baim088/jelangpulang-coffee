@@ -2,204 +2,219 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>{{ $title ?? 'JelangPulang — Satu gelas sebelum arah pulang' }}</title>
-    
-    <!-- Fonts & Icons -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ $title ?? 'JelangPulang - Satu gelas sebelum arah pulang' }}</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Kept temporarily for unrevamped child Blade views; remove once all views use unified SVG icons --}}
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-    
-    <!-- Alpine.js & Tailwind -->
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#612b0f",
-                        "primary-container": "#7e4124",
-                        "on-primary": "#ffffff",
-                        "on-primary-container": "#ffb393",
-                        secondary: "#89511c",
-                        "secondary-container": "#ffb376",
-                        "on-secondary-container": "#79430e",
-                        "secondary-fixed": "#ffdcc3",
-                        surface: "#fdf9f4",
-                        "surface-bright": "#fdf9f4",
-                        "surface-container": "#f1ede8",
-                        "surface-container-low": "#f7f3ee",
-                        "surface-container-high": "#ebe8e3",
-                        "surface-container-highest": "#e6e2dd",
-                        "surface-container-lowest": "#ffffff",
-                        "on-surface": "#1c1c19",
-                        "on-surface-variant": "#53433d",
-                        outline: "#86736c",
-                        "outline-variant": "#d8c2b9",
-                        error: "#ba1a1a",
-                        "error-container": "#ffdad6"
-                    },
-                    fontFamily: {
-                        display: ["'Barlow Condensed'", "sans-serif"],
-                        headline: ["'Barlow Condensed'", "sans-serif"],
-                        body: ["'Fira Sans'", "sans-serif"],
-                        price: ["'Barlow Condensed'", "sans-serif"]
-                    }
-                }
-            }
-        };
-    </script>
     <style>
         [x-cloak] { display: none !important; }
-        .font-price { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
-        .font-headline { font-family: 'Barlow Condensed', sans-serif; }
     </style>
 </head>
-<body class="bg-surface font-body text-on-surface antialiased flex flex-col min-h-screen">
+<body class="bg-cream-100 font-body text-ink antialiased flex flex-col min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-coffee-800 focus:text-surface focus:text-sm focus:font-semibold">
+        Lewati ke konten utama
+    </a>
 
-    <!-- Top Navigation Bar -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(92,35,8,0.06)]">
-        <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-            <!-- Brand Logo -->
-            <a href="{{ route('home') }}" class="flex items-center gap-2 group">
-                <img src="{{ asset('images/logo.png') }}" alt="JELANGPULANG" class="h-11 w-auto object-contain">
-                <span class="sr-only">JELANGPULANG</span>
+    <header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-beige-200 shadow-card">
+        <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="inline-flex items-center min-h-11 rounded-lg">
+                <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-10 sm:h-11 w-auto object-contain">
             </a>
 
-            <!-- Nav Links (Desktop) -->
-            <nav class="hidden md:flex items-center gap-6">
-                <a href="{{ route('home') }}" class="text-sm font-semibold {{ request()->routeIs('home') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary transition-colors' }}">
+            <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
+                <a href="{{ route('home') }}"
+                   @if(request()->routeIs('home')) aria-current="page" @endif
+                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
                     Beranda
                 </a>
-                <a href="{{ route('catalog.index') }}" class="text-sm font-semibold {{ request()->routeIs('catalog.*') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary transition-colors' }}">
+                <a href="{{ route('catalog.index') }}"
+                   @if(request()->routeIs('catalog.*')) aria-current="page" @endif
+                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
                     Katalog Menu
                 </a>
-                <a href="{{ route('about') }}" class="text-sm font-semibold {{ request()->routeIs('about') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary transition-colors' }}">
+                <a href="{{ route('about') }}"
+                   @if(request()->routeIs('about')) aria-current="page" @endif
+                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
                     Tentang Kami
                 </a>
-                <a href="{{ route('contact') }}" class="text-sm font-semibold {{ request()->routeIs('contact') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary transition-colors' }}">
+                <a href="{{ route('contact') }}"
+                   @if(request()->routeIs('contact')) aria-current="page" @endif
+                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
                     Kontak
                 </a>
                 @if(auth()->check() && auth()->user()->role === 'user')
-                    <a href="{{ route('order.history') }}" class="text-sm font-semibold {{ request()->routeIs('order.history') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary transition-colors' }}">
+                    <a href="{{ route('order.history') }}"
+                       @if(request()->routeIs('order.history')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('order.history') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
                         Riwayat Pesanan
                     </a>
                 @endif
             </nav>
 
-            <!-- Actions (Cart & Auth) -->
-            <div class="flex items-center gap-3">
-                <!-- Cart Icon Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
                 @php $cartCount = app(\App\Services\CartService::class)->count(); @endphp
-                <a href="{{ route('cart.index') }}" class="relative p-2.5 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors flex items-center justify-center text-primary" title="Lihat Keranjang">
-                    <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+                <a href="{{ route('cart.index') }}"
+                   aria-label="Lihat keranjang belanja ({{ $cartCount }} item)"
+                   class="relative min-h-11 min-w-11 px-2.5 rounded-full bg-cream-100 hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none inline-flex items-center justify-center text-coffee-800">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                        <path d="M3 6h18" />
+                        <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
                     @if($cartCount > 0)
-                        <span class="absolute -top-1 -right-1 px-2 py-0.5 rounded-full bg-secondary text-white text-[11px] font-bold font-headline shadow-sm animate-pulse">
+                        <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 rounded-full bg-coffee-800 text-surface text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
                             {{ $cartCount }}
                         </span>
                     @endif
                 </a>
 
-                <!-- Auth Info with User Dropdown -->
                 @auth
-                    <div x-data="{ openDropdown: false }" class="relative pl-2 border-l border-outline-variant/40">
-                        <!-- Dropdown Trigger Button -->
-                        <button type="button" @click="openDropdown = !openDropdown" 
-                                class="flex items-center gap-2 p-1.5 rounded-full hover:bg-surface-container transition-all focus:outline-none">
-                            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-sm shadow-sm">
+                    <div x-data="{ openDropdown: false }" @keydown.escape.window="openDropdown = false" class="relative pl-2 border-l border-beige-200">
+                        <button type="button"
+                                @click="openDropdown = !openDropdown"
+                                :aria-expanded="openDropdown.toString()"
+                                aria-haspopup="true"
+                                aria-label="Menu akun {{ auth()->user()->name }}"
+                                class="min-h-11 min-w-11 flex items-center gap-2 px-1.5 py-1 rounded-full hover:bg-cream-100 active:bg-beige-200 transition-colors motion-reduce:transition-none">
+                            <span class="w-8 h-8 rounded-full bg-coffee-800 text-surface flex items-center justify-center font-heading font-semibold text-sm shrink-0">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                            </div>
-                            <div class="hidden sm:flex flex-col text-left">
-                                <span class="text-xs font-semibold text-primary truncate max-w-[120px]">{{ auth()->user()->name }}</span>
-                                <span class="text-[10px] text-on-surface-variant capitalize leading-none">{{ auth()->user()->role }}</span>
-                            </div>
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant transition-transform" :class="openDropdown ? 'rotate-180' : ''">expand_more</span>
+                            </span>
+                            <span class="hidden sm:flex flex-col text-left">
+                                <span class="text-xs font-semibold text-coffee-950 truncate max-w-[120px]">{{ auth()->user()->name }}</span>
+                                <span class="text-[11px] text-ink-secondary capitalize leading-tight">{{ auth()->user()->role }}</span>
+                            </span>
+                            <svg class="w-4 h-4 text-ink-secondary transition-transform motion-reduce:transition-none" :class="openDropdown ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
                         </button>
 
-                        <!-- Dropdown Menu Box -->
-                        <div x-cloak x-show="openDropdown" @click.away="openDropdown = false"
+                        <div x-cloak
+                             x-show="openDropdown"
+                             @click.away="openDropdown = false"
                              x-transition:enter="transition ease-out duration-150"
-                             x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                             x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
                              x-transition:enter-end="opacity-100 scale-100 translate-y-0"
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                             x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                             class="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-surface-container-lowest shadow-2xl border border-outline-variant/40 py-2 z-50">
-                            
-                            <!-- User Mini Card -->
-                            <div class="px-4 py-3 border-b border-outline-variant/20 flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-bold text-base shadow-sm">
+                             x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+                             class="absolute right-0 top-full mt-2 w-64 rounded-card bg-surface shadow-dropdown border border-beige-200 py-2 z-50">
+
+                            <div class="px-4 py-3 border-b border-beige-200 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-coffee-800 text-surface flex items-center justify-center font-heading font-semibold text-base shrink-0">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-bold text-on-surface truncate">{{ auth()->user()->name }}</p>
-                                    <p class="text-[11px] text-on-surface-variant truncate">{{ auth()->user()->email }}</p>
-                                    <span class="inline-block mt-0.5 px-2 py-0.2 rounded-full text-[9px] font-bold uppercase tracking-wider bg-secondary-fixed text-on-secondary-container">
+                                    <p class="text-xs font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
+                                    <p class="text-xs text-ink-secondary truncate">{{ auth()->user()->email }}</p>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium capitalize bg-beige-200 text-coffee-950">
                                         {{ auth()->user()->role }}
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Menu Links -->
                             <div class="py-1">
                                 @if(auth()->user()->role === 'user')
-                                    <a href="{{ route('customer.profile') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container transition-colors">
-                                        <span class="material-symbols-outlined text-[18px] text-primary">dashboard</span>
+                                    <a href="{{ route('customer.profile') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                        <svg class="w-4 h-4 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect width="7" height="9" x="3" y="3" rx="1" />
+                                            <rect width="7" height="5" x="14" y="3" rx="1" />
+                                            <rect width="7" height="9" x="14" y="12" rx="1" />
+                                            <rect width="7" height="5" x="3" y="16" rx="1" />
+                                        </svg>
                                         <span>Dashboard Akun</span>
                                     </a>
 
-                                    <a href="{{ route('order.history') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container transition-colors">
-                                        <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+                                    <a href="{{ route('order.history') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                        <svg class="w-4 h-4 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                                            <path d="M12 17.5v-11" />
+                                        </svg>
                                         <span>Riwayat Pesanan</span>
                                     </a>
 
-                                    <a href="{{ route('customer.profile') }}?modal=profile" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container transition-colors">
-                                        <span class="material-symbols-outlined text-[18px] text-outline">manage_accounts</span>
+                                    <a href="{{ route('customer.profile') }}?modal=profile" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                        <svg class="w-4 h-4 text-ink-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </svg>
                                         <span>Edit Profil</span>
                                     </a>
 
-                                    <a href="{{ route('customer.profile') }}?modal=password" class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container transition-colors">
-                                        <span class="material-symbols-outlined text-[18px] text-outline">lock_reset</span>
+                                    <a href="{{ route('customer.profile') }}?modal=password" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                        <svg class="w-4 h-4 text-ink-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                        </svg>
                                         <span>Ganti Kata Sandi</span>
                                     </a>
                                 @else
-                                    <!-- Menu Staf (Kasir / Admin) -->
-                                    <div class="px-4 py-1 text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">
+                                    <div class="px-4 py-1.5 text-xs font-semibold text-ink-secondary">
                                         Operasional Kedai
                                     </div>
                                     @if(auth()->user()->isKasir())
-                                        <a href="{{ route('kasir.antrean') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container transition-colors">
-                                            <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+                                        <a href="{{ route('kasir.antrean') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                            <svg class="w-4 h-4 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                                <path d="M8 7h8" />
+                                                <path d="M8 11h8" />
+                                                <path d="M8 15h5" />
+                                            </svg>
                                             <span>Antrean Pesanan Masuk</span>
                                         </a>
-                                        <a href="{{ route('kasir.pos') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container transition-colors">
-                                            <span class="material-symbols-outlined text-[18px] text-primary">point_of_sale</span>
+                                        <a href="{{ route('kasir.pos') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                            <svg class="w-4 h-4 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect width="20" height="14" x="2" y="5" rx="2" />
+                                                <line x1="2" x2="22" y1="10" y2="10" />
+                                            </svg>
                                             <span>POS / Walk-in</span>
                                         </a>
-                                        <a href="{{ route('kasir.rekap') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container transition-colors">
-                                            <span class="material-symbols-outlined text-[18px] text-outline">calculate</span>
+                                        <a href="{{ route('kasir.rekap') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                            <svg class="w-4 h-4 text-ink-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect width="16" height="20" x="4" y="2" rx="2" />
+                                                <line x1="8" x2="16" y1="6" y2="6" />
+                                                <path d="M8 10h.01" />
+                                                <path d="M12 10h.01" />
+                                                <path d="M16 10h.01" />
+                                                <path d="M8 14h.01" />
+                                                <path d="M12 14h.01" />
+                                                <path d="M16 14h.01" />
+                                                <path d="M8 18h.01" />
+                                                <path d="M12 18h.01" />
+                                                <path d="M16 18h.01" />
+                                            </svg>
                                             <span>Rekap Shift</span>
                                         </a>
                                     @endif
 
                                     @if(auth()->user()->isAdmin())
-                                        <a href="/admin/dashboard" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-primary hover:bg-primary-container/20 transition-colors">
-                                            <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                            <span>Panel Admin</span>
-                                        </a>
+                                        {{-- TODO: sambungkan ke route admin setelah modul Admin dibuat --}}
+                                        <span class="flex items-center gap-2.5 px-4 min-h-11 text-xs text-ink-secondary">
+                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                                            </svg>
+                                            <span>Panel Admin (Segera Hadir)</span>
+                                        </span>
                                     @endif
                                 @endif
                             </div>
 
-                            <!-- Logout Option -->
-                            <div class="border-t border-outline-variant/20 pt-1 mt-1">
+                            <div class="border-t border-beige-200 pt-1 mt-1">
                                 <form method="POST" action="/logout">
                                     @csrf
-                                    <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-error font-semibold hover:bg-error-container/40 transition-colors text-left">
-                                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                                    <button type="submit" class="w-full flex items-center gap-2.5 px-4 min-h-11 text-xs text-danger font-semibold hover:bg-cream-100 transition-colors text-left">
+                                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                            <polyline points="16 17 21 12 16 7" />
+                                            <line x1="21" x2="9" y1="12" y2="12" />
+                                        </svg>
                                         <span>Keluar / Logout</span>
                                     </button>
                                 </form>
@@ -207,11 +222,11 @@
                         </div>
                     </div>
                 @else
-                    <div class="hidden sm:flex items-center gap-2">
-                        <a href="/login" class="font-semibold text-xs px-4 py-2 rounded-full border border-primary/20 text-primary hover:bg-surface-container transition-all">
+                    <div class="flex items-center gap-2">
+                        <a href="/login" class="inline-flex items-center justify-center min-h-11 font-semibold text-xs px-4 rounded-full border border-coffee-800 text-coffee-800 hover:bg-cream-100 active:bg-beige-200 transition-colors motion-reduce:transition-none">
                             Masuk
                         </a>
-                        <a href="/register" class="font-semibold text-xs px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-all">
+                        <a href="/register" class="hidden sm:inline-flex items-center justify-center min-h-11 font-semibold text-xs px-4 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none">
                             Daftar
                         </a>
                     </div>
@@ -220,113 +235,169 @@
         </div>
     </header>
 
-    <!-- Flash Notifications -->
-    <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none">
+    <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none space-y-2">
         @if(session('success'))
-            <div class="p-4 rounded-2xl bg-primary text-on-primary shadow-xl flex items-center gap-3 pointer-events-auto border border-primary-container animate-fade-in">
-                <span class="material-symbols-outlined text-secondary-fixed">check_circle</span>
+            <div x-data="{ show: true }" x-show="show" role="status" class="p-3.5 pl-4 rounded-card bg-success text-surface shadow-dropdown flex items-center gap-3 pointer-events-auto">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
                 <span class="text-sm font-medium flex-1">{{ session('success') }}</span>
+                <button type="button" @click="show = false" aria-label="Tutup notifikasi sukses" class="min-h-11 min-w-11 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-coffee-950/15 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
         @endif
         @if(session('error'))
-            <div class="p-4 rounded-2xl bg-error text-white shadow-xl flex items-center gap-3 pointer-events-auto animate-fade-in">
-                <span class="material-symbols-outlined">error</span>
+            <div x-data="{ show: true }" x-show="show" role="alert" class="p-3.5 pl-4 rounded-card bg-danger text-surface shadow-dropdown flex items-center gap-3 pointer-events-auto">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
                 <span class="text-sm font-medium flex-1">{{ session('error') }}</span>
+                <button type="button" @click="show = false" aria-label="Tutup notifikasi error" class="min-h-11 min-w-11 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-coffee-950/15 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
         @endif
     </div>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 w-full pt-20">
+    <main id="main-content" class="flex-1 w-full pt-20 pb-4 md:pb-0">
         {{ $slot }}
     </main>
 
-    <!-- Bottom Navigation for Mobile -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-lg border-t border-outline-variant/30 px-3 py-2 flex items-center justify-around shadow-lg">
-        <a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 text-xs {{ request()->routeIs('home') ? 'text-primary font-bold' : 'text-on-surface-variant' }}">
-            <span class="material-symbols-outlined text-[20px]">home</span>
-            <span class="text-[11px]">Beranda</span>
+    <nav aria-label="Navigasi seluler" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-beige-200 px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-dropdown">
+        <a href="{{ route('home') }}"
+           @if(request()->routeIs('home')) aria-current="page" @endif
+           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            <span>Beranda</span>
         </a>
-        <a href="{{ route('catalog.index') }}" class="flex flex-col items-center gap-0.5 text-xs {{ request()->routeIs('catalog.*') ? 'text-primary font-bold' : 'text-on-surface-variant' }}">
-            <span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
-            <span class="text-[11px]">Katalog</span>
+        <a href="{{ route('catalog.index') }}"
+           @if(request()->routeIs('catalog.*')) aria-current="page" @endif
+           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 2v2" />
+                <path d="M14 2v2" />
+                <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                <path d="M6 2v2" />
+            </svg>
+            <span>Katalog</span>
         </a>
-        <a href="{{ route('cart.index') }}" class="relative flex flex-col items-center gap-0.5 text-xs {{ request()->routeIs('cart.*') ? 'text-primary font-bold' : 'text-on-surface-variant' }}">
-            <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
-            <span class="text-[11px]">Keranjang</span>
+        <a href="{{ route('cart.index') }}"
+           @if(request()->routeIs('cart.*')) aria-current="page" @endif
+           aria-label="Keranjang belanja ({{ $cartCount }} item)"
+           class="relative min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('cart.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span>Keranjang</span>
             @if($cartCount > 0)
-                <span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-secondary text-white text-[9px] flex items-center justify-center font-bold">
+                <span class="absolute top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-coffee-800 text-surface text-[10px] inline-flex items-center justify-center font-semibold tabular-nums">
                     {{ $cartCount }}
                 </span>
             @endif
         </a>
-        <a href="{{ route('about') }}" class="flex flex-col items-center gap-0.5 text-xs {{ request()->routeIs('about') ? 'text-primary font-bold' : 'text-on-surface-variant' }}">
-            <span class="material-symbols-outlined text-[20px]">auto_stories</span>
-            <span class="text-[11px]">Tentang</span>
+        <a href="{{ route('about') }}"
+           @if(request()->routeIs('about')) aria-current="page" @endif
+           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 7v14" />
+                <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+            </svg>
+            <span>Tentang</span>
         </a>
-        <a href="{{ route('contact') }}" class="flex flex-col items-center gap-0.5 text-xs {{ request()->routeIs('contact') ? 'text-primary font-bold' : 'text-on-surface-variant' }}">
-            <span class="material-symbols-outlined text-[20px]">call</span>
-            <span class="text-[11px]">Kontak</span>
+        <a href="{{ route('contact') }}"
+           @if(request()->routeIs('contact')) aria-current="page" @endif
+           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Kontak</span>
         </a>
-    </div>
+    </nav>
 
-    <!-- Footer -->
-    <footer class="bg-surface-container-highest/60 border-t border-outline-variant/30 pt-12 pb-24 md:pb-12 mt-16 text-on-surface-variant">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div class="space-y-3">
-                <div class="flex items-center gap-2">
-                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang Coffee" class="h-9 w-auto object-contain">
-                </div>
-                <p class="text-sm italic">"Satu gelas sebelum arah pulang."</p>
-                <p class="text-xs leading-relaxed">Ritual transisi sore hari, melepas hiruk-pikuk dalam secangkir seduhan kopi artisanal hangat.</p>
-            </div>
-
-            <div>
-                <h4 class="font-headline text-lg font-bold text-primary mb-3 uppercase tracking-wider">Kunjungi Kedai</h4>
-                <p class="text-sm leading-relaxed flex items-start gap-2">
-                    <span>Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan</span>
-                
+    <footer class="bg-surface border-t border-beige-200 pt-12 pb-24 md:pb-12 mt-16 text-ink">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+            <div class="md:col-span-5 space-y-3">
+                <a href="{{ route('home') }}" class="inline-flex items-center min-h-11 rounded-lg">
+                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang Coffee" width="888" height="248" class="h-9 w-auto object-contain">
+                </a>
+                <p class="font-heading text-base font-medium text-coffee-950">Satu gelas sebelum arah pulang.</p>
+                <p class="text-sm text-ink-secondary leading-relaxed max-w-md">
+                    Ritual transisi sore hari, melepas hiruk-pikuk dalam secangkir seduhan kopi artisanal hangat.
                 </p>
-                <div class="pt-2">
-                    <p class="text-xs font-bold text-secondary uppercase tracking-wider">Jam Operasional</p>
-                    <p class="text-sm">Senin – Minggu: 15:00 – 22:00 WIB</p>
+                <div class="pt-1">
+                    <p class="text-xs font-semibold text-coffee-700">Jam Operasional</p>
+                    <p class="text-sm text-ink">Senin - Minggu: 15:00 - 22:00 WIB</p>
                 </div>
             </div>
 
-            <div>
-                <h4 class="font-headline text-lg font-bold text-primary mb-3 uppercase tracking-wider">Navigasi</h4>
-                <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('home') }}" class="hover:text-primary transition-colors">Beranda</a></li>
-                    <li><a href="{{ route('catalog.index') }}" class="hover:text-primary transition-colors">Katalog Menu</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-primary transition-colors">Tentang Kami</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-primary transition-colors">Hubungi Kami</a></li>
+            <div class="md:col-span-3">
+                <h2 class="font-heading text-base font-semibold text-coffee-950 mb-3">Navigasi</h2>
+                <ul class="space-y-1 text-sm">
+                    <li><a href="{{ route('home') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda</a></li>
+                    <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
+                    <li><a href="{{ route('about') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Tentang Kami</a></li>
+                    <li><a href="{{ route('contact') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Hubungi Kami</a></li>
                 </ul>
             </div>
 
-            <div>
-                <h4 class="font-headline text-lg font-bold text-primary mb-3 uppercase tracking-wider">Kontak & Sosial</h4>
-                <p class="text-sm">+62 812-3456-7890</p>
-                <p class="text-sm">halo@jelangpulang.id</p>
-                <div class="flex items-center gap-2 pt-3">
-                    <a href="https://maps.google.com/?q={{ urlencode('Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps" title="Buka Google Maps" class="w-9 h-9 rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-primary flex items-center justify-center transition-all">
-                        <span class="material-symbols-outlined text-[18px]">location_on</span>
+            <div class="md:col-span-4 space-y-3">
+                <h2 class="font-heading text-base font-semibold text-coffee-950">Kunjungi & Hubungi</h2>
+                <p class="text-sm text-ink-secondary leading-relaxed">
+                    Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan
+                </p>
+                <div class="space-y-0.5 text-sm text-ink">
+                    <p>+62 812-3456-7890</p>
+                    <p>halo@jelangpulang.id</p>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <a href="https://maps.google.com/?q={{ urlencode('Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
                     </a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-primary flex items-center justify-center transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect height="20" rx="5" ry="5" width="20" x="2" y="2" />
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                        </svg>
                     </a>
-                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-9 h-9 rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-primary flex items-center justify-center transition-all">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"></path></svg>
+                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                        </svg>
                     </a>
-                    <a href="mailto:halo@jelangpulang.id" aria-label="Email" class="w-9 h-9 rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-primary flex items-center justify-center transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect height="16" rx="2" width="20" x="2" y="4"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                    <a href="mailto:halo@jelangpulang.id" aria-label="Kirim email ke JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect height="16" rx="2" width="20" x="2" y="4" />
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
                     </a>
                 </div>
-                <p class="text-xs text-on-surface-variant/70 mt-4">
-                    &copy; {{ date('Y') }} Kedai Kopi JelangPulang. Hak Cipta Dilindungi.
-                </p>
             </div>
         </div>
-    </footer>
 
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-beige-200">
+            <p class="text-xs text-ink-secondary">
+                &copy; {{ date('Y') }} Kedai Kopi JelangPulang. Hak Cipta Dilindungi.
+            </p>
+        </div>
+    </footer>
 </body>
 </html>
