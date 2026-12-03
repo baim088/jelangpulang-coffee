@@ -24,3 +24,6 @@ yarn-error.log
 _docs
 _design
 AGENTS.md
+.agents
+/anti-slop
+
