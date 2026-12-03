@@ -120,7 +120,7 @@ class JelangPulangSeeder extends Seeder
             'signature' => ['name' => 'Signature Jelang Pulang', 'sort' => 1],
             'kopi-klasik' => ['name' => 'Kopi Klasik', 'sort' => 2],
             'seduh-manual' => ['name' => 'Seduh Manual', 'sort' => 3],
-            'non-kopi' => ['name' => 'Non-Kopi (Aman Malam Hari)', 'sort' => 4],
+            'non-kopi' => ['name' => 'Non-Kopi', 'sort' => 4],
             'camilan' => ['name' => 'Camilan Pengganjal', 'sort' => 5],
             'tambahan' => ['name' => 'Tambahan / Add-On', 'sort' => 6],
         ];
@@ -304,7 +304,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'kopi-klasik', 'name' => 'Piccolo / Espresso', 'price' => 18000, 'ice_delta' => 0, 'featured' => false,
+                'cat' => 'kopi-klasik', 'name' => 'Piccolo', 'price' => 18000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Ekstrak kopi murni pekat dengan sedikit susu hangat.',
                 'has_hot' => true, 'has_ice' => false,
                 'allowed_addons' => ['Extra shot'],
@@ -446,11 +446,15 @@ class JelangPulangSeeder extends Seeder
             $type = $m['type'] ?? 'racikan';
             $stockItemId = isset($m['stock_item']) ? $stockItems[$m['stock_item']]->id : null;
 
-            $product = Product::firstOrCreate(['slug' => Str::slug($m['name'])], [
+            $slug = Str::slug($m['name']);
+            $photoPath = 'images/menu/' . $slug . '.jpg';
+
+            $product = Product::firstOrCreate(['slug' => $slug], [
                 'category_id' => $categories[$m['cat']]->id,
                 'stock_item_id' => $stockItemId,
                 'name' => $m['name'],
                 'description' => $m['desc'],
+                'photo' => file_exists(public_path($photoPath)) ? $photoPath : null,
                 'price' => $m['price'],
                 'type' => $type,
                 'has_hot' => $m['has_hot'],

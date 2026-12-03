@@ -21,7 +21,7 @@
             </div>
         @endif
 
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:mb-8">
             <div>
                 <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-coffee-950 tracking-tight leading-tight">
                     Katalog Seduhan &amp; Cerita
@@ -45,7 +45,8 @@
             </form>
         </div>
 
-        <nav aria-label="Filter kategori menu" class="flex items-center gap-2 overflow-x-auto pb-3 mb-8">
+        {{-- Mobile / tablet category chips --}}
+        <nav aria-label="Filter kategori menu" class="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-6">
             <a href="{{ route('catalog.index', ['kategori' => 'all', 'q' => request('q')]) }}"
                @if($selectedCat === 'all') aria-current="true" @endif
                class="min-h-11 inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold transition-colors motion-reduce:transition-none shrink-0 {{ $selectedCat === 'all' ? 'bg-coffee-800 text-surface' : 'bg-beige-200 text-coffee-950 hover:bg-beige-300' }}">
@@ -60,68 +61,132 @@
             @endforeach
         </nav>
 
-        @if($products->isEmpty())
-            <div class="text-center py-16 px-6 bg-surface rounded-card border border-beige-200 shadow-card">
-                <svg class="w-12 h-12 mx-auto text-coffee-700 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 2v2" />
-                    <path d="M14 2v2" />
-                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
-                    <path d="M6 2v2" />
-                </svg>
-                <h2 class="font-heading text-xl font-semibold text-coffee-950">Menu tidak ditemukan</h2>
-                <p class="text-sm text-ink-secondary mt-1 max-w-md mx-auto">
-                    @if(request('q'))
-                        Tidak ada menu yang cocok untuk pencarian "{{ request('q') }}". Coba kata kunci lain atau tampilkan semua menu.
-                    @else
-                        Belum ada menu aktif pada kategori ini. Pilih kategori lain untuk melihat pilihan yang tersedia.
-                    @endif
-                </p>
-                <a href="{{ route('catalog.index') }}" class="inline-flex items-center justify-center min-h-11 mt-5 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
-                    Tampilkan semua menu
-                </a>
-            </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($products as $product)
-                    <article class="bg-surface rounded-card p-5 shadow-card border {{ $product->is_featured ? 'border-coffee-700/40' : 'border-beige-200' }} flex flex-col justify-between transition-colors motion-reduce:transition-none">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="px-3 py-1 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-medium">
-                                    {{ $product->category->name }}
-                                </span>
-                                @if($product->is_featured)
-                                    <span class="px-2.5 py-0.5 rounded-full bg-warning/25 text-ink text-xs font-semibold">
-                                        Favorit
+        <div class="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
+            {{-- Sticky desktop sidebar filter --}}
+            <aside class="hidden lg:block lg:col-span-3 lg:sticky lg:top-24">
+                <div class="bg-surface rounded-card border border-beige-200 p-4 shadow-card space-y-3">
+                    <div class="flex items-center justify-between px-2 pb-2 border-b border-beige-200">
+                        <h2 class="font-heading text-base font-semibold text-coffee-950">Kategori Menu</h2>
+                        @if($selectedCat !== 'all' || request('q'))
+                            <a href="{{ route('catalog.index') }}" class="text-xs font-semibold text-coffee-700 hover:text-coffee-950 underline-offset-2 hover:underline">
+                                Reset
+                            </a>
+                        @endif
+                    </div>
+
+                    <nav aria-label="Filter kategori menu desktop" class="flex flex-col gap-1">
+                        <a href="{{ route('catalog.index', ['kategori' => 'all', 'q' => request('q')]) }}"
+                           @if($selectedCat === 'all') aria-current="true" @endif
+                           class="min-h-11 px-3.5 py-2 rounded-xl text-sm flex items-center justify-between transition-colors motion-reduce:transition-none {{ $selectedCat === 'all' ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                            <span>Semua Menu</span>
+                        </a>
+                        @foreach($categories as $cat)
+                            <a href="{{ route('catalog.index', ['kategori' => $cat->slug, 'q' => request('q')]) }}"
+                               @if($selectedCat === $cat->slug) aria-current="true" @endif
+                               class="min-h-11 px-3.5 py-2 rounded-xl text-sm flex items-center justify-between transition-colors motion-reduce:transition-none {{ $selectedCat === $cat->slug ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                                <span>{{ $cat->name }}</span>
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
+            </aside>
+
+            <div class="lg:col-span-9">
+                @if($products->isEmpty())
+                    <div class="text-center py-16 px-6 bg-surface rounded-card border border-beige-200 shadow-card">
+                        <svg class="w-12 h-12 mx-auto text-coffee-700 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10 2v2" />
+                            <path d="M14 2v2" />
+                            <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                            <path d="M6 2v2" />
+                        </svg>
+                        <h2 class="font-heading text-xl font-semibold text-coffee-950">Menu tidak ditemukan</h2>
+                        <p class="text-sm text-ink-secondary mt-1 max-w-md mx-auto">
+                            @if(request('q'))
+                                Tidak ada menu yang cocok untuk pencarian "{{ request('q') }}". Coba kata kunci lain atau tampilkan semua menu.
+                            @else
+                                Belum ada menu aktif pada kategori ini. Pilih kategori lain untuk melihat pilihan yang tersedia.
+                            @endif
+                        </p>
+                        <a href="{{ route('catalog.index') }}" class="inline-flex items-center justify-center min-h-11 mt-5 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
+                            Tampilkan semua menu
+                        </a>
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        @foreach($products as $product)
+                            <article class="rounded-card p-4 shadow-card border flex flex-col justify-between transition-colors motion-reduce:transition-none {{ $product->is_featured ? 'bg-beige-200/45 border-coffee-700/60' : 'bg-surface border-beige-200' }}">
+                                <div>
+                                    <div class="relative aspect-square w-full overflow-hidden rounded-xl bg-cream-100 border border-beige-200 mb-3.5">
+                                        @if($product->photo)
+                                            <img src="{{ asset($product->photo) }}"
+                                                 alt="{{ $product->name }}"
+                                                 width="800"
+                                                 height="800"
+                                                 @if($loop->index < 3) fetchpriority="high" @else loading="lazy" @endif
+                                                 class="w-full h-full object-cover">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-coffee-700/60" aria-hidden="true">
+                                                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M10 2v2" />
+                                                    <path d="M14 2v2" />
+                                                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                                                    <path d="M6 2v2" />
+                                                </svg>
+                                            </div>
+                                        @endif
+
+                                        <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-surface border border-beige-200 text-coffee-950 text-[11px] font-medium">
+                                            {{ $product->category->name }}
+                                        </span>
+
+                                        @if($product->is_featured)
+                                            <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-warning text-ink text-[11px] font-semibold">
+                                                Favorit
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <h2 class="font-heading text-lg font-semibold text-coffee-950 leading-snug">
+                                        {{ $product->name }}
+                                    </h2>
+                                    <p class="text-xs text-ink-secondary mt-1 leading-relaxed line-clamp-2">
+                                        {{ $product->description }}
+                                    </p>
+
+                                    @if($product->has_hot || $product->has_ice)
+                                        <p class="text-[11px] font-medium text-coffee-700 mt-2">
+                                            @if($product->has_ice && $product->has_hot)
+                                                Tersedia: Hot / Ice
+                                            @elseif($product->has_ice)
+                                                Tersedia: Dingin (Ice)
+                                            @else
+                                                Tersedia: Hangat (Hot)
+                                            @endif
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="mt-4 pt-3.5 border-t border-beige-200 flex items-center justify-between gap-2">
+                                    <span class="font-body text-base font-semibold text-coffee-800 tabular-nums">
+                                        Rp {{ number_format($product->price, 0, ',', '.') }}
                                     </span>
-                                @endif
-                            </div>
 
-                            <h2 class="font-heading text-xl font-medium text-coffee-950 leading-snug">
-                                {{ $product->name }}
-                            </h2>
-                            <p class="text-sm text-ink-secondary mt-1.5 leading-relaxed line-clamp-2">
-                                {{ $product->description }}
-                            </p>
-                        </div>
-
-                        <div class="mt-6 pt-4 border-t border-beige-200 flex items-center justify-between gap-3">
-                            <span class="font-body text-lg font-semibold text-coffee-800 tabular-nums">
-                                Rp {{ number_format($product->price, 0, ',', '.') }}
-                            </span>
-
-                            <button type="button" @click="openModal({{ json_encode($product) }})"
-                                class="min-h-11 px-5 py-2.5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5">
-                                <span>Pilih</span>
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M5 12h14" />
-                                    <path d="M12 5v14" />
-                                </svg>
-                            </button>
-                        </div>
-                    </article>
-                @endforeach
+                                    <button type="button" @click="openModal({{ json_encode($product) }})"
+                                        class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5">
+                                        <span>Pilih</span>
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M5 12h14" />
+                                            <path d="M12 5v14" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        @endif
+        </div>
 
         <div x-show="modalOpen"
              x-cloak
@@ -137,11 +202,20 @@
              x-transition:leave-end="opacity-0">
 
             <div @click.away="closeModal()" class="bg-surface w-full max-w-lg rounded-modal shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]">
-                <div class="p-5 border-b border-beige-200 flex items-start justify-between gap-4 bg-cream-100">
-                    <div class="min-w-0">
-                        <span class="text-xs font-semibold text-coffee-700 block" x-text="selectedProduct?.category?.name"></span>
-                        <h2 id="modal-product-title" class="font-heading text-2xl font-semibold text-coffee-950 leading-tight mt-0.5" x-text="selectedProduct?.name"></h2>
-                        <p class="text-xs text-ink-secondary mt-1 line-clamp-2" x-text="selectedProduct?.description"></p>
+                <div class="p-5 border-b border-beige-200 flex items-start justify-between gap-3 bg-cream-100">
+                    <div class="flex items-start gap-3.5 min-w-0">
+                        <template x-if="selectedProduct?.photo">
+                            <img :src="'/' + selectedProduct.photo"
+                                 :alt="selectedProduct?.name || ''"
+                                 width="64"
+                                 height="64"
+                                 class="w-16 h-16 rounded-xl object-cover border border-beige-200 shrink-0">
+                        </template>
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-coffee-700 block" x-text="selectedProduct?.category?.name"></span>
+                            <h2 id="modal-product-title" class="font-heading text-xl sm:text-2xl font-semibold text-coffee-950 leading-tight mt-0.5" x-text="selectedProduct?.name"></h2>
+                            <p class="text-xs text-ink-secondary mt-1 line-clamp-2" x-text="selectedProduct?.description"></p>
+                        </div>
                     </div>
                     <button type="button"
                             x-ref="modalCloseBtn"
