@@ -1,271 +1,338 @@
 <x-customer-layout>
-    <x-slot:title>Katalog Menu — JelangPulang</x-slot:title>
+    <x-slot:title>Katalog Menu - JelangPulang</x-slot:title>
 
-    <div x-data="catalogApp()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div x-data="catalogApp()" @keydown.escape.window="if (modalOpen) closeModal()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- Top Header & Search Bar -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        @if($errors->any())
+            <div role="alert" class="mb-6 p-4 rounded-card bg-danger text-surface flex items-start gap-3">
+                <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <div class="text-sm space-y-1">
+                    <p class="font-semibold">Pesanan belum dapat ditambahkan</p>
+                    <ul class="list-disc list-inside text-xs space-y-0.5">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
-                <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-primary tracking-tight uppercase leading-none">
-                    Katalog Seduhan & Cerita
+                <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-coffee-950 tracking-tight leading-tight">
+                    Katalog Seduhan &amp; Cerita
                 </h1>
-                <p class="text-sm text-on-surface-variant mt-1">Pilih teman jedamu sore ini sebelum perjalanan kembali ke rumah.</p>
+                <p class="text-sm text-ink-secondary mt-1.5">
+                    Pilih teman jedamu sore ini sebelum perjalanan kembali ke rumah.
+                </p>
             </div>
 
-            <!-- Search Form -->
-            <form method="GET" action="{{ route('catalog.index') }}" class="relative w-full md:w-80">
+            <form method="GET" action="{{ route('catalog.index') }}" class="w-full md:w-80">
                 <input type="hidden" name="kategori" value="{{ $selectedCat }}">
-                <span class="material-symbols-outlined absolute left-3.5 top-3 text-outline text-[20px]">search</span>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama kopi atau camilan..." 
-                    class="w-full pl-10 pr-4 py-2.5 rounded-full bg-surface-container text-on-surface placeholder:text-outline text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all">
+                <label class="relative block">
+                    <span class="sr-only">Cari nama kopi atau camilan</span>
+                    <svg class="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama kopi atau camilan..."
+                        class="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-full bg-surface text-ink placeholder:text-ink-secondary text-sm border border-beige-200 focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
+                </label>
             </form>
         </div>
 
-        <!-- Category Filter Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-none">
-            <a href="{{ route('catalog.index', ['kategori' => 'all', 'q' => request('q')]) }}" 
-                class="px-5 py-2 rounded-full font-headline text-base font-bold transition-all shrink-0 {{ $selectedCat === 'all' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container text-secondary hover:bg-surface-container-high' }}">
+        <nav aria-label="Filter kategori menu" class="flex items-center gap-2 overflow-x-auto pb-3 mb-8">
+            <a href="{{ route('catalog.index', ['kategori' => 'all', 'q' => request('q')]) }}"
+               @if($selectedCat === 'all') aria-current="true" @endif
+               class="min-h-11 inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold transition-colors motion-reduce:transition-none shrink-0 {{ $selectedCat === 'all' ? 'bg-coffee-800 text-surface' : 'bg-beige-200 text-coffee-950 hover:bg-beige-300' }}">
                 Semua Menu
             </a>
             @foreach($categories as $cat)
-                <a href="{{ route('catalog.index', ['kategori' => $cat->slug, 'q' => request('q')]) }}" 
-                    class="px-5 py-2 rounded-full font-headline text-base font-bold transition-all shrink-0 {{ $selectedCat === $cat->slug ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container text-secondary hover:bg-surface-container-high' }}">
+                <a href="{{ route('catalog.index', ['kategori' => $cat->slug, 'q' => request('q')]) }}"
+                   @if($selectedCat === $cat->slug) aria-current="true" @endif
+                   class="min-h-11 inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold transition-colors motion-reduce:transition-none shrink-0 {{ $selectedCat === $cat->slug ? 'bg-coffee-800 text-surface' : 'bg-beige-200 text-coffee-950 hover:bg-beige-300' }}">
                     {{ $cat->name }}
                 </a>
             @endforeach
-        </div>
+        </nav>
 
-        <!-- Product Grid -->
         @if($products->isEmpty())
-            <div class="text-center py-20 bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/30">
-                <span class="material-symbols-outlined text-6xl text-outline mb-2">coffee</span>
-                <h3 class="font-headline text-2xl font-bold text-primary">Menu Tidak Ditemukan</h3>
-                <p class="text-sm text-on-surface-variant mt-1">Coba kata kunci lain atau pilih kategori yang berbeda.</p>
-                <a href="{{ route('catalog.index') }}" class="inline-block mt-4 px-6 py-2 rounded-full bg-primary text-on-primary font-headline text-sm font-bold">
-                    Reset Filter
+            <div class="text-center py-16 px-6 bg-surface rounded-card border border-beige-200 shadow-card">
+                <svg class="w-12 h-12 mx-auto text-coffee-700 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 2v2" />
+                    <path d="M14 2v2" />
+                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                    <path d="M6 2v2" />
+                </svg>
+                <h2 class="font-heading text-xl font-semibold text-coffee-950">Menu tidak ditemukan</h2>
+                <p class="text-sm text-ink-secondary mt-1 max-w-md mx-auto">
+                    @if(request('q'))
+                        Tidak ada menu yang cocok untuk pencarian "{{ request('q') }}". Coba kata kunci lain atau tampilkan semua menu.
+                    @else
+                        Belum ada menu aktif pada kategori ini. Pilih kategori lain untuk melihat pilihan yang tersedia.
+                    @endif
+                </p>
+                <a href="{{ route('catalog.index') }}" class="inline-flex items-center justify-center min-h-11 mt-5 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
+                    Tampilkan semua menu
                 </a>
             </div>
         @else
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($products as $product)
-                    <div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between border border-outline-variant/30 group">
+                    <article class="bg-surface rounded-card p-5 shadow-card border {{ $product->is_featured ? 'border-coffee-700/40' : 'border-beige-200' }} flex flex-col justify-between transition-colors motion-reduce:transition-none">
                         <div>
-                            <!-- Header Card -->
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container text-xs font-bold font-headline">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-3 py-1 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-medium">
                                     {{ $product->category->name }}
                                 </span>
                                 @if($product->is_featured)
-                                    <span class="flex items-center gap-1 text-[11px] font-bold text-secondary">
-                                        <span class="material-symbols-outlined text-[14px]">star</span> Favorit
+                                    <span class="px-2.5 py-0.5 rounded-full bg-warning/25 text-ink text-xs font-semibold">
+                                        Favorit
                                     </span>
                                 @endif
                             </div>
 
-                            <h3 class="font-headline text-2xl font-bold text-primary group-hover:text-primary-container transition-colors">
+                            <h2 class="font-heading text-xl font-medium text-coffee-950 leading-snug">
                                 {{ $product->name }}
-                            </h3>
-                            <p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed line-clamp-2">
+                            </h2>
+                            <p class="text-sm text-ink-secondary mt-1.5 leading-relaxed line-clamp-2">
                                 {{ $product->description }}
                             </p>
                         </div>
 
-                        <!-- Card Footer -->
-                        <div class="mt-6 pt-4 border-t border-outline-variant/20 flex items-center justify-between">
-                            <div>
-                                <span class="text-[10px] text-on-surface-variant block uppercase tracking-wider">Harga</span>
-                                <span class="font-price text-2xl text-secondary">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
-                            </div>
+                        <div class="mt-6 pt-4 border-t border-beige-200 flex items-center justify-between gap-3">
+                            <span class="font-body text-lg font-semibold text-coffee-800 tabular-nums">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </span>
 
-                            <button type="button" @click="openModal({{ json_encode($product) }})" 
-                                class="px-5 py-2.5 rounded-full bg-primary-container text-on-primary font-headline text-sm font-bold hover:bg-primary transition-all flex items-center gap-1 active:scale-95 shadow-sm">
+                            <button type="button" @click="openModal({{ json_encode($product) }})"
+                                class="min-h-11 px-5 py-2.5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5">
                                 <span>Pilih</span>
-                                <span class="material-symbols-outlined text-[16px]">add</span>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 12h14" />
+                                    <path d="M12 5v14" />
+                                </svg>
                             </button>
                         </div>
-                    </div>
+                    </article>
                 @endforeach
             </div>
         @endif
 
-        <!-- MODAL DETAIL PRODUK (DETAIL_PRODUK_JELANGPULANG) -->
-        <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary/40 backdrop-blur-sm"
-             x-transition:enter="transition ease-out duration-200"
+        <div x-show="modalOpen"
+             x-cloak
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modal-product-title"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/50"
+             x-transition:enter="transition ease-out duration-150"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-             
-            <div @click.away="modalOpen = false" class="bg-surface-container-lowest w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-                
-                <!-- Modal Header -->
-                <div class="p-5 border-b border-outline-variant/30 flex items-start justify-between bg-surface-container-low">
-                    <div>
-                        <span class="text-[10px] font-bold tracking-widest text-secondary uppercase block" x-text="selectedProduct?.category?.name"></span>
-                        <h2 class="font-headline text-3xl font-bold text-primary leading-tight" x-text="selectedProduct?.name"></h2>
-                        <p class="text-xs text-on-surface-variant mt-0.5 line-clamp-2" x-text="selectedProduct?.description"></p>
+
+            <div @click.away="closeModal()" class="bg-surface w-full max-w-lg rounded-modal shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]">
+                <div class="p-5 border-b border-beige-200 flex items-start justify-between gap-4 bg-cream-100">
+                    <div class="min-w-0">
+                        <span class="text-xs font-semibold text-coffee-700 block" x-text="selectedProduct?.category?.name"></span>
+                        <h2 id="modal-product-title" class="font-heading text-2xl font-semibold text-coffee-950 leading-tight mt-0.5" x-text="selectedProduct?.name"></h2>
+                        <p class="text-xs text-ink-secondary mt-1 line-clamp-2" x-text="selectedProduct?.description"></p>
                     </div>
-                    <button type="button" @click="modalOpen = false" class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface hover:bg-outline-variant transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    <button type="button"
+                            x-ref="modalCloseBtn"
+                            @click="closeModal()"
+                            aria-label="Tutup detail produk"
+                            class="w-11 h-11 shrink-0 rounded-full bg-surface border border-beige-200 inline-flex items-center justify-center text-ink hover:bg-beige-200 transition-colors motion-reduce:transition-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
                     </button>
                 </div>
 
-                <!-- Modal Body Form -->
-                <form method="POST" action="{{ route('cart.add') }}" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <form method="POST" action="{{ route('cart.add') }}" @submit="submitting = true" class="p-5 overflow-y-auto space-y-5 flex-1">
                     @csrf
                     <input type="hidden" name="product_id" :value="selectedProduct?.id">
 
-                    <!-- Option 1: Pilihan Varian Suhu (Hot / Ice) -->
                     <template x-if="selectedProduct && (selectedProduct.has_hot || selectedProduct.has_ice)">
-                        <div class="space-y-2">
-                            <label class="font-headline text-lg font-bold text-primary block">Pilihan Suhu</label>
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Suhu</legend>
                             <div class="grid grid-cols-2 gap-3">
                                 <template x-if="selectedProduct.has_ice">
-                                    <label class="cursor-pointer p-3 rounded-2xl border-2 flex items-center justify-between transition-all"
-                                           :class="variant === 'ice' ? 'border-primary bg-primary/5 text-primary font-bold' : 'border-outline-variant/40 bg-surface text-on-surface'">
-                                        <div class="flex items-center gap-2">
-                                            <span class="material-symbols-outlined text-[20px] text-secondary">ac_unit</span>
-                                            <div>
-                                                <p class="text-sm">Dingin (Ice)</p>
-                                                <p class="text-[11px] text-on-surface-variant" x-text="selectedProduct.ice_price_delta > 0 ? '+Rp ' + selectedProduct.ice_price_delta.toLocaleString('id-ID') : 'Harga Tetap'"></p>
-                                            </div>
-                                        </div>
+                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center justify-between transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                           :class="variant === 'ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                        <span class="flex items-center gap-2.5">
+                                            <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <line x1="2" x2="22" y1="12" y2="12" />
+                                                <line x1="12" x2="12" y1="2" y2="22" />
+                                                <path d="m20 16-4-4 4-4" />
+                                                <path d="m4 8 4 4-4 4" />
+                                                <path d="m16 4-4 4-4-4" />
+                                                <path d="m8 20 4-4 4 4" />
+                                            </svg>
+                                            <span>
+                                                <span class="text-sm block">Dingin (Ice)</span>
+                                                <span class="text-xs font-normal text-ink-secondary block" x-text="selectedProduct.ice_price_delta > 0 ? '+Rp ' + selectedProduct.ice_price_delta.toLocaleString('id-ID') : 'Harga Tetap'"></span>
+                                            </span>
+                                        </span>
                                         <input type="radio" name="variant" value="ice" x-model="variant" class="sr-only">
                                     </label>
                                 </template>
                                 <template x-if="selectedProduct.has_hot">
-                                    <label class="cursor-pointer p-3 rounded-2xl border-2 flex items-center justify-between transition-all"
-                                           :class="variant === 'hot' ? 'border-primary bg-primary/5 text-primary font-bold' : 'border-outline-variant/40 bg-surface text-on-surface'">
-                                        <div class="flex items-center gap-2">
-                                            <span class="material-symbols-outlined text-[20px] text-primary">local_cafe</span>
-                                            <div>
-                                                <p class="text-sm">Hangat (Hot)</p>
-                                                <p class="text-[11px] text-on-surface-variant">Standar</p>
-                                            </div>
-                                        </div>
+                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center justify-between transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                           :class="variant === 'hot' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                        <span class="flex items-center gap-2.5">
+                                            <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M10 2v2" />
+                                                <path d="M14 2v2" />
+                                                <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                                                <path d="M6 2v2" />
+                                            </svg>
+                                            <span>
+                                                <span class="text-sm block">Hangat (Hot)</span>
+                                                <span class="text-xs font-normal text-ink-secondary block">Standar</span>
+                                            </span>
+                                        </span>
                                         <input type="radio" name="variant" value="hot" x-model="variant" class="sr-only">
                                     </label>
                                 </template>
                             </div>
-                        </div>
+                        </fieldset>
                     </template>
 
-                    <!-- Option 2: Tingkat Manis (Hanya untuk Racikan) -->
                     <template x-if="selectedProduct && selectedProduct.type === 'racikan'">
-                        <div class="space-y-2">
-                            <label class="font-headline text-lg font-bold text-primary block">Tingkat Manis</label>
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Tingkat Manis</legend>
                             <div class="grid grid-cols-3 gap-2">
-                                <label class="cursor-pointer p-2.5 rounded-xl border text-center transition-all"
-                                       :class="sweetness === 'normal' ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-outline-variant/40 text-on-surface-variant'">
+                                <label class="min-h-11 p-2.5 rounded-input border text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="sweetness === 'normal' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="sweetness" value="normal" x-model="sweetness" class="sr-only">
                                     <span class="text-xs block">Normal</span>
-                                    <span class="text-[10px] text-outline block">100% Aren</span>
+                                    <span class="text-[11px] font-normal text-ink-secondary block">100% Aren</span>
                                 </label>
-                                <label class="cursor-pointer p-2.5 rounded-xl border text-center transition-all"
-                                       :class="sweetness === 'less' ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-outline-variant/40 text-on-surface-variant'">
+                                <label class="min-h-11 p-2.5 rounded-input border text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="sweetness === 'less' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="sweetness" value="less" x-model="sweetness" class="sr-only">
                                     <span class="text-xs block">Less Sweet</span>
-                                    <span class="text-[10px] text-outline block">70%</span>
+                                    <span class="text-[11px] font-normal text-ink-secondary block">70%</span>
                                 </label>
-                                <label class="cursor-pointer p-2.5 rounded-xl border text-center transition-all"
-                                       :class="sweetness === 'subtle' ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-outline-variant/40 text-on-surface-variant'">
+                                <label class="min-h-11 p-2.5 rounded-input border text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="sweetness === 'subtle' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="sweetness" value="subtle" x-model="sweetness" class="sr-only">
                                     <span class="text-xs block">Sedikit</span>
-                                    <span class="text-[10px] text-outline block">30%</span>
+                                    <span class="text-[11px] font-normal text-ink-secondary block">30%</span>
                                 </label>
                             </div>
-                        </div>
+                        </fieldset>
                     </template>
 
-                    <!-- Option 3: Kepadatan Es (Hanya jika Varian Ice) -->
                     <template x-if="selectedProduct && selectedProduct.type === 'racikan' && variant === 'ice'">
-                        <div class="space-y-2">
-                            <label class="font-headline text-lg font-bold text-primary block">Kepadatan Es</label>
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Kepadatan Es</legend>
                             <div class="grid grid-cols-2 gap-2">
-                                <label class="cursor-pointer p-2.5 rounded-xl border text-center transition-all"
-                                       :class="iceLevel === 'normal_ice' ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-outline-variant/40 text-on-surface-variant'">
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="iceLevel === 'normal_ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="ice_level" value="normal_ice" x-model="iceLevel" class="sr-only">
-                                    <span class="text-xs block">Normal Ice</span>
+                                    <span class="text-xs">Normal Ice</span>
                                 </label>
-                                <label class="cursor-pointer p-2.5 rounded-xl border text-center transition-all"
-                                       :class="iceLevel === 'less_ice' ? 'border-primary bg-primary/10 text-primary font-bold' : 'border-outline-variant/40 text-on-surface-variant'">
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="iceLevel === 'less_ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="ice_level" value="less_ice" x-model="iceLevel" class="sr-only">
-                                    <span class="text-xs block">Less Ice</span>
+                                    <span class="text-xs">Less Ice</span>
                                 </label>
                             </div>
-                        </div>
+                        </fieldset>
                     </template>
 
-                    <!-- Option 4: Add-On Relevan (Pivot product_add_ons) -->
                     <template x-if="selectedProduct && selectedProduct.add_ons && selectedProduct.add_ons.length > 0">
-                        <div class="space-y-2">
-                            <label class="font-headline text-lg font-bold text-primary block">Pilihan Tambahan (Add-On)</label>
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Tambahan (Add-On)</legend>
                             <div class="space-y-2">
                                 <template x-for="addon in selectedProduct.add_ons" :key="addon.id">
-                                    <label class="flex items-center justify-between p-3 rounded-2xl bg-surface-container-low border border-outline-variant/30 cursor-pointer hover:bg-surface-container transition-colors">
-                                        <div class="flex items-center gap-3">
-                                            <input type="checkbox" name="add_ons[]" :value="addon.id" x-model="selectedAddons" 
-                                                   class="w-4 h-4 rounded text-primary focus:ring-primary">
-                                            <span class="text-sm font-semibold text-on-surface" x-text="addon.name"></span>
-                                        </div>
-                                        <span class="font-price text-sm text-secondary font-bold" x-text="'+ Rp ' + addon.price.toLocaleString('id-ID')"></span>
+                                    <label class="min-h-11 flex items-center justify-between p-3 rounded-card bg-cream-100 border border-beige-200 hover:bg-beige-200/60 transition-colors motion-reduce:transition-none">
+                                        <span class="flex items-center gap-3">
+                                            <input type="checkbox" name="add_ons[]" :value="addon.id" x-model="selectedAddons"
+                                                   class="w-4 h-4 rounded accent-coffee-800">
+                                            <span class="text-sm font-medium text-ink" x-text="addon.name"></span>
+                                        </span>
+                                        <span class="font-body text-sm font-semibold text-coffee-700 tabular-nums" x-text="'+ Rp ' + addon.price.toLocaleString('id-ID')"></span>
                                     </label>
                                 </template>
                             </div>
-                        </div>
+                        </fieldset>
                     </template>
 
-                    <!-- Option 5: Catatan Khusus -->
-                    <div class="space-y-1">
-                        <label class="font-headline text-lg font-bold text-primary block">Catatan untuk Barista</label>
-                        <input type="text" name="note" maxlength="100" placeholder="Contoh: Kopi diaduk ya, atau pisahkan sedotan..." 
-                               class="w-full px-4 py-2.5 rounded-xl bg-surface-container text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
-                    </div>
+                    <label class="block space-y-1.5">
+                        <span class="font-heading text-base font-semibold text-coffee-950 block">Catatan untuk Barista</span>
+                        <input type="text" name="note" maxlength="100" placeholder="Contoh: Kopi diaduk ya, atau pisahkan sedotan..."
+                               class="w-full min-h-11 px-4 py-2.5 rounded-input bg-surface text-ink placeholder:text-ink-secondary text-sm border border-beige-200 focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
+                    </label>
 
-                    <!-- Modal Action & Stepper -->
-                    <div class="pt-4 border-t border-outline-variant/30 flex items-center justify-between gap-4">
-                        <!-- Stepper Kuantitas -->
-                        <div class="flex items-center bg-surface-container rounded-full p-1 border border-outline-variant/30">
-                            <button type="button" @click="if (qty > 1) qty--" class="w-8 h-8 rounded-full bg-surface flex items-center justify-center font-bold text-primary shadow-sm hover:bg-surface-container-high">-</button>
-                            <span class="w-10 text-center font-headline text-lg font-bold text-primary" x-text="qty"></span>
-                            <button type="button" @click="qty++" class="w-8 h-8 rounded-full bg-surface flex items-center justify-center font-bold text-primary shadow-sm hover:bg-surface-container-high">+</button>
+                    <div class="pt-4 border-t border-beige-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center bg-cream-100 rounded-full p-1 border border-beige-200">
+                            <button type="button"
+                                    @click="if (qty > 1) qty--"
+                                    :disabled="qty <= 1"
+                                    aria-label="Kurangi jumlah"
+                                    class="w-11 h-11 rounded-full bg-surface inline-flex items-center justify-center font-semibold text-coffee-800 border border-beige-200 hover:bg-beige-200 disabled:opacity-50 transition-colors motion-reduce:transition-none">
+                                -
+                            </button>
+                            <span class="w-10 text-center font-body text-base font-semibold text-coffee-950 tabular-nums" x-text="qty"></span>
+                            <button type="button"
+                                    @click="qty++"
+                                    aria-label="Tambah jumlah"
+                                    class="w-11 h-11 rounded-full bg-surface inline-flex items-center justify-center font-semibold text-coffee-800 border border-beige-200 hover:bg-beige-200 transition-colors motion-reduce:transition-none">
+                                +
+                            </button>
                             <input type="hidden" name="qty" :value="qty">
                         </div>
 
-                        <!-- Tombol Submit Keranjang -->
-                        <button type="submit" class="flex-1 py-3 px-5 rounded-full bg-primary text-on-primary font-headline text-lg font-bold hover:bg-primary-container transition-all flex items-center justify-between shadow-md active:scale-95">
-                            <span>Tambah Pesanan</span>
-                            <span class="font-price text-xl text-secondary-fixed" x-text="'Rp ' + calculateTotal().toLocaleString('id-ID')"></span>
+                        <button type="submit"
+                                :disabled="submitting"
+                                class="flex-1 min-h-11 py-3 px-5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 active:bg-coffee-950 disabled:opacity-70 transition-colors motion-reduce:transition-none inline-flex items-center justify-between gap-2">
+                            <span x-text="submitting ? 'Menambahkan...' : 'Tambah Pesanan'"></span>
+                            <span class="font-body text-base font-semibold text-beige-200 tabular-nums" x-text="'Rp ' + calculateTotal().toLocaleString('id-ID')"></span>
                         </button>
                     </div>
                 </form>
-
             </div>
         </div>
-
     </div>
 
-    <!-- Alpine.js Component Script -->
     <script>
         function catalogApp() {
             return {
                 modalOpen: false,
+                submitting: false,
                 selectedProduct: null,
                 variant: 'ice',
                 sweetness: 'normal',
                 iceLevel: 'normal_ice',
                 selectedAddons: [],
                 qty: 1,
+                lastTrigger: null,
 
                 openModal(product) {
+                    this.lastTrigger = document.activeElement;
                     this.selectedProduct = product;
                     this.variant = product.has_ice ? 'ice' : 'hot';
                     this.sweetness = 'normal';
                     this.iceLevel = 'normal_ice';
                     this.selectedAddons = [];
                     this.qty = 1;
+                    this.submitting = false;
                     this.modalOpen = true;
+                    this.$nextTick(() => this.$refs.modalCloseBtn?.focus());
+                },
+
+                closeModal() {
+                    this.modalOpen = false;
+                    this.$nextTick(() => this.lastTrigger?.focus?.());
                 },
 
                 calculateTotal() {
