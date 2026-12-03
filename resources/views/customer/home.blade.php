@@ -4,15 +4,7 @@
     <!-- HERO SECTION -->
     <section class="relative w-full overflow-hidden bg-surface-bright pt-8 pb-16 lg:pt-16 lg:pb-24 border-b border-outline-variant/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <!-- Status Badge -->
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-high text-primary mb-6 shadow-sm border border-outline-variant/30">
-                <span class="w-2.5 h-2.5 rounded-full {{ $isOpen ? 'bg-emerald-600 animate-pulse' : 'bg-secondary' }}"></span>
-                <span class="font-headline font-bold text-sm tracking-wider uppercase">
-                    {{ $isOpen ? 'KEDAI BUKA SEKARANG' : 'KEDAI BUKA SORE NANTI' }} — {{ $storeHours }}
-                </span>
-                <span class="text-outline-variant font-bold">•</span>
-                <span class="text-xs text-on-surface-variant font-medium">{{ $storeAddress }}</span>
-            </div>
+           
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <!-- Text Column -->

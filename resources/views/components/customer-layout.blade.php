@@ -285,9 +285,7 @@
                 <h4 class="font-headline text-lg font-bold text-primary mb-3 uppercase tracking-wider">Kunjungi Kedai</h4>
                 <p class="text-sm leading-relaxed flex items-start gap-2">
                     <span>Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan</span>
-                    <a href="https://maps.google.com/?q={{ urlencode('Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}" target="_blank" rel="noopener noreferrer" aria-label="Buka Google Maps" title="Buka di Google Maps" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-primary transition-all shrink-0">
-                        <span class="material-symbols-outlined text-[16px]">location_on</span>
-                    </a>
+                
                 </p>
                 <div class="pt-2">
                     <p class="text-xs font-bold text-secondary uppercase tracking-wider">Jam Operasional</p>
