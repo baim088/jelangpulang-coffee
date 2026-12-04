@@ -1,7 +1,7 @@
 <x-customer-layout>
     <x-slot:title>JelangPulang - Satu gelas sebelum arah pulang</x-slot:title>
 
-    <section class="w-full bg-cream-100 pt-8 pb-14 lg:pt-14 lg:pb-20 border-b border-beige-200">
+    <section class="w-full bg-cream-100 pt-8 pb-14 lg:py-12 lg:min-h-[calc(100dvh-5rem)] lg:flex lg:items-center border-b border-beige-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-6">
