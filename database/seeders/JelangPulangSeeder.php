@@ -47,7 +47,7 @@ class JelangPulangSeeder extends Seeder
             'store_name' => 'JelangPulang',
             'store_tagline' => 'Satu gelas sebelum arah pulang',
             'store_description' => 'Kedai kopi artisanal sore hari, jeda transisi antara hiruk-pikuk aktivitas dan kenyamanan rumah.',
-            'store_address' => 'Jl. Sore Hari No. 12, Senja Raya',
+            'store_address' => 'Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan',
             'store_phone' => '0812-3456-7890',
             'store_hours' => '15:00 - 22:00 WIB',
             'payment_timeout_minutes' => '30',
