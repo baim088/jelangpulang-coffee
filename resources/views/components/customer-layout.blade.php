@@ -474,18 +474,18 @@
                 </div>
             </div>
 
-            <div class="md:col-span-3">
-                <h2 class="font-heading text-base font-semibold text-coffee-950 mb-3">Navigasi</h2>
-                <ul class="space-y-1 text-sm">
+            <div class="md:col-span-3 space-y-2.5">
+                <h2 class="font-heading text-base font-semibold text-coffee-950">Navigasi</h2>
+                <ul class="space-y-1 md:space-y-1.5 text-sm">
                     @if($isCustomerUser)
-                        <li><a href="{{ route('customer.profile') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda Akun</a></li>
-                        <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
-                        <li><a href="{{ route('order.history') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Riwayat Pesanan</a></li>
+                        <li><a href="{{ route('customer.profile') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda Akun</a></li>
+                        <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
+                        <li><a href="{{ route('order.history') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Riwayat Pesanan</a></li>
                     @else
-                        <li><a href="{{ route('home') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda</a></li>
-                        <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
-                        <li><a href="{{ route('about') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Tentang Kami</a></li>
-                        <li><a href="{{ route('contact') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Hubungi Kami</a></li>
+                        <li><a href="{{ route('home') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda</a></li>
+                        <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
+                        <li><a href="{{ route('about') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Tentang Kami</a></li>
+                        <li><a href="{{ route('contact') }}" class="inline-flex items-center py-1.5 md:py-0.5 text-ink-secondary hover:text-coffee-800 transition-colors">Hubungi Kami</a></li>
                     @endif
                 </ul>
             </div>
