@@ -71,7 +71,7 @@
             </div>
         @endif
 
-        <div class="bg-surface rounded-card border border-beige-200 shadow-card p-4 flex flex-col gap-3.5">
+        <div class="bg-surface rounded-card border border-beige-200 shadow-card p-4 sm:p-5 flex flex-col gap-3.5">
             <div class="flex flex-wrap items-center gap-2">
                 @foreach([
                     'all' => 'Semua (' . $counts['all'] . ')',
@@ -112,7 +112,7 @@
         </div>
 
         <div class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
-            <div class="px-4 sm:px-5 py-3.5 border-b border-beige-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-5 sm:px-6 py-4 border-b border-beige-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
                     <h2 class="text-sm font-semibold text-coffee-950">Daftar Akun</h2>
                     <span class="px-2 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-[11px] font-medium text-ink-secondary">
@@ -138,11 +138,12 @@
                     <table class="w-full text-left text-xs">
                         <thead class="border-b border-beige-200 bg-cream-100 text-ink-secondary font-semibold">
                             <tr>
-                                <th class="p-3.5">Nama</th>
-                                <th class="p-3.5">Email / WhatsApp</th>
-                                <th class="p-3.5">Peran</th>
-                                <th class="p-3.5 text-center">Status</th>
-                                <th class="p-3.5 text-right">Aksi</th>
+                                <th class="pl-5 sm:pl-6 pr-3.5 py-3.5 whitespace-nowrap">Nama</th>
+                                <th class="px-3.5 py-3.5 whitespace-nowrap">Email</th>
+                                <th class="px-3.5 py-3.5 whitespace-nowrap">WhatsApp</th>
+                                <th class="px-3.5 py-3.5 whitespace-nowrap">Peran</th>
+                                <th class="px-3.5 py-3.5 text-center whitespace-nowrap">Status</th>
+                                <th class="pl-3.5 pr-5 sm:pr-6 py-3.5 text-right whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-beige-200">
@@ -151,31 +152,31 @@
                                     $isSelf = $u->id === auth()->id();
                                 @endphp
                                 <tr class="hover:bg-cream-100/60">
-                                    <td class="p-3.5">
-                                        <div class="font-semibold text-ink flex items-center gap-2">
+                                    <td class="pl-5 sm:pl-6 pr-3.5 py-3.5">
+                                        <div class="font-semibold text-ink flex items-center gap-2 whitespace-nowrap">
                                             <span>{{ $u->name }}</span>
                                             @if($isSelf)
                                                 <span class="px-2 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-[11px] font-medium text-coffee-800">Anda</span>
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="p-3.5 text-ink-secondary">
-                                        <span class="block text-ink">{{ $u->email }}</span>
-                                        @if($u->phone)
-                                            <span class="tabular-nums">{{ $u->phone }}</span>
-                                        @endif
+                                    <td class="px-3.5 py-3.5 text-ink whitespace-nowrap">
+                                        {{ $u->email }}
                                     </td>
-                                    <td class="p-3.5">
+                                    <td class="px-3.5 py-3.5 text-ink-secondary tabular-nums whitespace-nowrap">
+                                        {{ $u->phone ?: '-' }}
+                                    </td>
+                                    <td class="px-3.5 py-3.5 whitespace-nowrap">
                                         <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize {{ $u->role === 'admin' ? 'bg-coffee-800 text-surface' : ($u->role === 'kasir' ? 'bg-beige-200 text-coffee-950' : 'bg-cream-100 border border-beige-200 text-ink-secondary') }}">
                                             {{ $u->role }}
                                         </span>
                                     </td>
-                                    <td class="p-3.5 text-center">
+                                    <td class="px-3.5 py-3.5 text-center whitespace-nowrap">
                                         <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $u->is_active ? 'bg-success text-surface' : 'bg-danger text-surface' }}">
                                             {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     </td>
-                                    <td class="p-3.5 text-right">
+                                    <td class="pl-3.5 pr-5 sm:pr-6 py-3.5 text-right whitespace-nowrap">
                                         <div class="inline-block text-left"
                                              @click.outside="if (activeMenu === {{ $u->id }}) closeMenu()">
                                             <button type="button"
@@ -183,13 +184,12 @@
                                                     :aria-expanded="(activeMenu === {{ $u->id }}).toString()"
                                                     aria-haspopup="true"
                                                     aria-label="Aksi untuk {{ $u->name }}"
-                                                    class="min-h-11 min-w-11 px-3 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 inline-flex items-center justify-center gap-1.5 font-semibold transition-colors">
+                                                    class="w-11 h-11 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 inline-flex items-center justify-center transition-colors">
                                                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <circle cx="12" cy="5" r="1" />
                                                     <circle cx="12" cy="12" r="1" />
                                                     <circle cx="12" cy="19" r="1" />
                                                 </svg>
-                                                <span>Aksi</span>
                                             </button>
 
                                             <div x-show="activeMenu === {{ $u->id }}"
@@ -232,7 +232,7 @@
                 </div>
 
                 @if($users->hasPages())
-                    <div class="p-4 border-t border-beige-200">
+                    <div class="px-5 sm:px-6 py-4 border-t border-beige-200">
                         {{ $users->links() }}
                     </div>
                 @endif

@@ -193,7 +193,8 @@ class AdminPhaseOneTest extends TestCase
         $res = $this->actingAs($admin)->get(route('admin.users'));
         $res->assertOk();
 
-        $res->assertSeeInOrder(['Cari nama, email, atau nomor HP', 'Daftar Akun', 'Tambah Akun', 'Nama', 'Aksi']);
+        $res->assertSeeInOrder(['Cari nama, email, atau nomor HP', 'Daftar Akun', 'Tambah Akun', 'Nama', 'Email', 'WhatsApp', 'Peran', 'Status', 'Aksi']);
+        $res->assertDontSee('Email / WhatsApp');
         $res->assertSee('Aksi untuk '.$admin->name);
         $res->assertSee('role="menu"', false);
         $res->assertSee('Edit Data');
