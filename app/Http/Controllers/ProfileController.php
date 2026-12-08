@@ -17,7 +17,9 @@ class ProfileController extends Controller
 
         // Beranda pelanggan hanya untuk akun pelanggan (role: user)
         if ($user->role !== 'user') {
-            return redirect()->route('kasir.antrean')->with('error', 'Dashboard pelanggan hanya dapat diakses oleh akun pelanggan.');
+            $redirectRoute = $user->isAdmin() ? 'admin.dashboard' : 'kasir.antrean';
+
+            return redirect()->route($redirectRoute)->with('error', 'Dashboard pelanggan hanya dapat diakses oleh akun pelanggan.');
         }
 
         // Pesanan yang sedang aktif (menunggu verifikasi / sedang diracik)

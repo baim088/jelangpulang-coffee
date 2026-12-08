@@ -219,12 +219,19 @@
                                 <span>Akun Staf Operasional</span>
                             </p>
                             <p class="text-xs leading-relaxed text-ink">
-                                Anda masuk sebagai Kasir atau Admin. Akun staf tidak melakukan pemesanan mandiri pelanggan.
+                                Anda masuk sebagai {{ auth()->user()->isAdmin() ? 'Admin' : 'Kasir' }}. Akun staf tidak melakukan pemesanan mandiri pelanggan.
                             </p>
-                            <a href="{{ route('kasir.pos') }}"
-                               class="min-h-11 inline-flex w-full items-center justify-center py-2.5 px-4 rounded-full bg-coffee-800 text-surface font-semibold text-xs hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
-                                Buka Sistem POS Kasir
-                            </a>
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('admin.dashboard') }}"
+                                   class="min-h-11 inline-flex w-full items-center justify-center py-2.5 px-4 rounded-full bg-coffee-800 text-surface font-semibold text-xs hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
+                                    Kembali ke Panel Admin
+                                </a>
+                            @else
+                                <a href="{{ route('kasir.pos') }}"
+                                   class="min-h-11 inline-flex w-full items-center justify-center py-2.5 px-4 rounded-full bg-coffee-800 text-surface font-semibold text-xs hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
+                                    Buka Sistem POS Kasir
+                                </a>
+                            @endif
                         </div>
                     @else
                         <a href="{{ route('checkout.index') }}"

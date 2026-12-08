@@ -38,15 +38,18 @@ class AdminPhaseOneTest extends TestCase
         $this->actingAs($kasir)->get('/admin/pengaturan')->assertStatus(403);
         $this->actingAs($kasir)->get('/admin/pengguna')->assertStatus(403);
 
-        $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
+        $this->actingAs($admin)->get('/admin/dashboard')
+            ->assertOk()
+            ->assertDontSee('Buka Antrean Kasir')
+            ->assertDontSee('Operasional Kasir')
+            ->assertDontSee(route('kasir.antrean'), false);
         $this->actingAs($admin)->get('/admin/pengaturan')->assertOk();
         $this->actingAs($admin)->get('/admin/pengguna')->assertOk();
 
-        // Admin juga tetap dapat mengakses area kasir dengan tautan kembali ke panel admin
-        $this->actingAs($admin)
-            ->get(route('kasir.antrean'))
-            ->assertOk()
-            ->assertSee('Kembali ke Admin');
+        // Admin tidak memiliki akses ke panel operasional kasir
+        $this->actingAs($admin)->get(route('kasir.antrean'))->assertStatus(403);
+        $this->actingAs($admin)->get(route('kasir.pos'))->assertStatus(403);
+        $this->actingAs($admin)->get(route('kasir.rekap'))->assertStatus(403);
     }
 
     public function test_dashboard_admin_menampilkan_metrik_harian_dan_low_stock_alert(): void
@@ -96,7 +99,8 @@ class AdminPhaseOneTest extends TestCase
             ->assertSee('Grafik Omzet 7 Hari Terakhir')
             ->assertSee($kopi->name)
             ->assertSee($lowItem->name)
-            ->assertSee('Menipis');
+            ->assertSee('Menipis')
+            ->assertSee('Navigasi halaman tabel');
     }
 
     public function test_admin_dapat_memperbarui_pengaturan_toko_dan_qris(): void
@@ -199,5 +203,23 @@ class AdminPhaseOneTest extends TestCase
         $res->assertSee('role="menu"', false);
         $res->assertSee('Edit Data');
         $res->assertSee('Reset Sandi');
+        $res->assertSee('Navigasi halaman tabel');
+
+        // Verifikasi pagination multipage di tabel pengguna
+        for ($i = 1; $i <= 10; $i++) {
+            User::create([
+                'name' => 'Pelanggan Uji '.$i,
+                'email' => "uji{$i}@jelangpulang.test",
+                'role' => 'user',
+                'is_active' => true,
+                'password' => Hash::make('password'),
+            ]);
+        }
+
+        $page2 = $this->actingAs($admin)->get(route('admin.users', ['page' => 2]));
+        $page2->assertOk()
+            ->assertSee('Sebelumnya')
+            ->assertSee('Berikutnya')
+            ->assertSee('page=1', false);
     }
 }

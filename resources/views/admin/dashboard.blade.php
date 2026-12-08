@@ -2,23 +2,11 @@
     <x-slot:title>Dashboard Admin - JelangPulang</x-slot:title>
 
     <div class="flex flex-col gap-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Dashboard Admin</h1>
-                <p class="text-sm text-ink-secondary mt-1">
-                    Ringkasan operasional, performa penjualan, dan peringatan stok minimum kedai.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.settings') }}"
-                   class="min-h-11 px-4 py-2 rounded-full bg-surface border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 transition-colors inline-flex items-center">
-                    Pengaturan Toko
-                </a>
-                <a href="{{ route('kasir.antrean') }}"
-                   class="min-h-11 px-5 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors inline-flex items-center">
-                    Buka Antrean Kasir
-                </a>
-            </div>
+        <div>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Dashboard Admin</h1>
+            <p class="text-sm text-ink-secondary mt-1">
+                Ringkasan operasional, performa penjualan, dan peringatan stok minimum kedai.
+            </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -59,11 +47,11 @@
             <div class="p-4 xl:p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
                 <span class="text-xs font-medium text-ink-secondary">Low Stock Alert</span>
                 <div class="mt-3">
-                    <span class="font-heading text-xl xl:text-2xl font-bold block whitespace-nowrap tabular-nums {{ $lowStockItems->isNotEmpty() ? 'text-danger' : 'text-success' }}">
-                        {{ $lowStockItems->count() }} Item
+                    <span class="font-heading text-xl xl:text-2xl font-bold block whitespace-nowrap tabular-nums {{ $lowStockItems->total() > 0 ? 'text-danger' : 'text-success' }}">
+                        {{ $lowStockItems->total() }} Item
                     </span>
                     <p class="text-xs text-ink-secondary mt-1">
-                        {{ $lowStockItems->isNotEmpty() ? 'Di bawah atau setara minimum' : 'Seluruh stok aman' }}
+                        {{ $lowStockItems->total() > 0 ? 'Di bawah atau setara minimum' : 'Seluruh stok aman' }}
                     </p>
                 </div>
             </div>
@@ -135,8 +123,8 @@
             </section>
         </div>
 
-        <section aria-labelledby="low-stock-heading" class="bg-surface rounded-card border border-beige-200 shadow-card p-5 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <section aria-labelledby="low-stock-heading" class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-beige-200 flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 id="low-stock-heading" class="font-heading text-lg font-semibold text-coffee-950">Peringatan Stok Minimum (Low Stock Alert)</h2>
                     <p class="text-xs text-ink-secondary mt-0.5">Item bahan baku, kemasan, atau produk jadi dengan stok di bawah atau setara batas minimum.</p>
@@ -144,33 +132,35 @@
             </div>
 
             @if($lowStockItems->isEmpty())
-                <div class="p-4 rounded-input bg-cream-100 border border-beige-200 text-xs text-success font-medium">
-                    Semua stok bahan baku, kemasan, dan produk jadi saat ini berada di atas batas minimum.
+                <div class="p-5 sm:p-6">
+                    <div class="p-4 rounded-input bg-cream-100 border border-beige-200 text-xs text-success font-medium">
+                        Semua stok bahan baku, kemasan, dan produk jadi saat ini berada di atas batas minimum.
+                    </div>
                 </div>
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="border-b border-beige-200 bg-cream-100 text-ink-secondary font-semibold">
                             <tr>
-                                <th class="p-3">Nama Item</th>
-                                <th class="p-3">Tipe</th>
-                                <th class="p-3 text-right">Stok Saat Ini</th>
-                                <th class="p-3 text-right">Stok Minimum</th>
-                                <th class="p-3 text-center">Status</th>
+                                <th class="pl-5 sm:pl-6 pr-3.5 py-3.5 whitespace-nowrap">Nama Item</th>
+                                <th class="px-3.5 py-3.5 whitespace-nowrap">Tipe</th>
+                                <th class="px-3.5 py-3.5 text-right whitespace-nowrap">Stok Saat Ini</th>
+                                <th class="px-3.5 py-3.5 text-right whitespace-nowrap">Stok Minimum</th>
+                                <th class="pl-3.5 pr-5 sm:pr-6 py-3.5 text-center whitespace-nowrap">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-beige-200">
                             @foreach($lowStockItems as $stock)
                                 <tr class="hover:bg-cream-100/60">
-                                    <td class="p-3 font-semibold text-ink">{{ $stock->name }}</td>
-                                    <td class="p-3 capitalize text-ink-secondary">{{ $stock->type }}</td>
-                                    <td class="p-3 text-right font-semibold tabular-nums text-danger">
+                                    <td class="pl-5 sm:pl-6 pr-3.5 py-3.5 font-semibold text-ink whitespace-nowrap">{{ $stock->name }}</td>
+                                    <td class="px-3.5 py-3.5 capitalize text-ink-secondary whitespace-nowrap">{{ $stock->type }}</td>
+                                    <td class="px-3.5 py-3.5 text-right font-semibold tabular-nums text-danger whitespace-nowrap">
                                         {{ number_format($stock->current_stock, 0, ',', '.') }} {{ $stock->unit }}
                                     </td>
-                                    <td class="p-3 text-right tabular-nums text-ink-secondary">
+                                    <td class="px-3.5 py-3.5 text-right tabular-nums text-ink-secondary whitespace-nowrap">
                                         {{ number_format($stock->min_stock, 0, ',', '.') }} {{ $stock->unit }}
                                     </td>
-                                    <td class="p-3 text-center">
+                                    <td class="pl-3.5 pr-5 sm:pr-6 py-3.5 text-center whitespace-nowrap">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $stock->current_stock <= 0 ? 'bg-danger text-surface' : 'bg-warning text-ink' }}">
                                             {{ $stock->current_stock <= 0 ? 'Habis' : 'Menipis' }}
                                         </span>
@@ -180,6 +170,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{ $lowStockItems->links('vendor.pagination.admin') }}
             @endif
         </section>
     </div>

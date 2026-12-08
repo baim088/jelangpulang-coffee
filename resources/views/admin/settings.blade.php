@@ -81,20 +81,20 @@
                            class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="store_email" class="block text-xs font-semibold text-coffee-950 mb-1.5">
+                            Email Kontak <span class="text-danger">*</span>
+                        </label>
+                        <input id="store_email" type="email" name="store_email" value="{{ old('store_email', $settings['store_email']) }}" required
+                               class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                    </div>
+
                     <div>
                         <label for="store_phone" class="block text-xs font-semibold text-coffee-950 mb-1.5">
                             No. WhatsApp / Telp <span class="text-danger">*</span>
                         </label>
                         <input id="store_phone" type="text" name="store_phone" value="{{ old('store_phone', $settings['store_phone']) }}" required
-                               class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
-                    </div>
-
-                    <div>
-                        <label for="store_email" class="block text-xs font-semibold text-coffee-950 mb-1.5">
-                            Email Kontak <span class="text-danger">*</span>
-                        </label>
-                        <input id="store_email" type="email" name="store_email" value="{{ old('store_email', $settings['store_email']) }}" required
                                class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
                     </div>
 

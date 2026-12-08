@@ -93,38 +93,6 @@
                         </a>
                     </nav>
                 </div>
-
-                <div class="pt-4 border-t border-beige-200">
-                    <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Operasional Kasir</p>
-                    <nav aria-label="Menu pintas kasir" class="flex flex-col gap-1.5">
-                        <a href="{{ route('kasir.antrean') }}"
-                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input text-sm font-medium text-ink-secondary hover:bg-cream-100 hover:text-coffee-950 transition-colors">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-                                <path d="M8 7h8" />
-                                <path d="M8 11h8" />
-                            </svg>
-                            <span>Antrean Pesanan</span>
-                        </a>
-                        <a href="{{ route('kasir.pos') }}"
-                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input text-sm font-medium text-ink-secondary hover:bg-cream-100 hover:text-coffee-950 transition-colors">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect width="18" height="14" x="3" y="4" rx="2" />
-                                <path d="M3 10h18" />
-                            </svg>
-                            <span>POS / Walk-in</span>
-                        </a>
-                        <a href="{{ route('kasir.rekap') }}"
-                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input text-sm font-medium text-ink-secondary hover:bg-cream-100 hover:text-coffee-950 transition-colors">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect width="16" height="20" x="4" y="2" rx="2" />
-                                <line x1="8" x2="16" y1="6" y2="6" />
-                                <line x1="8" x2="16" y1="10" y2="10" />
-                            </svg>
-                            <span>Rekap Shift</span>
-                        </a>
-                    </nav>
-                </div>
             </div>
         </div>
     </aside>

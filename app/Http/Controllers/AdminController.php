@@ -37,7 +37,8 @@ class AdminController extends Controller
         $lowStockItems = StockItem::where('is_active', true)
             ->whereColumn('current_stock', '<=', 'min_stock')
             ->orderByRaw('(current_stock - min_stock) asc')
-            ->get();
+            ->paginate(10, ['*'], 'stock_page')
+            ->withQueryString();
 
         // Tren omzet 7 hari terakhir (termasuk hari ini)
         $sevenDaysAgo = now()->subDays(6)->startOfDay();
@@ -192,7 +193,7 @@ class AdminController extends Controller
             });
         }
 
-        $users = $query->paginate(15)->withQueryString();
+        $users = $query->paginate(10)->withQueryString();
 
         $counts = [
             'all' => User::count(),

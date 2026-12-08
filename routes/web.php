@@ -62,7 +62,7 @@ Route::middleware('auth')->prefix('profil')->name('customer.profile')->group(fun
 });
 
 // Modul C: Kasir Operasional (FR-C01 s/d FR-C10)
-Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'role:kasir,admin'])->group(function () {
+Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'role:kasir'])->group(function () {
     Route::get('/api/notifikasi', [KasirController::class, 'apiNotifications'])->name('api_notifications');
     Route::get('/antrean', [KasirController::class, 'antrean'])->name('antrean');
     Route::post('/antrean/{order_no}/verifikasi', [KasirController::class, 'verifikasi'])->name('antrean.verifikasi');

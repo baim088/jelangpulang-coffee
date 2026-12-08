@@ -109,18 +109,6 @@
                         <span>Rekap Shift</span>
                     </a>
                 </nav>
-
-                @if(auth()->user()->isAdmin())
-                    <div class="mt-4 pt-4 border-t border-beige-200">
-                        <a href="{{ route('admin.dashboard') }}"
-                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m15 18-6-6 6-6" />
-                            </svg>
-                            <span>Kembali ke Admin</span>
-                        </a>
-                    </div>
-                @endif
             </div>
         </div>
     </aside>

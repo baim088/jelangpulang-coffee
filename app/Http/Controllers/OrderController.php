@@ -83,7 +83,9 @@ class OrderController extends Controller
     {
         // Riwayat pesanan hanya untuk akun pelanggan (role: user)
         if (auth()->user()->role !== 'user') {
-            return redirect()->route('kasir.antrean')->with('error', 'Halaman riwayat pesanan pelanggan hanya untuk akun pelanggan.');
+            $redirectRoute = auth()->user()->isAdmin() ? 'admin.dashboard' : 'kasir.antrean';
+
+            return redirect()->route($redirectRoute)->with('error', 'Halaman riwayat pesanan pelanggan hanya untuk akun pelanggan.');
         }
 
         $orders = Order::where('user_id', auth()->id())

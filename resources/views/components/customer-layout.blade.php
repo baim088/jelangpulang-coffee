@@ -218,6 +218,16 @@
                                             </svg>
                                             <span>Rekap Shift</span>
                                         </a>
+                                    @elseif(auth()->user()->isAdmin())
+                                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
+                                            <svg class="w-4 h-4 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect width="7" height="9" x="3" y="3" rx="1" />
+                                                <rect width="7" height="5" x="14" y="3" rx="1" />
+                                                <rect width="7" height="9" x="14" y="12" rx="1" />
+                                                <rect width="7" height="5" x="3" y="16" rx="1" />
+                                            </svg>
+                                            <span>Panel Admin</span>
+                                        </a>
                                     @endif
                                 @endif
                             </div>

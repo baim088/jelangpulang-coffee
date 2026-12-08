@@ -17,8 +17,12 @@ class CheckoutController extends Controller
     public function index()
     {
         // Kasir dan Admin tidak diperkenankan melakukan self-order pelanggan
-        if (auth()->check() && (auth()->user()->isKasir() || auth()->user()->isAdmin())) {
-            return redirect()->route('kasir.pos')->with('error', 'Akun kasir/staf tidak dapat membuat self-order pelanggan. Silakan gunakan sistem POS Kasir.');
+        if (auth()->check() && auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun admin tidak dapat membuat self-order pelanggan.');
+        }
+
+        if (auth()->check() && auth()->user()->isKasir()) {
+            return redirect()->route('kasir.pos')->with('error', 'Akun kasir tidak dapat membuat self-order pelanggan. Silakan gunakan sistem POS Kasir.');
         }
 
         $items = $this->cartService->all();
@@ -35,8 +39,12 @@ class CheckoutController extends Controller
     public function store(Request $request)
     {
         // Kasir dan Admin tidak diperkenankan melakukan self-order pelanggan
-        if (auth()->check() && (auth()->user()->isKasir() || auth()->user()->isAdmin())) {
-            return redirect()->route('kasir.pos')->with('error', 'Akun kasir/staf tidak dapat membuat self-order pelanggan. Silakan gunakan sistem POS Kasir.');
+        if (auth()->check() && auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard')->with('error', 'Akun admin tidak dapat membuat self-order pelanggan.');
+        }
+
+        if (auth()->check() && auth()->user()->isKasir()) {
+            return redirect()->route('kasir.pos')->with('error', 'Akun kasir tidak dapat membuat self-order pelanggan. Silakan gunakan sistem POS Kasir.');
         }
 
         $validated = $request->validate([
