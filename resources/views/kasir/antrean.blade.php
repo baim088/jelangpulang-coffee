@@ -35,9 +35,8 @@
         @endif
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-            <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi']) }}"
-               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'menunggu_verifikasi' ? 'bg-beige-200 text-coffee-950 border-coffee-700' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
-                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'menunggu_verifikasi' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-coffee-700' }}">
+            <div class="flex items-center gap-3 p-3.5 rounded-card border bg-surface text-ink border-beige-200 shadow-card">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 bg-cream-100 text-coffee-700">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 22h14" />
                         <path d="M5 2h14" />
@@ -46,14 +45,13 @@
                     </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'menunggu_verifikasi' ? 'text-coffee-950' : 'text-ink-secondary' }} truncate">Menunggu</span>
+                    <span class="text-xs font-medium text-ink-secondary truncate">Menunggu</span>
                     <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['menunggu'] }} Pesanan</span>
                 </div>
-            </a>
+            </div>
 
-            <a href="{{ route('kasir.antrean', ['status' => 'diproses']) }}"
-               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'diproses' ? 'bg-coffee-800 text-surface border-coffee-800' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
-                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'diproses' ? 'bg-surface text-coffee-800' : 'bg-cream-100 text-coffee-800' }}">
+            <div class="flex items-center gap-3 p-3.5 rounded-card border bg-surface text-ink border-beige-200 shadow-card">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 bg-cream-100 text-coffee-800">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
                         <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
@@ -63,28 +61,26 @@
                     </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'diproses' ? 'text-beige-200' : 'text-ink-secondary' }} truncate">Diproses</span>
+                    <span class="text-xs font-medium text-ink-secondary truncate">Diproses</span>
                     <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['diproses'] }} Aktif</span>
                 </div>
-            </a>
+            </div>
 
-            <a href="{{ route('kasir.antrean', ['status' => 'selesai']) }}"
-               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'selesai' ? 'bg-success text-surface border-success' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
-                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'selesai' ? 'bg-surface text-success' : 'bg-cream-100 text-success' }}">
+            <div class="flex items-center gap-3 p-3.5 rounded-card border bg-surface text-ink border-beige-200 shadow-card">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 bg-cream-100 text-success">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" />
                         <path d="m9 12 2 2 4-4" />
                     </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'selesai' ? 'text-surface' : 'text-ink-secondary' }} truncate">Selesai Hari Ini</span>
+                    <span class="text-xs font-medium text-ink-secondary truncate">Selesai Hari Ini</span>
                     <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['selesai'] }}</span>
                 </div>
-            </a>
+            </div>
 
-            <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan']) }}"
-               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'dibatalkan' ? 'bg-danger text-surface border-danger' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
-                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'dibatalkan' ? 'bg-surface text-danger' : 'bg-cream-100 text-danger' }}">
+            <div class="flex items-center gap-3 p-3.5 rounded-card border bg-surface text-ink border-beige-200 shadow-card">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 bg-cream-100 text-danger">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" />
                         <path d="m15 9-6 6" />
@@ -92,10 +88,10 @@
                     </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'dibatalkan' ? 'text-surface' : 'text-ink-secondary' }} truncate">Dibatalkan</span>
+                    <span class="text-xs font-medium text-ink-secondary truncate">Dibatalkan</span>
                     <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['dibatalkan'] }}</span>
                 </div>
-            </a>
+            </div>
         </div>
 
         <div class="mb-6">
@@ -111,14 +107,35 @@
             <p class="text-sm text-ink-secondary mt-0.5">Pantau pesanan self-order pelanggan dan verifikasi bukti pembayaran QRIS secara langsung.</p>
         </div>
 
-        <div class="bg-surface rounded-card p-4 border border-beige-200 shadow-card flex flex-col gap-4 mb-6">
+        <div class="bg-surface rounded-card p-4 border border-beige-200 shadow-card flex flex-col gap-3.5 mb-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}"
-                   class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'all' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
-                    Semua Status
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'all' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
+                        Semua
+                    </a>
+                    <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors tabular-nums {{ $status === 'menunggu_verifikasi' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
+                        @if($metrics['menunggu'] > 0)
+                            <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                        @endif
+                        <span>Menunggu Verifikasi ({{ $metrics['menunggu'] }})</span>
+                    </a>
+                    <a href="{{ route('kasir.antrean', ['status' => 'diproses', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors tabular-nums {{ $status === 'diproses' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
+                        Diproses ({{ $metrics['diproses'] }})
+                    </a>
+                    <a href="{{ route('kasir.antrean', ['status' => 'selesai', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'selesai' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
+                        Selesai
+                    </a>
+                    <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'dibatalkan' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
+                        Dibatalkan
+                    </a>
+                </div>
 
-                <button type="button" onclick="window.location.reload()" class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 hover:bg-beige-200 transition-colors text-xs font-semibold text-coffee-950">
+                <button type="button" onclick="window.location.reload()" class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 hover:bg-beige-200 transition-colors text-xs font-semibold text-coffee-950 shrink-0">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                         <path d="M3 3v5h5" />
@@ -129,31 +146,31 @@
                 </button>
             </div>
 
-            <form action="{{ route('kasir.antrean') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-beige-200">
+            <form action="{{ route('kasir.antrean') }}" method="GET" class="flex flex-col md:flex-row md:items-center gap-3 pt-3.5 border-t border-beige-200">
                 <input type="hidden" name="status" value="{{ $status }}">
 
-                <div class="md:col-span-7 relative flex items-center">
+                <div class="flex-1 min-w-0 relative flex items-center">
                     <label for="antrean-search" class="sr-only">Cari nomor pesanan atau nama pemesan</label>
                     <svg class="w-4 h-4 absolute left-3.5 text-ink-secondary pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8" />
                         <path d="m21 21-4.3-4.3" />
                     </svg>
                     <input id="antrean-search" type="text" name="search" value="{{ $search }}"
-                           placeholder="Cari No. Pesanan (misal JP-2026...) atau Nama Pemesan..."
+                           placeholder="Cari No. Pesanan (misal JP-2612...) atau Nama Pemesan..."
                            class="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-input bg-surface text-sm text-ink placeholder:text-ink-secondary focus:outline-none focus:ring-2 focus:ring-coffee-800 border border-beige-300">
                 </div>
 
-                <div class="md:col-span-3">
+                <div class="w-full md:w-48 lg:w-52 shrink-0">
                     <label for="antrean-dining" class="sr-only">Filter lokasi pesanan</label>
                     <select id="antrean-dining" name="dining" onchange="this.form.submit()" class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coffee-800 border border-beige-300">
-                        <option value="all" {{ $dining === 'all' ? 'selected' : '' }}>Semua Lokasi (Dine-in &amp; Takeaway)</option>
-                        <option value="dine_in" {{ $dining === 'dine_in' ? 'selected' : '' }}>Hanya Dine-in (Meja)</option>
-                        <option value="takeaway" {{ $dining === 'takeaway' ? 'selected' : '' }}>Hanya Takeaway</option>
+                        <option value="all" {{ $dining === 'all' ? 'selected' : '' }}>Semua Lokasi</option>
+                        <option value="dine_in" {{ $dining === 'dine_in' ? 'selected' : '' }}>Dine-in (Meja)</option>
+                        <option value="takeaway" {{ $dining === 'takeaway' ? 'selected' : '' }}>Takeaway</option>
                     </select>
                 </div>
 
-                <div class="md:col-span-2 flex items-center gap-2">
-                    <button type="submit" class="w-full min-h-11 px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="submit" class="flex-1 md:flex-initial min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
                         Cari
                     </button>
                     @if($search || $dining !== 'all')
