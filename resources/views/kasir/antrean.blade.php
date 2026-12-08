@@ -1,10 +1,10 @@
 <x-kasir-layout>
-    <x-slot name="title">Antrean Pesanan Masuk — JelangPulang</x-slot>
+    <x-slot name="title">Antrean Pesanan Masuk - JelangPulang</x-slot>
 
-    <div x-data="{ 
-        previewModal: false, 
-        previewImg: '', 
-        previewOrderNo: '', 
+    <div x-data="{
+        previewModal: false,
+        previewImg: '',
+        previewOrderNo: '',
         previewTotal: '',
         cancelModal: false,
         cancelActionUrl: '',
@@ -20,216 +20,260 @@
             this.previewTotal = total;
             this.previewModal = true;
         }
-    }">
+    }"
+    @keydown.escape.window="previewModal = false; cancelModal = false">
 
-        <!-- 4 QUICK METRICS BADGES (DI ATAS OPERASIONAL MEJA & POS) -->
+        @if($errors->has('cancel_reason'))
+            <div role="alert" class="mb-6 p-4 rounded-card bg-surface border border-danger/40 text-ink shadow-card flex items-start gap-2.5 text-sm">
+                <svg class="w-5 h-5 text-danger shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <span>{{ $errors->first('cancel_reason') }}</span>
+            </div>
+        @endif
+
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-            <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi']) }}" 
-               class="flex items-center gap-3 p-3.5 rounded-2xl border transition-all shadow-sm {{ $status === 'menunggu_verifikasi' ? 'bg-secondary-container text-on-secondary-container border-secondary/40 ring-2 ring-secondary/20' : 'bg-surface-container-low text-on-surface border-surface-container-highest/60 hover:bg-surface-container' }}">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $status === 'menunggu_verifikasi' ? 'bg-secondary text-on-secondary' : 'bg-surface-container-high text-secondary' }}">
-                    <span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+            <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi']) }}"
+               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'menunggu_verifikasi' ? 'bg-beige-200 text-coffee-950 border-coffee-700' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'menunggu_verifikasi' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-coffee-700' }}">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 22h14" />
+                        <path d="M5 2h14" />
+                        <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+                        <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+                    </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'menunggu_verifikasi' ? 'text-on-secondary-container' : 'text-on-surface-variant' }} truncate">Menunggu</span>
-                    <span class="font-headline text-xl font-bold leading-none">{{ $metrics['menunggu'] }} Pesanan</span>
+                    <span class="text-xs font-medium {{ $status === 'menunggu_verifikasi' ? 'text-coffee-950' : 'text-ink-secondary' }} truncate">Menunggu</span>
+                    <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['menunggu'] }} Pesanan</span>
                 </div>
             </a>
 
-            <a href="{{ route('kasir.antrean', ['status' => 'diproses']) }}" 
-               class="flex items-center gap-3 p-3.5 rounded-2xl border transition-all shadow-sm {{ $status === 'diproses' ? 'bg-primary text-on-primary border-primary/40 ring-2 ring-primary/20' : 'bg-surface-container-low text-on-surface border-surface-container-highest/60 hover:bg-surface-container' }}">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $status === 'diproses' ? 'bg-white text-primary' : 'bg-surface-container-high text-primary' }}">
-                    <span class="material-symbols-outlined text-[20px]">blender</span>
+            <a href="{{ route('kasir.antrean', ['status' => 'diproses']) }}"
+               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'diproses' ? 'bg-coffee-800 text-surface border-coffee-800' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'diproses' ? 'bg-surface text-coffee-800' : 'bg-cream-100 text-coffee-800' }}">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                        <line x1="6" x2="6" y1="2" y2="4" />
+                        <line x1="10" x2="10" y1="2" y2="4" />
+                        <line x1="14" x2="14" y1="2" y2="4" />
+                    </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'diproses' ? 'text-on-primary/80' : 'text-on-surface-variant' }} truncate">Diproses</span>
-                    <span class="font-headline text-xl font-bold leading-none">{{ $metrics['diproses'] }} Aktif</span>
+                    <span class="text-xs font-medium {{ $status === 'diproses' ? 'text-beige-200' : 'text-ink-secondary' }} truncate">Diproses</span>
+                    <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['diproses'] }} Aktif</span>
                 </div>
             </a>
 
-            <a href="{{ route('kasir.antrean', ['status' => 'selesai']) }}" 
-               class="flex items-center gap-3 p-3.5 rounded-2xl border transition-all shadow-sm {{ $status === 'selesai' ? 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-500/20' : 'bg-surface-container-low text-on-surface border-surface-container-highest/60 hover:bg-surface-container' }}">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $status === 'selesai' ? 'bg-white text-emerald-700' : 'bg-emerald-50 text-emerald-700' }}">
-                    <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            <a href="{{ route('kasir.antrean', ['status' => 'selesai']) }}"
+               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'selesai' ? 'bg-success text-surface border-success' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'selesai' ? 'bg-surface text-success' : 'bg-cream-100 text-success' }}">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'selesai' ? 'text-white/80' : 'text-on-surface-variant' }} truncate">Selesai Hari Ini</span>
-                    <span class="font-headline text-xl font-bold leading-none">{{ $metrics['selesai'] }}</span>
+                    <span class="text-xs font-medium {{ $status === 'selesai' ? 'text-surface' : 'text-ink-secondary' }} truncate">Selesai Hari Ini</span>
+                    <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['selesai'] }}</span>
                 </div>
             </a>
 
-            <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan']) }}" 
-               class="flex items-center gap-3 p-3.5 rounded-2xl border transition-all shadow-sm {{ $status === 'dibatalkan' ? 'bg-error text-white border-error ring-2 ring-error/20' : 'bg-surface-container-low text-on-surface border-surface-container-highest/60 hover:bg-surface-container' }}">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $status === 'dibatalkan' ? 'bg-white text-error' : 'bg-error/10 text-error' }}">
-                    <span class="material-symbols-outlined text-[20px]">cancel</span>
+            <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan']) }}"
+               class="min-h-11 flex items-center gap-3 p-3.5 rounded-card border transition-colors shadow-card {{ $status === 'dibatalkan' ? 'bg-danger text-surface border-danger' : 'bg-surface text-ink border-beige-200 hover:bg-cream-100' }}">
+                <div class="w-10 h-10 rounded-input flex items-center justify-center shrink-0 {{ $status === 'dibatalkan' ? 'bg-surface text-danger' : 'bg-cream-100 text-danger' }}">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m15 9-6 6" />
+                        <path d="m9 9 6 6" />
+                    </svg>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-medium {{ $status === 'dibatalkan' ? 'text-white/80' : 'text-on-surface-variant' }} truncate">Dibatalkan</span>
-                    <span class="font-headline text-xl font-bold leading-none">{{ $metrics['dibatalkan'] }}</span>
+                    <span class="text-xs font-medium {{ $status === 'dibatalkan' ? 'text-surface' : 'text-ink-secondary' }} truncate">Dibatalkan</span>
+                    <span class="font-heading text-lg sm:text-xl font-bold tabular-nums leading-tight">{{ $metrics['dibatalkan'] }}</span>
                 </div>
             </a>
         </div>
 
-        <!-- PAGE TITLE -->
         <div class="mb-6">
-            <div class="flex items-center gap-2 text-secondary text-xs font-bold uppercase tracking-wider">
-                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+            <div class="flex items-center gap-2 text-coffee-700 text-xs font-semibold">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                    <path d="M8 7h8" />
+                    <path d="M8 11h8" />
+                </svg>
                 <span>Operasional Meja & POS</span>
             </div>
-            <h1 class="font-headline text-3xl font-bold text-primary tracking-tight mt-1">Antrean Pesanan Masuk</h1>
-            <p class="text-sm text-on-surface-variant">Pantau pesanan self-order pelanggan dan verifikasi bukti pembayaran QRIS secara real-time.</p>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight mt-1">Antrean Pesanan Masuk</h1>
+            <p class="text-sm text-ink-secondary mt-0.5">Pantau pesanan self-order pelanggan dan verifikasi bukti pembayaran QRIS secara langsung.</p>
         </div>
 
-        <!-- FILTER TAB & SEARCH CONTROLS (FR-C01) -->
-        <div class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container-highest/60 shadow-sm flex flex-col gap-4 mb-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <!-- Status Tabs -->
+        <div class="bg-surface rounded-card p-4 border border-beige-200 shadow-card flex flex-col gap-4 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}" 
-                       class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $status === 'all' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface' }}">
+                    <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'all' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
                         Semua
                     </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi', 'search' => $search, 'dining' => $dining]) }}" 
-                       class="px-4 py-2 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 {{ $status === 'menunggu_verifikasi' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface' }}">
+                    <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors tabular-nums {{ $status === 'menunggu_verifikasi' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
                         @if($metrics['menunggu'] > 0)
-                            <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+                            <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
                         @endif
-                        Menunggu Verifikasi ({{ $metrics['menunggu'] }})
+                        <span>Menunggu Verifikasi ({{ $metrics['menunggu'] }})</span>
                     </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'diproses', 'search' => $search, 'dining' => $dining]) }}" 
-                       class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $status === 'diproses' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface' }}">
+                    <a href="{{ route('kasir.antrean', ['status' => 'diproses', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors tabular-nums {{ $status === 'diproses' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
                         Diproses ({{ $metrics['diproses'] }})
                     </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'selesai', 'search' => $search, 'dining' => $dining]) }}" 
-                       class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $status === 'selesai' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface' }}">
+                    <a href="{{ route('kasir.antrean', ['status' => 'selesai', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'selesai' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
                         Selesai
                     </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan', 'search' => $search, 'dining' => $dining]) }}" 
-                       class="px-4 py-2 rounded-full text-xs font-semibold transition-all {{ $status === 'dibatalkan' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface' }}">
+                    <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan', 'search' => $search, 'dining' => $dining]) }}"
+                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'dibatalkan' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
                         Dibatalkan
                     </a>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <button onclick="window.location.reload()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-secondary-container hover:text-on-secondary-container transition-all text-xs font-semibold text-on-surface">
-                        <span class="material-symbols-outlined text-[16px]">sync</span>
-                        <span>Segarkan</span>
-                    </button>
-                </div>
+                <button type="button" onclick="window.location.reload()" class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 hover:bg-beige-200 transition-colors text-xs font-semibold text-coffee-950">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                    </svg>
+                    <span>Segarkan</span>
+                </button>
             </div>
 
-            <!-- Search & Filter Options -->
-            <form action="{{ route('kasir.antrean') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-surface-container-highest/40">
+            <form action="{{ route('kasir.antrean') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-beige-200">
                 <input type="hidden" name="status" value="{{ $status }}">
-                
+
                 <div class="md:col-span-7 relative flex items-center">
-                    <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px]">search</span>
-                    <input type="text" name="search" value="{{ $search }}" 
-                           placeholder="Cari No. Pesanan (misal JP-2026...) atau Nama Pemesan..." 
-                           class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low text-xs text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary border border-surface-container-highest/60">
+                    <label for="antrean-search" class="sr-only">Cari nomor pesanan atau nama pemesan</label>
+                    <svg class="w-4 h-4 absolute left-3.5 text-ink-secondary pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input id="antrean-search" type="text" name="search" value="{{ $search }}"
+                           placeholder="Cari No. Pesanan (misal JP-2026...) atau Nama Pemesan..."
+                           class="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-input bg-surface text-sm text-ink placeholder:text-ink-secondary focus:outline-none focus:ring-2 focus:ring-coffee-800 border border-beige-300">
                 </div>
 
                 <div class="md:col-span-3">
-                    <select name="dining" onchange="this.form.submit()" class="w-full px-4 py-2 rounded-full bg-surface-container-low text-xs text-on-surface focus:outline-none border border-surface-container-highest/60">
-                        <option value="all" {{ $dining === 'all' ? 'selected' : '' }}>Semua Lokasi (Dine-in & Takeaway)</option>
+                    <label for="antrean-dining" class="sr-only">Filter lokasi pesanan</label>
+                    <select id="antrean-dining" name="dining" onchange="this.form.submit()" class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coffee-800 border border-beige-300">
+                        <option value="all" {{ $dining === 'all' ? 'selected' : '' }}>Semua Lokasi (Dine-in &amp; Takeaway)</option>
                         <option value="dine_in" {{ $dining === 'dine_in' ? 'selected' : '' }}>Hanya Dine-in (Meja)</option>
                         <option value="takeaway" {{ $dining === 'takeaway' ? 'selected' : '' }}>Hanya Takeaway</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-2 flex items-center gap-2">
-                    <button type="submit" class="w-full py-2 rounded-full bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-all">
+                    <button type="submit" class="w-full min-h-11 px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
                         Cari
                     </button>
                     @if($search || $dining !== 'all')
-                        <a href="{{ route('kasir.antrean', ['status' => $status]) }}" class="px-3 py-2 rounded-full bg-surface-container text-xs text-on-surface-variant hover:text-on-surface" title="Reset filter">
-                            &times;
+                        <a href="{{ route('kasir.antrean', ['status' => $status]) }}"
+                           aria-label="Reset filter"
+                           class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-cream-100 border border-beige-200 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950 transition-colors shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
                         </a>
                     @endif
                 </div>
             </form>
         </div>
 
-        <!-- ORDER CARDS GRID -->
         @if($orders->isEmpty())
-            <div class="bg-surface-container-lowest rounded-2xl p-12 text-center border border-surface-container-highest/60 shadow-sm flex flex-col items-center justify-center">
-                <span class="material-symbols-outlined text-[64px] text-surface-container-highest mb-2">inbox</span>
-                <h3 class="font-headline text-xl font-bold text-on-surface">Tidak ada pesanan ditemukan</h3>
-                <p class="text-xs text-on-surface-variant mt-1 max-w-sm">Belum ada pesanan yang sesuai dengan filter antrean yang dipilih saat ini.</p>
+            <div class="bg-surface rounded-card p-10 sm:p-12 text-center border border-beige-200 shadow-card flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-full bg-cream-100 text-coffee-700 flex items-center justify-center mb-3">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+                        <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+                    </svg>
+                </div>
+                <h2 class="font-heading text-xl font-semibold text-coffee-950">Tidak ada pesanan ditemukan</h2>
+                <p class="text-sm text-ink-secondary mt-1 max-w-sm">Belum ada pesanan yang sesuai dengan filter antrean yang dipilih saat ini.</p>
+                @if($status !== 'all' || $search || $dining !== 'all')
+                    <a href="{{ route('kasir.antrean') }}" class="mt-4 min-h-11 inline-flex items-center px-5 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
+                        Tampilkan Semua Antrean
+                    </a>
+                @endif
             </div>
         @else
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 @foreach($orders as $order)
-                    <div class="bg-surface-container-lowest rounded-2xl p-5 border {{ $order->isMenungguVerifikasi() ? 'border-secondary/40 shadow-md ring-1 ring-secondary/20' : 'border-surface-container-highest/60 shadow-sm' }} flex flex-col justify-between transition-all">
-                        
-                        <!-- Card Header -->
-                        <div class="flex items-start justify-between gap-3 pb-3 border-b border-surface-container-highest/40">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-headline text-lg font-bold text-primary">{{ $order->order_no }}</span>
+                    <div class="bg-surface rounded-card p-5 border {{ $order->isMenungguVerifikasi() ? 'border-coffee-700' : 'border-beige-200' }} shadow-card flex flex-col justify-between">
+                        <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-beige-200">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-heading text-lg font-bold text-coffee-950 tabular-nums">{{ $order->order_no }}</span>
                                     @if($order->table_no)
-                                        <span class="px-2.5 py-0.5 rounded-full bg-secondary-container/60 text-on-secondary-container text-xs font-bold">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-semibold">
                                             Meja {{ $order->table_no }}
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-ink-secondary text-xs font-semibold">
                                             Takeaway
                                         </span>
                                     @endif
 
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $order->channel === 'self_order' ? 'bg-primary-fixed text-primary' : 'bg-surface-container-high text-on-surface-variant' }}">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ $order->channel === 'self_order' ? 'bg-beige-200 text-coffee-950' : 'bg-cream-100 text-ink-secondary' }}">
                                         {{ $order->channel === 'self_order' ? 'Self-Order' : 'Kasir Walk-in' }}
                                     </span>
                                 </div>
-                                <div class="flex items-center gap-2 mt-1 text-xs text-on-surface-variant">
-                                    <span class="font-semibold text-on-surface">{{ $order->customer_name }}</span>
-                                    <span>•</span>
-                                    <span>{{ $order->created_at->isoFormat('HH:mm') }} WIB ({{ $order->created_at->diffForHumans() }})</span>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs text-ink-secondary">
+                                    <span class="font-semibold text-ink">{{ $order->customer_name }}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span class="tabular-nums">{{ $order->created_at->isoFormat('HH:mm') }} WIB ({{ $order->created_at->diffForHumans() }})</span>
                                 </div>
                             </div>
 
-                            <!-- Status Badge -->
-                            <div>
+                            <div class="shrink-0">
                                 @if($order->isMenungguVerifikasi())
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-ping"></span>
-                                        Menunggu Verifikasi
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-beige-200 text-coffee-950 text-xs font-semibold border border-warning">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                                        <span>Menunggu Verifikasi</span>
                                     </span>
                                 @elseif($order->isDiproses())
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold border border-blue-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                                        Diproses Barista
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-info text-surface text-xs font-semibold">
+                                        <span>Diproses Barista</span>
                                     </span>
                                 @elseif($order->isSelesai())
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                        Selesai
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success text-surface text-xs font-semibold">
+                                        <span>Selesai</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold border border-rose-300">
-                                        Dibatalkan
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-danger text-surface text-xs font-semibold">
+                                        <span>Dibatalkan</span>
                                     </span>
                                 @endif
                             </div>
                         </div>
 
-                        <!-- Item Pesanan List -->
-                        <div class="py-3 flex-1 flex flex-col gap-2">
+                        <div class="py-3 flex-1 flex flex-col gap-2.5">
                             @foreach($order->items->whereNull('parent_id') as $item)
-                                <div class="flex items-start justify-between text-xs">
-                                    <div class="flex-1 pr-2">
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="font-bold text-primary">{{ $item->qty }}x</span>
-                                            <span class="font-semibold text-on-surface">{{ $item->product_name }}</span>
+                                <div class="flex items-start justify-between gap-3 text-xs">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="font-bold text-coffee-800 tabular-nums">{{ $item->qty }}x</span>
+                                            <span class="font-semibold text-ink">{{ $item->product_name }}</span>
                                             @if($item->variant)
-                                                <span class="text-[11px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-medium">
-                                                    {{ ucfirst($item->variant) }}
+                                                <span class="text-xs px-2 py-0.5 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 font-medium">
+                                                    {{ ucfirst(strtolower($item->variant)) }}
                                                 </span>
                                             @endif
                                         </div>
 
-                                        <!-- Opsi / Addon -->
                                         @if(!empty($item->options) || $item->addOns->isNotEmpty())
-                                            <div class="pl-5 mt-0.5 text-[11px] text-on-surface-variant space-y-0.5">
+                                            <div class="pl-5 mt-1 text-xs text-ink-secondary space-y-0.5">
                                                 @if(isset($item->options['sweetness']))
                                                     @php
                                                         $sweetnessLabel = match($item->options['sweetness']) {
@@ -245,178 +289,229 @@
                                                     <div>Es: {{ ucwords(str_replace('_', ' ', $item->options['ice_level'])) }}</div>
                                                 @endif
                                                 @foreach($item->addOns as $addOn)
-                                                    <div class="text-secondary font-medium">+ {{ $addOn->product_name }}</div>
+                                                    <div class="text-coffee-700 font-medium">+ {{ $addOn->product_name }}</div>
                                                 @endforeach
                                             </div>
                                         @endif
 
                                         @if($item->note)
-                                            <div class="pl-5 mt-1 text-[11px] text-amber-800 italic flex items-center gap-1">
-                                                <span class="material-symbols-outlined text-[13px]">chat_bubble_outline</span>
+                                            <div class="ml-5 mt-1.5 px-2.5 py-1 rounded-input bg-cream-100 border border-beige-200 text-xs text-coffee-950 inline-flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                                </svg>
                                                 <span>"{{ $item->note }}"</span>
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="font-semibold text-on-surface whitespace-nowrap">
+                                    <div class="font-semibold text-ink whitespace-nowrap tabular-nums">
                                         Rp {{ number_format($item->subtotal + $item->addOns->sum('subtotal'), 0, ',', '.') }}
                                     </div>
                                 </div>
                             @endforeach
 
                             @if($order->cancel_reason)
-                                <div class="mt-2 p-2 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                                    <strong>Alasan Batal:</strong> {{ $order->cancel_reason }}
+                                <div class="mt-1 p-2.5 rounded-input bg-cream-100 border border-danger/40 text-xs text-ink">
+                                    <strong class="font-semibold text-coffee-950">Alasan Batal:</strong> {{ $order->cancel_reason }}
                                 </div>
                             @endif
                         </div>
 
-                        <!-- Card Footer (Total, Bukti Transfer, Aksi Kasir) -->
-                        <div class="pt-3 border-t border-surface-container-highest/40 flex flex-col gap-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs text-on-surface-variant">Metode:</span>
-                                    <span class="px-2 py-0.5 rounded bg-surface-container text-xs font-semibold text-on-surface uppercase">
-                                        {{ $order->payment_method === 'qris' ? 'QRIS ShopeePay' : ($order->payment_method === 'cash' ? 'Tunai / Kasir' : 'Bayar di Kasir') }}
+                        <div class="pt-3 border-t border-beige-200 flex flex-col gap-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs text-ink-secondary">Metode:</span>
+                                    <span class="px-2.5 py-1 rounded-input bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950">
+                                        {{ $order->payment_method === 'qris' ? 'QRIS' : ($order->payment_method === 'cash' ? 'Tunai / Kasir' : 'Bayar di Kasir') }}
                                     </span>
 
-                                    <!-- Tombol Pratinjau Bukti Bayar QRIS (FR-C02) -->
                                     @if($order->payment_proof)
-                                        <button type="button" 
+                                        <button type="button"
                                                 @click="showProofModal('{{ asset('storage/' . $order->payment_proof) }}', '{{ $order->order_no }}', 'Rp {{ number_format($order->total, 0, ',', '.') }}')"
-                                                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container/80 text-on-secondary-container text-xs font-semibold hover:bg-secondary-container transition-all">
-                                            <span class="material-symbols-outlined text-[14px]">image</span>
+                                                class="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-beige-200 text-coffee-950 text-xs font-semibold hover:bg-beige-300 transition-colors">
+                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                                                <circle cx="9" cy="9" r="2" />
+                                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                                            </svg>
                                             <span>Lihat Bukti Transfer</span>
                                         </button>
                                     @elseif($order->payment_method === 'qris' && $order->isMenungguVerifikasi())
-                                        <span class="text-[11px] text-error font-medium italic">Belum unggah bukti</span>
+                                        <span class="text-xs text-danger font-medium">Belum unggah bukti</span>
                                     @endif
                                 </div>
 
-                                <div class="text-right">
-                                    <span class="text-[11px] text-on-surface-variant block">Total Pembayaran</span>
-                                    <span class="font-headline text-xl font-bold text-primary">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                                <div class="text-right ml-auto">
+                                    <span class="text-xs text-ink-secondary block">Total Pembayaran</span>
+                                    <span class="font-heading text-xl font-bold text-coffee-950 tabular-nums">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                                 </div>
                             </div>
 
-                            <!-- Tombol Aksi Kasir Berdasarkan Status -->
-                            <div class="flex items-center justify-end gap-2 pt-1">
+                            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
                                 @if($order->isMenungguVerifikasi())
-                                    <button type="button" 
+                                    <button type="button"
                                             @click="showCancelModal('{{ route('kasir.antrean.batalkan', $order->order_no) }}', '{{ $order->order_no }}')"
-                                            class="px-4 py-2 rounded-xl bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-all text-xs font-semibold">
+                                            class="min-h-11 px-4 py-2 rounded-input bg-cream-100 border border-beige-200 text-danger hover:bg-beige-200 transition-colors text-xs font-semibold">
                                         Tolak / Batalkan
                                     </button>
 
-                                    <form action="{{ route('kasir.antrean.verifikasi', $order->order_no) }}" method="POST" onsubmit="return confirm('Verifikasi pembayaran dan proses pesanan ini?')">
+                                    <form action="{{ route('kasir.antrean.verifikasi', $order->order_no) }}"
+                                          method="POST"
+                                          x-data="{ submitting: false }"
+                                          @submit="if (!confirm('Verifikasi pembayaran dan proses pesanan ini?')) { $event.preventDefault(); return; } submitting = true">
                                         @csrf
-                                        <button type="submit" class="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container transition-all text-xs font-bold shadow-sm">
-                                            <span class="material-symbols-outlined text-[16px]">check</span>
-                                            <span>Terima & Proses (Potong Stok)</span>
+                                        <button type="submit" :disabled="submitting" class="min-h-11 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 disabled:opacity-60 transition-colors text-xs font-semibold">
+                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                            <span x-show="!submitting">Terima &amp; Proses (Potong Stok)</span>
+                                            <span x-cloak x-show="submitting">Memproses...</span>
                                         </button>
                                     </form>
                                 @elseif($order->isDiproses())
-                                    <button type="button" 
+                                    <button type="button"
                                             @click="showCancelModal('{{ route('kasir.antrean.batalkan', $order->order_no) }}', '{{ $order->order_no }}')"
-                                            class="px-3 py-2 rounded-xl bg-surface-container text-on-surface-variant hover:text-error transition-all text-xs font-medium">
+                                            class="min-h-11 px-3.5 py-2 rounded-input bg-cream-100 border border-beige-200 text-ink-secondary hover:text-danger hover:bg-beige-200 transition-colors text-xs font-medium">
                                         Batalkan Pesanan
                                     </button>
 
-                                    <a href="{{ route('kasir.struk', $order->order_no) }}" target="_blank" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-all text-xs font-semibold">
-                                        <span class="material-symbols-outlined text-[16px]">print</span>
+                                    <a href="{{ route('kasir.struk', $order->order_no) }}" target="_blank" class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 transition-colors text-xs font-semibold">
+                                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 6 2 18 2 18 9" />
+                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                            <rect width="12" height="8" x="6" y="14" />
+                                        </svg>
                                         <span>Cetak Struk</span>
                                     </a>
 
-                                    <form action="{{ route('kasir.antrean.selesai', $order->order_no) }}" method="POST">
+                                    <form action="{{ route('kasir.antrean.selesai', $order->order_no) }}"
+                                          method="POST"
+                                          x-data="{ submitting: false }"
+                                          @submit="submitting = true">
                                         @csrf
-                                        <button type="submit" class="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all text-xs font-bold shadow-sm">
-                                            <span class="material-symbols-outlined text-[16px]">done_all</span>
-                                            <span>Tandai Selesai</span>
+                                        <button type="submit" :disabled="submitting" class="min-h-11 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-success text-surface hover:opacity-90 disabled:opacity-60 transition-opacity text-xs font-semibold">
+                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M18 6 7 17l-5-5" />
+                                                <path d="m22 10-7.5 7.5L13 16" />
+                                            </svg>
+                                            <span x-show="!submitting">Tandai Selesai</span>
+                                            <span x-cloak x-show="submitting">Menyimpan...</span>
                                         </button>
                                     </form>
                                 @elseif($order->isSelesai())
-                                    <a href="{{ route('kasir.struk', $order->order_no) }}" target="_blank" class="flex items-center gap-1 px-4 py-2 rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-all text-xs font-semibold">
-                                        <span class="material-symbols-outlined text-[16px]">print</span>
+                                    <a href="{{ route('kasir.struk', $order->order_no) }}" target="_blank" class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 transition-colors text-xs font-semibold">
+                                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 6 2 18 2 18 9" />
+                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                            <rect width="12" height="8" x="6" y="14" />
+                                        </svg>
                                         <span>Cetak Ulang Struk</span>
                                     </a>
                                 @endif
                             </div>
                         </div>
-
                     </div>
                 @endforeach
             </div>
 
-            <!-- PAGINASI -->
             <div class="mt-6">
                 {{ $orders->links() }}
             </div>
         @endif
 
-        <!-- MODAL PRATINJAU BUKTI BAYAR QRIS (FR-C02) -->
-        <div x-cloak x-show="previewModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+        <div x-cloak
+             x-show="previewModal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="proof-modal-title"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-surface-container-highest/60 flex flex-col gap-4" @click.away="previewModal = false">
-                <div class="flex items-center justify-between border-b border-surface-container-highest/40 pb-3">
+            <div class="bg-surface rounded-modal max-w-lg w-full p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="previewModal = false">
+                <div class="flex items-start justify-between gap-3 border-b border-beige-200 pb-3">
                     <div>
-                        <h3 class="font-headline text-lg font-bold text-primary">Bukti Transfer QRIS ShopeePay</h3>
-                        <p class="text-xs text-on-surface-variant">Pesanan <span class="font-bold text-on-surface" x-text="previewOrderNo"></span> • Tagihan <span class="font-bold text-secondary" x-text="previewTotal"></span></p>
+                        <h2 id="proof-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Bukti Transfer QRIS</h2>
+                        <p class="text-xs text-ink-secondary mt-0.5 tabular-nums">Pesanan <span class="font-semibold text-ink" x-text="previewOrderNo"></span> · Tagihan <span class="font-semibold text-coffee-800" x-text="previewTotal"></span></p>
                     </div>
-                    <button type="button" @click="previewModal = false" class="text-on-surface-variant hover:text-on-surface text-xl font-bold">&times;</button>
+                    <button type="button"
+                            @click="previewModal = false"
+                            aria-label="Tutup pratinjau bukti transfer"
+                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
                 </div>
 
-                <div class="rounded-xl overflow-hidden bg-black/5 max-h-[60vh] flex items-center justify-center">
-                    <img :src="previewImg" alt="Bukti Transfer" class="max-h-[60vh] w-auto object-contain">
+                <div class="rounded-card overflow-hidden bg-cream-100 border border-beige-200 max-h-[60vh] flex items-center justify-center p-2">
+                    <img :src="previewImg" alt="Bukti transfer pembayaran QRIS" class="max-h-[56vh] w-auto object-contain">
                 </div>
 
-                <div class="flex justify-end pt-2">
-                    <button type="button" @click="previewModal = false" class="px-5 py-2 rounded-xl bg-surface-container-high text-on-surface font-semibold text-xs hover:bg-surface-container-highest">
+                <div class="flex justify-end pt-1">
+                    <button type="button" @click="previewModal = false" class="min-h-11 px-5 py-2.5 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 font-semibold text-xs hover:bg-beige-200 transition-colors">
                         Tutup
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- MODAL PEMBATALAN PESANAN (FR-C02) -->
-        <div x-cloak x-show="cancelModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+        <div x-cloak
+             x-show="cancelModal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="cancel-modal-title"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-2xl border border-surface-container-highest/60 flex flex-col gap-4" @click.away="cancelModal = false">
-                <div class="flex items-center justify-between border-b border-surface-container-highest/40 pb-3">
-                    <div class="flex items-center gap-2 text-error">
-                        <span class="material-symbols-outlined text-[24px]">warning</span>
-                        <h3 class="font-headline text-lg font-bold">Batalkan Pesanan</h3>
+            <div class="bg-surface rounded-modal max-w-md w-full p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="cancelModal = false">
+                <div class="flex items-center justify-between gap-3 border-b border-beige-200 pb-3">
+                    <div class="flex items-center gap-2 text-danger">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                            <path d="M12 9v4" />
+                            <path d="M12 17h.01" />
+                        </svg>
+                        <h2 id="cancel-modal-title" class="font-heading text-lg font-semibold">Batalkan Pesanan</h2>
                     </div>
-                    <button type="button" @click="cancelModal = false" class="text-on-surface-variant hover:text-on-surface text-xl font-bold">&times;</button>
+                    <button type="button"
+                            @click="cancelModal = false"
+                            aria-label="Tutup modal pembatalan"
+                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
                 </div>
 
-                <form :action="cancelActionUrl" method="POST" class="flex flex-col gap-4">
+                <form :action="cancelActionUrl" method="POST" x-data="{ submitting: false }" @submit="submitting = true" class="flex flex-col gap-4">
                     @csrf
-                    <p class="text-xs text-on-surface-variant">
-                        Apakah Anda yakin ingin membatalkan pesanan <span class="font-bold text-on-surface" x-text="cancelOrderNo"></span>? Jika pesanan sudah sempat diproses, stok bahan yang dipotong akan dikembalikan otomatis.
+                    <p class="text-xs text-ink-secondary leading-relaxed">
+                        Apakah Anda yakin ingin membatalkan pesanan <span class="font-semibold text-ink tabular-nums" x-text="cancelOrderNo"></span>? Jika pesanan sudah sempat diproses, stok bahan yang dipotong akan dikembalikan otomatis.
                     </p>
 
                     <div>
-                        <label class="block text-xs font-semibold text-on-surface mb-1">Alasan Pembatalan (Wajib)</label>
-                        <textarea name="cancel_reason" required rows="3" 
+                        <label for="cancel_reason" class="block text-xs font-medium text-ink mb-1.5">Alasan Pembatalan (Wajib)</label>
+                        <textarea id="cancel_reason" name="cancel_reason" required rows="3"
                                   placeholder="Contoh: Bukti transfer tidak valid, stok bahan habis mendadak, atau pelanggan membatalkan..."
-                                  class="w-full p-3 rounded-xl bg-surface-container-low text-xs border border-surface-container-highest focus:ring-1 focus:ring-error focus:outline-none"></textarea>
+                                  class="w-full p-3 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:ring-2 focus:ring-coffee-800 focus:outline-none"></textarea>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-highest/40">
-                        <button type="button" @click="cancelModal = false" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-container-high">
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-beige-200">
+                        <button type="button" @click="cancelModal = false" class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-error text-white text-xs font-bold hover:bg-error/90 transition-all">
-                            Konfirmasi Batalkan
+                        <button type="submit" :disabled="submitting" class="min-h-11 px-5 py-2.5 rounded-full bg-danger text-surface text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity">
+                            <span x-show="!submitting">Konfirmasi Batalkan</span>
+                            <span x-cloak x-show="submitting">Membatalkan...</span>
                         </button>
                     </div>
                 </form>
