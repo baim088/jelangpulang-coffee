@@ -52,7 +52,7 @@ class JelangPulangSeeder extends Seeder
             'store_email' => 'bbaim898@gmail.com',
             'store_hours' => '15:00 - 22:00 WIB',
             'payment_timeout_minutes' => '30',
-            'qris_image' => 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=00020101021226670016ID.CO.SHOPEE.WWW0118936009180000000000021500000000000000005204581253033605802ID5912JELANGPULANG6007JAKARTA61051234062070703A016304ABCD',
+            'qris_image' => '/images/qris-jelangpulang.jpg',
             'is_open' => '1',
         ];
         foreach ($settings as $k => $v) {

@@ -23,7 +23,7 @@ class OrderController extends Controller
             return redirect()->route('order.status', $order->order_no);
         }
 
-        $qrisImage = StoreSetting::get('qris_image', 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=00020101021226670016ID.CO.SHOPEE.WWW0118936009180000000000021500000000000000005204581253033605802ID5912JELANGPULANG6007JAKARTA61051234062070703A016304ABCD');
+        $qrisImage = StoreSetting::get('qris_image', '/images/qris-jelangpulang.jpg');
 
         return view('customer.payment', compact('order', 'qrisImage'));
     }
