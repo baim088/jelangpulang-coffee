@@ -5,25 +5,70 @@
         $posCatalogProducts = $categories->flatMap(fn ($c) => $c->products->map(fn ($p) => [
             'id' => $p->id,
             'category_id' => $c->id,
+            'category_name' => $c->name,
             'name' => $p->name,
             'name_lower' => mb_strtolower($p->name),
+            'photo' => $p->photo,
             'price' => (int) $p->price,
+            'type' => $p->type,
+            'has_hot' => (bool) $p->has_hot,
+            'has_ice' => (bool) $p->has_ice,
+            'add_ons' => $p->addOns->map(fn ($a) => [
+                'id' => $a->id,
+                'name' => $a->name,
+                'price' => (int) $a->price,
+            ])->values()->all(),
         ]))->values();
 
         $posProductLookup = $posCatalogProducts->keyBy('id');
-        $initialCart = collect(old('items', []))->map(function ($item) use ($posProductLookup) {
+        $posAddonLookup = $addOns->keyBy('id');
+
+        $initialCart = collect(old('items', []))->map(function ($item) use ($posProductLookup, $posAddonLookup) {
             $product = $posProductLookup->get((int) ($item['product_id'] ?? 0));
             if (! $product) {
                 return null;
             }
 
+            $variant = $item['variant'] ?? null;
+            $rawOpts = is_array($item['options'] ?? null) ? $item['options'] : [];
+            $sweetness = $rawOpts['sweetness'] ?? null;
+            $iceLevel = $variant === 'ice' ? ($rawOpts['ice_level'] ?? null) : null;
+            $options = ($sweetness || $iceLevel) ? array_filter(['sweetness' => $sweetness, 'ice_level' => $iceLevel]) : null;
+
+            $selectedAddons = collect($item['add_ons'] ?? [])
+                ->map(fn ($id) => $posAddonLookup->get((int) $id))
+                ->filter()
+                ->map(fn ($a) => [
+                    'id' => $a->id,
+                    'name' => $a->name,
+                    'price' => (int) $a->price,
+                ])
+                ->values()
+                ->all();
+
+            $addonsPrice = collect($selectedAddons)->sum('price');
+            $note = (string) ($item['note'] ?? '');
+            $addonIds = collect($selectedAddons)->pluck('id')->sort()->values()->all();
+
             return [
+                'key' => implode('|', [
+                    $product['id'],
+                    $variant ?? '',
+                    $sweetness ?? '',
+                    $iceLevel ?? '',
+                    implode(',', $addonIds),
+                    trim($note),
+                ]),
                 'id' => $product['id'],
                 'name' => $product['name'],
-                'price' => $product['price'],
-                'variant' => $item['variant'] ?? null,
+                'unit_price' => $product['price'],
+                'addons_price' => $addonsPrice,
+                'price' => $product['price'] + $addonsPrice,
+                'variant' => $variant,
+                'options' => $options,
+                'add_ons' => $selectedAddons,
                 'qty' => max(1, (int) ($item['qty'] ?? 1)),
-                'note' => (string) ($item['note'] ?? ''),
+                'note' => $note,
             ];
         })->filter()->values();
     @endphp
@@ -84,7 +129,6 @@
             </div>
         @endif
 
-        <!-- Pintasan ringkasan keranjang untuk layar mobile/tablet -->
         <div x-cloak x-show="cart.length > 0" class="xl:hidden p-3.5 rounded-card bg-surface border border-beige-200 shadow-card flex items-center justify-between gap-3">
             <div>
                 <p class="text-xs text-ink-secondary tabular-nums" x-text="totalItems + ' item di keranjang'"></p>
@@ -96,7 +140,6 @@
         </div>
 
         <div class="grid grid-cols-12 gap-6 items-start">
-            <!-- Katalog Menu POS -->
             <section aria-label="Katalog Menu POS" class="col-span-12 xl:col-span-7 flex flex-col gap-4">
                 <div class="bg-surface rounded-card p-4 border border-beige-200 shadow-card">
                     <label for="pos-search" class="block text-xs font-medium text-ink-secondary mb-1.5">Cari menu atau minuman</label>
@@ -124,7 +167,6 @@
                     </div>
                 </div>
 
-                <!-- Filter Kategori -->
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter kategori menu">
                     <button type="button"
                             @click="activeCategory = 'all'"
@@ -144,84 +186,99 @@
                     @endforeach
                 </div>
 
-                <!-- Grid Kartu Menu -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     @foreach($categories as $category)
                         @foreach($category->products as $product)
+                            @php
+                                $needsCustomize = ($category->slug !== 'camilan')
+                                    && ($product->has_hot || $product->has_ice || $product->type === 'racikan' || $product->addOns->isNotEmpty());
+                                $productPayload = [
+                                    'id' => $product->id,
+                                    'category_name' => $category->name,
+                                    'name' => $product->name,
+                                    'photo' => $product->photo,
+                                    'price' => (int) $product->price,
+                                    'type' => $product->type,
+                                    'has_hot' => (bool) $product->has_hot,
+                                    'has_ice' => (bool) $product->has_ice,
+                                    'add_ons' => $product->addOns->map(fn ($a) => [
+                                        'id' => $a->id,
+                                        'name' => $a->name,
+                                        'price' => (int) $a->price,
+                                    ])->values()->all(),
+                                ];
+                            @endphp
                             <article x-show="(activeCategory === 'all' || activeCategory === '{{ $category->id }}') && ({{ \Illuminate\Support\Js::from(mb_strtolower($product->name)) }}.includes(searchQuery.trim().toLowerCase()))"
                                      class="bg-surface rounded-card p-4 border border-beige-200 shadow-card flex flex-col justify-between gap-3">
-                                <div>
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div class="flex-1 min-w-0">
-                                            <span class="text-xs font-medium text-ink-secondary block truncate">{{ $category->name }}</span>
-                                            <h2 class="font-heading text-base font-semibold text-coffee-950 leading-snug mt-0.5">{{ $product->name }}</h2>
-                                        </div>
-                                        @if($product->is_featured)
-                                            <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-medium">Favorit</span>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-14 h-14 rounded-input overflow-hidden bg-cream-100 border border-beige-200 shrink-0">
+                                        @if($product->photo)
+                                            <img src="{{ asset($product->photo) }}"
+                                                 alt="{{ $product->name }}"
+                                                 width="56"
+                                                 height="56"
+                                                 loading="lazy"
+                                                 class="w-full h-full object-cover">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-coffee-700/60" aria-hidden="true">
+                                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M10 2v2" />
+                                                    <path d="M14 2v2" />
+                                                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                                                    <path d="M6 2v2" />
+                                                </svg>
+                                            </div>
                                         @endif
                                     </div>
-                                    <p class="font-body text-lg font-semibold text-coffee-800 tabular-nums mt-2">
-                                        Rp {{ number_format($product->price, 0, ',', '.') }}
-                                    </p>
+
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="text-xs font-medium text-ink-secondary truncate">{{ $category->name }}</span>
+                                            @if($product->is_featured)
+                                                <span class="shrink-0 px-2 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-[11px] font-medium">Favorit</span>
+                                            @endif
+                                        </div>
+                                        <h2 class="font-heading text-base font-semibold text-coffee-950 leading-snug mt-0.5">{{ $product->name }}</h2>
+                                    </div>
                                 </div>
 
-                                <div class="pt-3 border-t border-beige-200">
-                                    @if($product->has_hot && $product->has_ice)
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <button type="button"
-                                                    @click="addItem({{ $product->id }}, {{ \Illuminate\Support\Js::from($product->name) }}, {{ $product->price }}, 'ice')"
-                                                    class="min-h-11 px-2.5 rounded-input bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 transition-colors text-xs font-semibold flex items-center justify-center gap-1.5">
-                                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <line x1="2" x2="22" y1="12" y2="12"/>
-                                                    <line x1="12" x2="12" y1="2" y2="22"/>
-                                                    <path d="m20 16-4-4 4-4"/>
-                                                    <path d="m4 8 4 4-4 4"/>
-                                                    <path d="m16 4-4 4-4-4"/>
-                                                    <path d="m8 20 4-4 4 4"/>
-                                                </svg>
-                                                <span>+ Ice</span>
-                                            </button>
-                                            <button type="button"
-                                                    @click="addItem({{ $product->id }}, {{ \Illuminate\Support\Js::from($product->name) }}, {{ $product->price }}, 'hot')"
-                                                    class="min-h-11 px-2.5 rounded-input bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 transition-colors text-xs font-semibold flex items-center justify-center gap-1.5">
-                                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-                                                </svg>
-                                                <span>+ Hot</span>
-                                            </button>
-                                        </div>
-                                    @elseif($product->has_ice)
+                                <div class="pt-3 border-t border-beige-200 flex items-center justify-between gap-3">
+                                    <div>
+                                        <p class="font-body text-base font-semibold text-coffee-800 tabular-nums">
+                                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                                        </p>
+                                        <p class="text-[11px] text-ink-secondary">
+                                            @if($product->has_ice && $product->has_hot)
+                                                Ice / Hot
+                                            @elseif($product->has_ice)
+                                                Ice
+                                            @elseif($product->has_hot)
+                                                Hot
+                                            @else
+                                                Siap saji
+                                            @endif
+                                        </p>
+                                    </div>
+
+                                    @if($needsCustomize)
                                         <button type="button"
-                                                @click="addItem({{ $product->id }}, {{ \Illuminate\Support\Js::from($product->name) }}, {{ $product->price }}, 'ice')"
-                                                class="w-full min-h-11 px-3 rounded-input bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 transition-colors text-xs font-semibold flex items-center justify-center gap-1.5">
-                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <line x1="2" x2="22" y1="12" y2="12"/>
-                                                <line x1="12" x2="12" y1="2" y2="22"/>
-                                                <path d="m20 16-4-4 4-4"/>
-                                                <path d="m4 8 4 4-4 4"/>
-                                                <path d="m16 4-4 4-4-4"/>
-                                                <path d="m8 20 4-4 4 4"/>
-                                            </svg>
-                                            <span>Tambah Ice</span>
-                                        </button>
-                                    @elseif($product->has_hot)
-                                        <button type="button"
-                                                @click="addItem({{ $product->id }}, {{ \Illuminate\Support\Js::from($product->name) }}, {{ $product->price }}, 'hot')"
-                                                class="w-full min-h-11 px-3 rounded-input bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 transition-colors text-xs font-semibold flex items-center justify-center gap-1.5">
-                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-                                            </svg>
-                                            <span>Tambah Hot</span>
-                                        </button>
-                                    @else
-                                        <button type="button"
-                                                @click="addItem({{ $product->id }}, {{ \Illuminate\Support\Js::from($product->name) }}, {{ $product->price }}, null)"
-                                                class="w-full min-h-11 px-3 rounded-input bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 transition-colors text-xs font-semibold flex items-center justify-center gap-1.5">
-                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                @click="openCustomizeModal({{ \Illuminate\Support\Js::encode($productPayload) }})"
+                                                class="min-h-11 px-4 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors inline-flex items-center justify-center gap-1.5 shrink-0">
+                                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M5 12h14"/>
                                                 <path d="M12 5v14"/>
                                             </svg>
-                                            <span>Tambah Pesanan</span>
+                                            <span>Tambah</span>
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                                @click="addSimpleItem({{ $product->id }}, {{ \Illuminate\Support\Js::from($product->name) }}, {{ (int) $product->price }})"
+                                                class="min-h-11 px-4 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors inline-flex items-center justify-center gap-1.5 shrink-0">
+                                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M5 12h14"/>
+                                                <path d="M12 5v14"/>
+                                            </svg>
+                                            <span>Tambah</span>
                                         </button>
                                     @endif
                                 </div>
@@ -230,7 +287,6 @@
                     @endforeach
                 </div>
 
-                <!-- Empty State Pencarian / Filter -->
                 <div x-cloak x-show="!hasVisibleProducts" class="bg-surface rounded-card p-8 border border-beige-200 shadow-card text-center flex flex-col items-center gap-2">
                     <svg class="w-8 h-8 text-ink-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/>
@@ -242,13 +298,12 @@
                     <p class="text-xs text-ink-secondary max-w-sm">Tidak ada menu yang cocok dengan kategori atau kata kunci pencarian saat ini.</p>
                     <button type="button"
                             @click="resetFilters()"
-                            class="mt-2 min-h-11 px-4 rounded-full bg-beige-200 text-coffee-950 hover:bg-beige-300 text-xs font-semibold transition-colors">
-                        Tampilkan Semua Menu
+                            class="mt-2 min-h-11 px-5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
+                        Reset Filter Pencarian
                     </button>
                 </div>
             </section>
 
-            <!-- Keranjang & Pembayaran POS -->
             <aside id="pos-cart-panel" aria-label="Keranjang Transaksi POS" class="col-span-12 xl:col-span-5 bg-surface rounded-card p-5 border border-beige-200 shadow-card flex flex-col justify-between xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)]">
                 <form id="posCheckoutForm" action="{{ route('kasir.pos.checkout') }}" method="POST" class="flex flex-col flex-1 justify-between min-h-0">
                     @csrf
@@ -275,13 +330,19 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label for="pos-customer-name" class="block text-xs font-medium text-ink-secondary mb-1">Nama Pemesan</label>
+                                    <label for="pos-customer-name" class="block text-xs font-medium text-ink-secondary mb-1">
+                                        Nama Pemesan <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
                                     <input id="pos-customer-name"
+                                           x-ref="customerNameInput"
                                            type="text"
                                            name="customer_name"
+                                           required
                                            x-model="customerName"
-                                           placeholder="Pelanggan Walk-in"
+                                           @input="nameError = ''"
+                                           placeholder="Masukkan nama pemesan"
                                            class="w-full min-h-11 px-3 rounded-input bg-cream-100 text-xs text-ink placeholder:text-ink-secondary border border-ink-secondary/60 focus:border-coffee-800 focus:ring-2 focus:ring-coffee-800/20">
+                                    <p x-cloak x-show="nameError" role="alert" class="text-xs text-danger mt-1" x-text="nameError"></p>
                                     @error('customer_name')
                                         <p class="text-xs text-danger mt-1">{{ $message }}</p>
                                     @enderror
@@ -318,7 +379,6 @@
                             <p role="alert" class="text-xs text-danger font-medium">{{ $message }}</p>
                         @enderror
 
-                        <!-- Daftar Item di Keranjang -->
                         <div class="flex flex-col gap-3 overflow-y-auto pr-1 flex-1 min-h-0 max-h-[42vh] xl:max-h-none">
                             <template x-if="cart.length === 0">
                                 <div class="py-10 px-4 text-center flex flex-col items-center justify-center gap-1.5">
@@ -334,14 +394,17 @@
                                 </div>
                             </template>
 
-                            <template x-for="(item, index) in cart" :key="item.id + '-' + (item.variant ?? 'default')">
+                            <template x-for="(item, index) in cart" :key="item.key">
                                 <div class="p-3 rounded-card bg-cream-100 border border-beige-200 flex flex-col gap-2.5">
                                     <div class="flex items-start justify-between gap-2">
-                                        <div class="flex-1 min-w-0">
+                                        <div class="flex-1 min-w-0 space-y-0.5">
                                             <h3 class="font-heading font-semibold text-sm text-coffee-950 truncate" x-text="item.name"></h3>
-                                            <span class="text-xs text-ink-secondary"
-                                                  x-show="item.variant"
-                                                  x-text="'Varian: ' + (item.variant === 'ice' ? 'Ice' : (item.variant === 'hot' ? 'Hot' : item.variant))"></span>
+                                            <p class="text-xs text-ink-secondary"
+                                               x-show="formatItemMeta(item)"
+                                               x-text="formatItemMeta(item)"></p>
+                                            <p class="text-xs text-coffee-700 font-medium"
+                                               x-show="item.add_ons && item.add_ons.length > 0"
+                                               x-text="'+ ' + item.add_ons.map(a => a.name).join(', ')"></p>
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
                                             <span class="font-body font-semibold text-sm text-coffee-950 tabular-nums" x-text="formatRupiah(item.price * item.qty)"></span>
@@ -379,6 +442,7 @@
                                             <input :id="'pos-item-note-' + index"
                                                    type="text"
                                                    x-model="item.note"
+                                                   maxlength="100"
                                                    placeholder="Catatan barista (opsional)"
                                                    class="w-full min-h-11 px-3 rounded-input bg-surface text-xs text-ink placeholder:text-ink-secondary border border-ink-secondary/60 focus:border-coffee-800 focus:ring-2 focus:ring-coffee-800/20">
                                         </div>
@@ -388,12 +452,20 @@
                                     <input type="hidden" :name="'items[' + index + '][qty]'" :value="item.qty">
                                     <input type="hidden" :name="'items[' + index + '][variant]'" :value="item.variant ?? ''">
                                     <input type="hidden" :name="'items[' + index + '][note]'" :value="item.note">
+                                    <template x-if="item.options?.sweetness">
+                                        <input type="hidden" :name="'items[' + index + '][options][sweetness]'" :value="item.options.sweetness">
+                                    </template>
+                                    <template x-if="item.options?.ice_level">
+                                        <input type="hidden" :name="'items[' + index + '][options][ice_level]'" :value="item.options.ice_level">
+                                    </template>
+                                    <template x-for="addon in (item.add_ons || [])" :key="addon.id">
+                                        <input type="hidden" :name="'items[' + index + '][add_ons][]'" :value="addon.id">
+                                    </template>
                                 </div>
                             </template>
                         </div>
                     </div>
 
-                    <!-- Ringkasan Tagihan & Tombol Pembayaran -->
                     <div class="pt-4 border-t border-beige-200 flex flex-col gap-3 mt-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-medium text-ink-secondary">Total Tagihan</span>
@@ -447,6 +519,181 @@
                     </div>
                 </form>
             </aside>
+        </div>
+
+        <!-- Modal Kustomisasi Menu POS -->
+        <div x-cloak
+             x-show="customizeModal"
+             @keydown.escape.window="if (customizeModal) closeCustomizeModal()"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="pos-customize-modal-title"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60"
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="bg-surface rounded-modal max-w-lg w-full shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]"
+                 @click.away="closeCustomizeModal()">
+                <div class="p-5 border-b border-beige-200 flex items-start justify-between gap-3 bg-cream-100">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <template x-if="customProduct?.photo">
+                            <img :src="'/' + customProduct.photo"
+                                 :alt="customProduct?.name || ''"
+                                 width="56"
+                                 height="56"
+                                 class="w-14 h-14 rounded-input object-cover border border-beige-200 shrink-0">
+                        </template>
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-coffee-700 block" x-text="customProduct?.category_name"></span>
+                            <h2 id="pos-customize-modal-title" class="font-heading text-xl font-semibold text-coffee-950 leading-tight mt-0.5" x-text="customProduct?.name"></h2>
+                        </div>
+                    </div>
+                    <button type="button"
+                            x-ref="customModalCloseBtn"
+                            @click="closeCustomizeModal()"
+                            aria-label="Tutup modal kustomisasi menu"
+                            class="w-11 h-11 shrink-0 rounded-full bg-surface border border-beige-200 inline-flex items-center justify-center text-ink hover:bg-beige-200 transition-colors">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"/>
+                            <path d="m6 6 12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                    <template x-if="customProduct && (customProduct.has_hot || customProduct.has_ice)">
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Suhu</legend>
+                            <div class="grid grid-cols-2 gap-3">
+                                <template x-if="customProduct.has_ice">
+                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center gap-2.5 transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                           :class="customVariant === 'ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                        <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="2" x2="22" y1="12" y2="12"/>
+                                            <line x1="12" x2="12" y1="2" y2="22"/>
+                                            <path d="m20 16-4-4 4-4"/>
+                                            <path d="m4 8 4 4-4 4"/>
+                                            <path d="m16 4-4 4-4-4"/>
+                                            <path d="m8 20 4-4 4 4"/>
+                                        </svg>
+                                        <span class="text-sm">Ice</span>
+                                        <input type="radio" x-model="customVariant" value="ice" class="sr-only">
+                                    </label>
+                                </template>
+                                <template x-if="customProduct.has_hot">
+                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center gap-2.5 transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                           :class="customVariant === 'hot' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                        <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M10 2v2"/>
+                                            <path d="M14 2v2"/>
+                                            <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+                                            <path d="M6 2v2"/>
+                                        </svg>
+                                        <span class="text-sm">Hot</span>
+                                        <input type="radio" x-model="customVariant" value="hot" class="sr-only">
+                                    </label>
+                                </template>
+                            </div>
+                        </fieldset>
+                    </template>
+
+                    <template x-if="customProduct && customProduct.type === 'racikan'">
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Tingkat Manis</legend>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="customSweetness === 'no_sugar' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" x-model="customSweetness" value="no_sugar" class="sr-only">
+                                    <span class="text-xs">No Sugar</span>
+                                </label>
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="customSweetness === 'less_sugar' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" x-model="customSweetness" value="less_sugar" class="sr-only">
+                                    <span class="text-xs">Less Sugar</span>
+                                </label>
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="customSweetness === 'normal' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" x-model="customSweetness" value="normal" class="sr-only">
+                                    <span class="text-xs">Normal</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </template>
+
+                    <template x-if="customProduct && customProduct.type === 'racikan' && customVariant === 'ice'">
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Es</legend>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="customIceLevel === 'normal_ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" x-model="customIceLevel" value="normal_ice" class="sr-only">
+                                    <span class="text-xs">Normal Ice</span>
+                                </label>
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="customIceLevel === 'less_ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" x-model="customIceLevel" value="less_ice" class="sr-only">
+                                    <span class="text-xs">Less Ice</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </template>
+
+                    <template x-if="customProduct && customProduct.add_ons && customProduct.add_ons.length > 0">
+                        <fieldset class="space-y-2">
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Tambahan (Add-On)</legend>
+                            <div class="space-y-2">
+                                <template x-for="addon in customProduct.add_ons" :key="addon.id">
+                                    <label class="min-h-11 flex items-center justify-between p-3 rounded-card bg-cream-100 border border-beige-200 hover:bg-beige-200/60 transition-colors">
+                                        <span class="flex items-center gap-3">
+                                            <input type="checkbox" :value="addon.id" x-model="customAddons" class="w-4 h-4 rounded accent-coffee-800">
+                                            <span class="text-sm font-medium text-ink" x-text="addon.name"></span>
+                                        </span>
+                                        <span class="font-body text-sm font-semibold text-coffee-700 tabular-nums" x-text="'+ ' + formatRupiah(addon.price)"></span>
+                                    </label>
+                                </template>
+                            </div>
+                        </fieldset>
+                    </template>
+
+                    <label class="block space-y-1.5">
+                        <span class="font-heading text-base font-semibold text-coffee-950 block">Catatan untuk Barista</span>
+                        <input type="text"
+                               x-model="customNote"
+                               maxlength="100"
+                               placeholder="Catatan khusus (opsional)"
+                               class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-ink placeholder:text-ink-secondary text-sm border border-beige-200 focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800">
+                    </label>
+
+                    <div class="pt-4 border-t border-beige-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center bg-cream-100 rounded-full p-1 border border-beige-200">
+                            <button type="button"
+                                    @click="if (customQty > 1) customQty--"
+                                    :disabled="customQty <= 1"
+                                    aria-label="Kurangi jumlah"
+                                    class="w-11 h-11 rounded-full bg-surface inline-flex items-center justify-center font-semibold text-coffee-800 border border-beige-200 hover:bg-beige-200 disabled:opacity-50 transition-colors">
+                                -
+                            </button>
+                            <span class="w-10 text-center font-body text-base font-semibold text-coffee-950 tabular-nums" x-text="customQty"></span>
+                            <button type="button"
+                                    @click="customQty++"
+                                    aria-label="Tambah jumlah"
+                                    class="w-11 h-11 rounded-full bg-surface inline-flex items-center justify-center font-semibold text-coffee-800 border border-beige-200 hover:bg-beige-200 transition-colors">
+                                +
+                            </button>
+                        </div>
+
+                        <button type="button"
+                                @click="confirmCustomItem()"
+                                class="flex-1 min-h-11 py-3 px-5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 transition-colors inline-flex items-center justify-between gap-2">
+                            <span>Tambah ke Keranjang</span>
+                            <span class="font-body text-base font-semibold text-beige-200 tabular-nums" x-text="formatRupiah(customLineTotal)"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Modal Pembayaran Tunai -->
@@ -616,11 +863,21 @@
             return {
                 activeCategory: 'all',
                 searchQuery: '',
-                customerName: {{ \Illuminate\Support\Js::from(old('customer_name', 'Pelanggan Walk-in')) }},
+                customerName: {{ \Illuminate\Support\Js::from(old('customer_name', '')) }},
+                nameError: '',
                 orderType: {{ \Illuminate\Support\Js::from(old('order_type', old('table_no') ? 'dine_in' : 'takeaway')) }},
                 tableNo: {{ \Illuminate\Support\Js::from(old('table_no', '')) }},
                 cart: {{ \Illuminate\Support\Js::from($initialCart) }},
                 productsIndex: {{ \Illuminate\Support\Js::from($posCatalogProducts) }},
+                customizeModal: false,
+                customProduct: null,
+                customVariant: 'ice',
+                customSweetness: 'normal',
+                customIceLevel: 'normal_ice',
+                customAddons: [],
+                customQty: 1,
+                customNote: '',
+                lastTrigger: null,
                 cashModal: false,
                 qrisModal: false,
                 submitting: false,
@@ -652,25 +909,126 @@
                     return (this.cashReceived || 0) - this.totalCart;
                 },
 
+                get customLineTotal() {
+                    if (!this.customProduct) return 0;
+                    const addonsTotal = this.getSelectedAddonObjects().reduce((sum, a) => sum + a.price, 0);
+                    return (this.customProduct.price + addonsTotal) * this.customQty;
+                },
+
                 resetFilters() {
                     this.activeCategory = 'all';
                     this.searchQuery = '';
                 },
 
-                addItem(id, name, price, variant) {
-                    const existingIndex = this.cart.findIndex(i => i.id === id && i.variant === variant);
+                openCustomizeModal(product) {
+                    this.lastTrigger = document.activeElement;
+                    this.customProduct = product;
+                    this.customVariant = product.has_ice ? 'ice' : (product.has_hot ? 'hot' : null);
+                    this.customSweetness = 'normal';
+                    this.customIceLevel = 'normal_ice';
+                    this.customAddons = [];
+                    this.customQty = 1;
+                    this.customNote = '';
+                    this.customizeModal = true;
+                    this.$nextTick(() => this.$refs.customModalCloseBtn?.focus());
+                },
+
+                closeCustomizeModal() {
+                    this.customizeModal = false;
+                    this.$nextTick(() => this.lastTrigger?.focus?.());
+                },
+
+                getSelectedAddonObjects() {
+                    if (!this.customProduct || !this.customProduct.add_ons) return [];
+                    const selectedSet = new Set(this.customAddons.map(id => Number(id)));
+                    return this.customProduct.add_ons.filter(a => selectedSet.has(Number(a.id)));
+                },
+
+                confirmCustomItem() {
+                    if (!this.customProduct) return;
+                    const isRacikan = this.customProduct.type === 'racikan';
+                    const variant = this.customVariant;
+                    const sweetness = isRacikan ? this.customSweetness : null;
+                    const iceLevel = (isRacikan && variant === 'ice') ? this.customIceLevel : null;
+                    const options = (sweetness || iceLevel) ? {
+                        ...(sweetness ? { sweetness } : {}),
+                        ...(iceLevel ? { ice_level: iceLevel } : {}),
+                    } : null;
+                    const addons = this.getSelectedAddonObjects();
+                    const note = this.customNote.trim();
+
+                    this.pushCartItem({
+                        id: this.customProduct.id,
+                        name: this.customProduct.name,
+                        unitPrice: this.customProduct.price,
+                        variant: variant,
+                        options: options,
+                        addons: addons,
+                        qty: this.customQty,
+                        note: note,
+                    });
+
+                    this.closeCustomizeModal();
+                },
+
+                addSimpleItem(id, name, price) {
+                    this.pushCartItem({
+                        id: id,
+                        name: name,
+                        unitPrice: price,
+                        variant: null,
+                        options: null,
+                        addons: [],
+                        qty: 1,
+                        note: '',
+                    });
+                },
+
+                pushCartItem({ id, name, unitPrice, variant, options, addons, qty, note }) {
+                    const addonIds = addons.map(a => a.id).sort((a, b) => a - b);
+                    const addonsPrice = addons.reduce((sum, a) => sum + Number(a.price || 0), 0);
+                    const key = [
+                        id,
+                        variant || '',
+                        options?.sweetness || '',
+                        options?.ice_level || '',
+                        addonIds.join(','),
+                        (note || '').trim(),
+                    ].join('|');
+
+                    const existingIndex = this.cart.findIndex(i => i.key === key);
                     if (existingIndex > -1) {
-                        this.cart[existingIndex].qty += 1;
+                        this.cart[existingIndex].qty += qty;
                     } else {
                         this.cart.push({
+                            key: key,
                             id: id,
                             name: name,
-                            price: price,
+                            unit_price: unitPrice,
+                            addons_price: addonsPrice,
+                            price: unitPrice + addonsPrice,
                             variant: variant,
-                            qty: 1,
-                            note: ''
+                            options: options,
+                            add_ons: addons,
+                            qty: qty,
+                            note: note || '',
                         });
                     }
+                },
+
+                formatItemMeta(item) {
+                    const parts = [];
+                    if (item.variant === 'ice') parts.push('Ice');
+                    else if (item.variant === 'hot') parts.push('Hot');
+
+                    if (item.options?.sweetness) {
+                        const s = item.options.sweetness;
+                        parts.push(s === 'no_sugar' ? 'No Sugar' : (s === 'less_sugar' ? 'Less Sugar' : 'Normal'));
+                    }
+                    if (item.options?.ice_level && item.variant === 'ice') {
+                        parts.push(item.options.ice_level === 'less_ice' ? 'Less Ice' : 'Normal Ice');
+                    }
+                    return parts.join(' · ');
                 },
 
                 updateQty(index, qty) {
@@ -708,8 +1066,19 @@
                     return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
                 },
 
+                validateCustomerName() {
+                    if (this.customerName.trim() === '') {
+                        this.nameError = 'Nama pemesan wajib diisi.';
+                        this.$nextTick(() => this.$refs.customerNameInput?.focus());
+                        return false;
+                    }
+                    this.nameError = '';
+                    return true;
+                },
+
                 openCashModal() {
                     if (this.cart.length === 0 || this.submitting) return;
+                    if (!this.validateCustomerName()) return;
                     this.paymentMethod = 'cash';
                     this.cashReceived = this.totalCart;
                     this.cashModal = true;
@@ -717,6 +1086,7 @@
 
                 submitCashPayment() {
                     if (this.changeAmount < 0 || this.submitting) return;
+                    if (!this.validateCustomerName()) return;
                     this.paymentMethod = 'cash';
                     this.submitting = true;
                     document.getElementById('posCheckoutForm').submit();
@@ -724,6 +1094,7 @@
 
                 processQris() {
                     if (this.cart.length === 0 || this.submitting) return;
+                    if (!this.validateCustomerName()) return;
                     this.paymentMethod = 'qris';
                     this.cashReceived = null;
                     this.qrisModal = true;
@@ -731,6 +1102,7 @@
 
                 submitQrisPayment() {
                     if (this.cart.length === 0 || this.submitting) return;
+                    if (!this.validateCustomerName()) return;
                     this.paymentMethod = 'qris';
                     this.cashReceived = null;
                     this.submitting = true;

@@ -164,4 +164,48 @@ class SelfOrderFlowTest extends TestCase
 
         $this->assertEquals(22000, app(\App\Services\CartService::class)->total());
     }
+
+    public function test_camilan_skips_drink_customization_in_cart_catalog_and_pos(): void
+    {
+        $this->seed(JelangPulangSeeder::class);
+
+        $pisang = Product::where('slug', 'pisang-goreng-gula-aren-keju')->firstOrFail();
+
+        $res = $this->postJson(route('cart.add'), [
+            'product_id' => $pisang->id,
+            'variant' => 'hot',
+            'sweetness' => 'normal',
+            'qty' => 1,
+        ]);
+
+        $res->assertOk()
+            ->assertJson([
+                'message' => "1x {$pisang->name} ditambahkan ke pesanan",
+                'cart_count' => 1,
+            ]);
+
+        $cartItems = app(\App\Services\CartService::class)->all();
+        $this->assertCount(1, $cartItems);
+        $firstItem = array_values($cartItems)[0];
+        $this->assertSame('all', $firstItem['variant']);
+        $this->assertSame([], $firstItem['options']);
+
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee($pisang->name)
+            ->assertDontSee('Manis:')
+            ->assertDontSee('(Hot)');
+
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee("quickAdd({$pisang->id})")
+            ->assertDontSee("openModal({$pisang->id}");
+
+        $kasir = \App\Models\User::factory()->create(['role' => 'kasir']);
+        $this->actingAs($kasir)
+            ->get(route('kasir.pos'))
+            ->assertOk()
+            ->assertSee("addSimpleItem({$pisang->id},", false)
+            ->assertDontSee("openCustomizeModal({$pisang->id}");
+    }
 }

@@ -173,14 +173,32 @@
                                         Rp {{ number_format($product->price, 0, ',', '.') }}
                                     </span>
 
-                                    <button type="button" @click="openModal({{ json_encode($product) }})"
-                                        class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5">
-                                        <span>Pilih</span>
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M5 12h14" />
-                                            <path d="M12 5v14" />
-                                        </svg>
-                                    </button>
+                                    @php
+                                        $isCustomizable = ($product->category?->slug !== 'camilan')
+                                            && ($product->has_hot || $product->has_ice || $product->type === 'racikan' || $product->addOns->isNotEmpty());
+                                    @endphp
+
+                                    @if($isCustomizable)
+                                        <button type="button" @click="openModal({{ json_encode($product) }})"
+                                            class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M5 12h14" />
+                                                <path d="M12 5v14" />
+                                            </svg>
+                                            <span>Tambah</span>
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                            @click="quickAdd({{ $product->id }})"
+                                            :disabled="addingId === {{ $product->id }}"
+                                            class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 active:bg-coffee-950 disabled:opacity-70 transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M5 12h14" />
+                                                <path d="M12 5v14" />
+                                            </svg>
+                                            <span x-text="addingId === {{ $product->id }} ? 'Menambah...' : 'Tambah'">Tambah</span>
+                                        </button>
+                                    @endif
                                 </div>
                             </article>
                         @endforeach
@@ -395,6 +413,9 @@
             return {
                 modalOpen: false,
                 submitting: false,
+                addingId: null,
+                addUrl: @js(route('cart.add')),
+                csrfToken: @js(csrf_token()),
                 selectedProduct: null,
                 variant: 'ice',
                 sweetness: 'normal',
@@ -427,26 +448,61 @@
                     this.$nextTick(() => this.lastTrigger?.focus?.());
                 },
 
+                async quickAdd(productId) {
+                    if (this.addingId !== null) return;
+                    this.addingId = productId;
+
+                    const formData = new FormData();
+                    formData.append('_token', this.csrfToken);
+                    formData.append('product_id', String(productId));
+                    formData.append('qty', '1');
+
+                    try {
+                        await this.postCartAdd(
+                            this.addUrl,
+                            formData,
+                            (errMsg) => window.dispatchEvent(new CustomEvent('toast-notify', {
+                                detail: { type: 'error', message: errMsg },
+                            }))
+                        );
+                    } finally {
+                        this.addingId = null;
+                    }
+                },
+
                 async submitOrder(event) {
                     if (this.submitting) return;
                     this.submitting = true;
                     this.modalError = '';
 
-                    const form = event.target;
-
                     try {
-                        const response = await fetch(form.action, {
+                        const ok = await this.postCartAdd(
+                            event.target.action,
+                            new FormData(event.target),
+                            (errMsg) => { this.modalError = errMsg; }
+                        );
+                        if (ok) {
+                            this.closeModal();
+                        }
+                    } finally {
+                        this.submitting = false;
+                    }
+                },
+
+                async postCartAdd(url, formData, onError) {
+                    try {
+                        const response = await fetch(url, {
                             method: 'POST',
                             headers: {
                                 'Accept': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
                             },
-                            body: new FormData(form),
+                            body: formData,
                         });
 
                         if (response.status === 419) {
-                            this.modalError = 'Sesi halaman telah berakhir. Silakan muat ulang halaman lalu coba lagi.';
-                            return;
+                            onError('Sesi halaman telah berakhir. Silakan muat ulang halaman lalu coba lagi.');
+                            return false;
                         }
 
                         const data = await response.json().catch(() => null);
@@ -454,16 +510,15 @@
                         if (!response.ok) {
                             if (data?.errors) {
                                 const firstError = Object.values(data.errors).flat()[0];
-                                this.modalError = firstError || data.message || 'Pesanan belum dapat ditambahkan.';
+                                onError(firstError || data.message || 'Pesanan belum dapat ditambahkan.');
                             } else {
-                                this.modalError = data?.message || 'Terjadi kesalahan saat menambahkan pesanan.';
+                                onError(data?.message || 'Terjadi kesalahan saat menambahkan pesanan.');
                             }
-                            return;
+                            return false;
                         }
 
                         this.cartCount = data.cart_count;
                         this.cartTotal = data.cart_total;
-                        this.closeModal();
 
                         window.dispatchEvent(new CustomEvent('cart-updated', {
                             detail: { count: data.cart_count, total: data.cart_total },
@@ -471,10 +526,10 @@
                         window.dispatchEvent(new CustomEvent('toast-notify', {
                             detail: { type: 'success', message: data.message },
                         }));
+                        return true;
                     } catch {
-                        this.modalError = 'Gagal terhubung ke server. Periksa koneksi Anda lalu coba lagi.';
-                    } finally {
-                        this.submitting = false;
+                        onError('Gagal terhubung ke server. Periksa koneksi Anda lalu coba lagi.');
+                        return false;
                     }
                 },
 

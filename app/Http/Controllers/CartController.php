@@ -32,13 +32,22 @@ class CartController extends Controller
             'note' => 'nullable|string|max:100',
         ]);
 
-        $product = Product::findOrFail($validated['product_id']);
-        $variant = $validated['variant'] ?? ($product->has_ice ? 'ice' : 'hot');
+        $product = Product::with('category')->findOrFail($validated['product_id']);
+        $isSimpleMenu = $product->category?->slug === 'camilan'
+            || (! $product->has_hot && ! $product->has_ice && $product->type !== 'racikan');
 
-        $options = [
-            'sweetness' => $validated['sweetness'] ?? 'normal',
-            'ice_level' => $variant === 'ice' ? ($validated['ice_level'] ?? 'normal_ice') : null,
-        ];
+        if ($isSimpleMenu) {
+            $variant = 'all';
+            $options = [];
+        } else {
+            $variant = $validated['variant'] ?? ($product->has_ice ? 'ice' : ($product->has_hot ? 'hot' : 'all'));
+            $options = array_filter([
+                'sweetness' => $product->type === 'racikan' ? ($validated['sweetness'] ?? 'normal') : null,
+                'ice_level' => ($product->type === 'racikan' && $variant === 'ice')
+                    ? ($validated['ice_level'] ?? 'normal_ice')
+                    : null,
+            ], fn ($val) => $val !== null);
+        }
 
         $addonIds = $validated['add_ons'] ?? [];
         $qty = (int) $validated['qty'];

@@ -314,4 +314,54 @@ class KasirFlowTest extends TestCase
             ])
             ->assertJsonPath('orders.0.order_no', 'JP-261208-01');
     }
+
+    public function test_pos_checkout_requires_customer_name_and_includes_addon_prices()
+    {
+        $kasir = User::where('role', 'kasir')->first();
+        $product = Product::where('slug', 'kopi-jelang-pulang')->first();
+        $oatmilk = Product::where('slug', 'oatmilk')->first();
+
+        // Nama pemesan wajib diisi
+        $this->actingAs($kasir)->post(route('kasir.pos.checkout'), [
+            'customer_name' => '',
+            'payment_method' => 'qris',
+            'items' => [
+                ['product_id' => $product->id, 'qty' => 1, 'variant' => 'ice'],
+            ],
+        ])->assertSessionHasErrors('customer_name');
+
+        // Transaksi dengan kustomisasi manis/es + add-on Oatmilk (22.000 + 7.000 = 29.000)
+        $res = $this->actingAs($kasir)->post(route('kasir.pos.checkout'), [
+            'customer_name' => 'Tania',
+            'table_no' => '04',
+            'payment_method' => 'cash',
+            'cash_received' => 50000,
+            'items' => [
+                [
+                    'product_id' => $product->id,
+                    'qty' => 1,
+                    'variant' => 'ice',
+                    'options' => [
+                        'sweetness' => 'no_sugar',
+                        'ice_level' => 'less_ice',
+                    ],
+                    'add_ons' => [$oatmilk->id],
+                    'note' => 'Pisah sedotan',
+                ],
+            ],
+        ]);
+
+        $res->assertRedirect(route('kasir.pos'));
+        $res->assertSessionHas('success');
+
+        $order = Order::where('customer_name', 'Tania')->with('items.addOns')->first();
+        $this->assertNotNull($order);
+        $this->assertEquals(29000, $order->total);
+        $this->assertEquals(21000, $order->change_amount);
+
+        $parent = $order->items()->whereNull('parent_id')->first();
+        $this->assertEquals(['sweetness' => 'no_sugar', 'ice_level' => 'less_ice'], $parent->options);
+        $this->assertCount(1, $parent->addOns);
+        $this->assertEquals('Oatmilk', $parent->addOns->first()->product_name);
+    }
 }

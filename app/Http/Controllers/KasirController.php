@@ -186,18 +186,24 @@ class KasirController extends Controller
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.qty' => 'required|integer|min:1',
-            'items.*.variant' => 'nullable|string',
+            'items.*.variant' => 'nullable|string|in:hot,ice,all',
+            'items.*.options' => 'nullable|array',
+            'items.*.options.sweetness' => 'nullable|string|in:no_sugar,less_sugar,normal',
+            'items.*.options.ice_level' => 'nullable|string|in:normal_ice,less_ice',
+            'items.*.add_ons' => 'nullable|array',
+            'items.*.add_ons.*' => 'integer|exists:products,id',
+            'items.*.note' => 'nullable|string|max:100',
             'payment_method' => 'required|in:cash,qris',
-            'customer_name' => 'nullable|string|max:100',
+            'customer_name' => 'required|string|max:100',
             'table_no' => 'nullable|string|max:20',
             'cash_received' => 'nullable|numeric|min:0',
         ]);
 
-        $customerName = $request->customer_name ?: 'Pelanggan Walk-in';
+        $customerName = trim($request->customer_name);
         $tableNo = $request->table_no ?: null;
         $paymentMethod = $request->payment_method;
 
-        // Hitung total dan susun item pesanan
+        // Hitung total (produk + add-ons valid) dan susun item pesanan
         $orderItemsData = [];
         $subtotal = 0;
 
@@ -205,13 +211,38 @@ class KasirController extends Controller
             $product = Product::findOrFail($cartItem['product_id']);
             $qty = (int) $cartItem['qty'];
             $variant = $cartItem['variant'] ?? null;
-            $options = $cartItem['options'] ?? null;
+            $rawOptions = is_array($cartItem['options'] ?? null) ? $cartItem['options'] : [];
+            $options = null;
+            if (!empty($rawOptions)) {
+                $options = array_filter([
+                    'sweetness' => $rawOptions['sweetness'] ?? null,
+                    'ice_level' => $variant === 'ice' ? ($rawOptions['ice_level'] ?? null) : null,
+                ], fn ($val) => $val !== null && $val !== '');
+                if (empty($options)) {
+                    $options = null;
+                }
+            }
             $note = $cartItem['note'] ?? null;
 
-            $itemSubtotal = $product->price * $qty;
-            $subtotal += $itemSubtotal;
+            $validAddons = [];
+            $addonsPrice = 0;
+            $rawAddonIds = array_values(array_unique(array_filter(
+                (array) ($cartItem['add_ons'] ?? []),
+                fn ($id) => is_numeric($id)
+            )));
+            if (!empty($rawAddonIds)) {
+                $validAddons = $product->addOns()
+                    ->whereIn('products.id', $rawAddonIds)
+                    ->get()
+                    ->all();
+                foreach ($validAddons as $addon) {
+                    $addonsPrice += (int) $addon->price;
+                }
+            }
 
-            $parentItemIndex = count($orderItemsData);
+            $itemSubtotal = $product->price * $qty;
+            $subtotal += ($product->price + $addonsPrice) * $qty;
+
             $orderItemsData[] = [
                 'product_id' => $product->id,
                 'parent_id' => null,
@@ -222,7 +253,7 @@ class KasirController extends Controller
                 'unit_price' => $product->price,
                 'subtotal' => $itemSubtotal,
                 'note' => $note,
-                'add_ons' => $cartItem['add_ons'] ?? [],
+                'add_ons' => $validAddons,
             ];
         }
 
@@ -269,22 +300,19 @@ class KasirController extends Controller
                     $orderItem = $order->items()->create($itemData);
 
                     if (!empty($addOns)) {
-                        foreach ($addOns as $addOnId) {
-                            $addOnProduct = Product::find($addOnId);
-                            if ($addOnProduct) {
-                                $addOnSubtotal = $addOnProduct->price * $orderItem->qty;
-                                $order->items()->create([
-                                    'product_id' => $addOnProduct->id,
-                                    'parent_id' => $orderItem->id,
-                                    'product_name' => $addOnProduct->name,
-                                    'variant' => null,
-                                    'options' => null,
-                                    'qty' => $orderItem->qty,
-                                    'unit_price' => $addOnProduct->price,
-                                    'subtotal' => $addOnSubtotal,
-                                    'note' => null,
-                                ]);
-                            }
+                        foreach ($addOns as $addOnProduct) {
+                            $addOnSubtotal = $addOnProduct->price * $orderItem->qty;
+                            $order->items()->create([
+                                'product_id' => $addOnProduct->id,
+                                'parent_id' => $orderItem->id,
+                                'product_name' => $addOnProduct->name,
+                                'variant' => null,
+                                'options' => null,
+                                'qty' => $orderItem->qty,
+                                'unit_price' => $addOnProduct->price,
+                                'subtotal' => $addOnSubtotal,
+                                'note' => null,
+                            ]);
                         }
                     }
                 }
