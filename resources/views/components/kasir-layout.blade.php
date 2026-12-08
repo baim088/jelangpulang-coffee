@@ -37,11 +37,11 @@
     <aside id="kasir-sidebar"
            aria-label="Sidebar kasir"
            :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-           class="fixed left-0 top-0 h-full w-64 bg-surface z-50 flex flex-col justify-between border-r border-beige-200 shadow-card transition-transform duration-200 motion-reduce:transition-none lg:transition-none print:hidden">
+           class="fixed left-0 top-0 h-full w-64 bg-surface z-50 flex flex-col justify-between border-r border-beige-200 transition-transform duration-200 motion-reduce:transition-none lg:transition-none print:hidden">
         <div class="flex flex-col overflow-y-auto">
-            <div class="p-5 flex items-center justify-between gap-2 border-b border-beige-200">
+            <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-beige-200 shrink-0">
                 <a href="{{ route('kasir.antrean') }}" class="inline-flex items-center min-h-11 rounded-lg">
-                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-9 w-auto object-contain">
+                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-8 w-auto object-contain">
                 </a>
                 <button type="button"
                         @click="mobileMenuOpen = false"
@@ -311,21 +311,29 @@
         </header>
 
         @if(session('success') || session('error'))
-            <div class="px-4 sm:px-6 lg:px-8 pt-4 space-y-2 print:hidden">
+            <div class="fixed top-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-md space-y-2 pointer-events-none print:hidden">
                 @if(session('success'))
-                    <div role="status" class="px-4 py-2.5 rounded-card bg-surface border border-success/40 text-ink flex items-center justify-between gap-3 text-sm shadow-card">
-                        <div class="flex items-center gap-2.5">
-                            <svg class="w-5 h-5 text-success shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <div x-data="{ show: true }"
+                         x-init="setTimeout(() => show = false, 4000)"
+                         x-show="show"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         role="status"
+                         aria-live="polite"
+                         class="p-3.5 pl-4 rounded-card bg-success text-surface shadow-dropdown flex items-center justify-between gap-3 text-sm font-medium pointer-events-auto">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10" />
                                 <path d="m9 12 2 2 4-4" />
                             </svg>
-                            <span>{{ session('success') }}</span>
+                            <span class="flex-1">{{ session('success') }}</span>
                         </div>
                         <button type="button"
-                                onclick="this.parentElement.remove()"
+                                @click="show = false"
                                 aria-label="Tutup notifikasi"
-                                class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                class="min-h-11 min-w-11 -mr-1.5 inline-flex items-center justify-center rounded-full hover:bg-coffee-950/15 transition-colors shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M18 6 6 18" />
                                 <path d="m6 6 12 12" />
                             </svg>
@@ -334,20 +342,27 @@
                 @endif
 
                 @if(session('error'))
-                    <div role="alert" class="px-4 py-2.5 rounded-card bg-surface border border-danger/40 text-ink flex items-center justify-between gap-3 text-sm shadow-card">
-                        <div class="flex items-center gap-2.5">
-                            <svg class="w-5 h-5 text-danger shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <div x-data="{ show: true }"
+                         x-init="setTimeout(() => show = false, 5000)"
+                         x-show="show"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         role="alert"
+                         class="p-3.5 pl-4 rounded-card bg-danger text-surface shadow-dropdown flex items-center justify-between gap-3 text-sm font-medium pointer-events-auto">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" x2="12" y1="8" y2="12" />
                                 <line x1="12" x2="12.01" y1="16" y2="16" />
                             </svg>
-                            <span>{{ session('error') }}</span>
+                            <span class="flex-1">{{ session('error') }}</span>
                         </div>
                         <button type="button"
-                                onclick="this.parentElement.remove()"
+                                @click="show = false"
                                 aria-label="Tutup pesan galat"
-                                class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                class="min-h-11 min-w-11 -mr-1.5 inline-flex items-center justify-center rounded-full hover:bg-coffee-950/15 transition-colors shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M18 6 6 18" />
                                 <path d="m6 6 12 12" />
                             </svg>
