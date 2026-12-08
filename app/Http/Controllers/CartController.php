@@ -46,7 +46,17 @@ class CartController extends Controller
 
         $this->cartService->add($product, $variant, $options, $addonIds, $qty, $note);
 
-        return redirect()->route('cart.index')->with('success', "'{$product->name}' berhasil ditambahkan ke keranjang.");
+        $message = "{$qty}x {$product->name} ditambahkan ke pesanan";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'cart_count' => $this->cartService->count(),
+                'cart_total' => $this->cartService->total(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 
     public function update(Request $request)

@@ -37,7 +37,7 @@ class SelfOrderFlowTest extends TestCase
         $kopi = Product::where('slug', 'kopi-jelang-pulang')->first();
         $oatmilk = Product::where('slug', 'oatmilk')->first();
 
-        $resAddToCart = $this->post('/keranjang/tambah', [
+        $resAddToCart = $this->from('/katalog')->post('/keranjang/tambah', [
             'product_id' => $kopi->id,
             'variant' => 'ice',
             'sweetness' => 'normal',
@@ -46,7 +46,8 @@ class SelfOrderFlowTest extends TestCase
             'qty' => 1,
             'note' => 'Kurang manis dikit',
         ]);
-        $resAddToCart->assertRedirect(route('cart.index'));
+        $resAddToCart->assertRedirect('/katalog');
+        $resAddToCart->assertSessionHas('success');
 
         // 5. Cek Isi Keranjang
         // Harga: Rp 22.000 (dasar) + Rp 2.000 (ice delta) + Rp 7.000 (oatmilk) = Rp 31.000
@@ -107,5 +108,52 @@ class SelfOrderFlowTest extends TestCase
             'status_label' => 'Menunggu Verifikasi',
             'has_proof' => true,
         ]);
+    }
+
+    public function test_ajax_add_to_cart_returns_json_summary_without_redirect(): void
+    {
+        $this->seed(JelangPulangSeeder::class);
+
+        $kopi = Product::where('slug', 'kopi-jelang-pulang')->first();
+        $oatmilk = Product::where('slug', 'oatmilk')->first();
+
+        $res = $this->postJson(route('cart.add'), [
+            'product_id' => $kopi->id,
+            'variant' => 'ice',
+            'sweetness' => 'normal',
+            'ice_level' => 'normal_ice',
+            'add_ons' => [$oatmilk->id],
+            'qty' => 2,
+            'note' => 'Sedikit es',
+        ]);
+
+        $res->assertOk()
+            ->assertJson([
+                'message' => "2x {$kopi->name} ditambahkan ke pesanan",
+                'cart_count' => 2,
+                'cart_total' => 62000,
+            ]);
+
+        $resCatalog = $this->get(route('catalog.index'));
+        $resCatalog->assertOk()
+            ->assertSee('Lihat Keranjang')
+            ->assertSee('2 item dalam pesanan')
+            ->assertSee('62.000');
+    }
+
+    public function test_non_ajax_add_to_cart_redirects_back_preserving_catalog_filter(): void
+    {
+        $this->seed(JelangPulangSeeder::class);
+
+        $kopi = Product::where('slug', 'kopi-jelang-pulang')->first();
+
+        $res = $this->from('/katalog?kategori=signature')->post(route('cart.add'), [
+            'product_id' => $kopi->id,
+            'variant' => 'hot',
+            'qty' => 1,
+        ]);
+
+        $res->assertRedirect('/katalog?kategori=signature')
+            ->assertSessionHas('success', "1x {$kopi->name} ditambahkan ke pesanan");
     }
 }

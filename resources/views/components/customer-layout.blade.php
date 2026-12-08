@@ -61,6 +61,9 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 @php $cartCount = app(\App\Services\CartService::class)->count(); @endphp
                 <a href="{{ route('cart.index') }}"
+                   x-data="{ cartCount: {{ $cartCount }} }"
+                   @cart-updated.window="cartCount = $event.detail.count"
+                   :aria-label="'Lihat keranjang belanja (' + cartCount + ' item)'"
                    aria-label="Lihat keranjang belanja ({{ $cartCount }} item)"
                    class="relative min-h-11 min-w-11 px-2.5 rounded-full bg-cream-100 hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none inline-flex items-center justify-center text-coffee-800">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -68,11 +71,12 @@
                         <path d="M3 6h18" />
                         <path d="M16 10a4 4 0 0 1-8 0" />
                     </svg>
-                    @if($cartCount > 0)
-                        <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 rounded-full bg-coffee-800 text-surface text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
+                    <span @if($cartCount === 0) x-cloak @endif
+                          x-show="cartCount > 0"
+                          x-text="cartCount"
+                          class="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 rounded-full bg-coffee-800 text-surface text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                        {{ $cartCount }}
+                    </span>
                 </a>
 
                 @auth
@@ -267,6 +271,37 @@
                 </button>
             </div>
         @endif
+        <div x-data="{ show: false, type: 'success', message: '', timer: null }"
+             @toast-notify.window="
+                type = $event.detail?.type || 'success';
+                message = $event.detail?.message || '';
+                show = Boolean(message);
+                clearTimeout(timer);
+                if (show) timer = setTimeout(() => show = false, 3500);
+             "
+             x-cloak
+             x-show="show"
+             :role="type === 'error' ? 'alert' : 'status'"
+             aria-live="polite"
+             :class="type === 'error' ? 'bg-danger text-surface' : 'bg-success text-surface'"
+             class="p-3.5 pl-4 rounded-card shadow-dropdown flex items-center gap-3 pointer-events-auto">
+            <svg x-show="type !== 'error'" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+            </svg>
+            <svg x-show="type === 'error'" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" x2="12" y1="8" y2="12" />
+                <line x1="12" x2="12.01" y1="16" y2="16" />
+            </svg>
+            <span class="text-sm font-medium flex-1" x-text="message"></span>
+            <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="min-h-11 min-w-11 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-coffee-950/15 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            </button>
+        </div>
     </div>
 
     <main id="main-content" class="flex-1 w-full pt-20 pb-4 md:pb-0">
@@ -295,7 +330,10 @@
             <span>Katalog</span>
         </a>
         <a href="{{ route('cart.index') }}"
+           x-data="{ cartCount: {{ $cartCount }} }"
+           @cart-updated.window="cartCount = $event.detail.count"
            @if(request()->routeIs('cart.*')) aria-current="page" @endif
+           :aria-label="'Keranjang belanja (' + cartCount + ' item)'"
            aria-label="Keranjang belanja ({{ $cartCount }} item)"
            class="relative min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('cart.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -304,11 +342,12 @@
                 <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
             <span>Keranjang</span>
-            @if($cartCount > 0)
-                <span class="absolute top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-coffee-800 text-surface text-[10px] inline-flex items-center justify-center font-semibold tabular-nums">
-                    {{ $cartCount }}
-                </span>
-            @endif
+            <span @if($cartCount === 0) x-cloak @endif
+                  x-show="cartCount > 0"
+                  x-text="cartCount"
+                  class="absolute top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-coffee-800 text-surface text-[10px] inline-flex items-center justify-center font-semibold tabular-nums">
+                {{ $cartCount }}
+            </span>
         </a>
         <a href="{{ route('about') }}"
            @if(request()->routeIs('about')) aria-current="page" @endif

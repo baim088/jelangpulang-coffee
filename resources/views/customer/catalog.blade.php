@@ -1,7 +1,8 @@
 <x-customer-layout>
     <x-slot:title>Katalog Menu - JelangPulang</x-slot:title>
 
-    <div x-data="catalogApp()" @keydown.escape.window="if (modalOpen) closeModal()" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    @php $cartService = app(\App\Services\CartService::class); @endphp
+    <div x-data="catalogApp()" @keydown.escape.window="if (modalOpen) closeModal()" :class="cartCount > 0 ? 'pb-28 md:pb-24' : ''" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         @if($errors->any())
             <div role="alert" class="mb-6 p-4 rounded-card bg-danger text-surface flex items-start gap-3">
@@ -229,9 +230,18 @@
                     </button>
                 </div>
 
-                <form method="POST" action="{{ route('cart.add') }}" @submit="submitting = true" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <form method="POST" action="{{ route('cart.add') }}" @submit.prevent="submitOrder($event)" class="p-5 overflow-y-auto space-y-5 flex-1">
                     @csrf
                     <input type="hidden" name="product_id" :value="selectedProduct?.id">
+
+                    <div x-cloak x-show="modalError" role="alert" class="p-3 rounded-card bg-danger text-surface text-xs font-medium flex items-start gap-2.5">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" x2="12" y1="8" y2="12" />
+                            <line x1="12" x2="12.01" y1="16" y2="16" />
+                        </svg>
+                        <span x-text="modalError"></span>
+                    </div>
 
                     <template x-if="selectedProduct && (selectedProduct.has_hot || selectedProduct.has_ice)">
                         <fieldset class="space-y-2">
@@ -343,7 +353,7 @@
 
                     <label class="block space-y-1.5">
                         <span class="font-heading text-base font-semibold text-coffee-950 block">Catatan untuk Barista</span>
-                        <input type="text" name="note" maxlength="100" placeholder="Contoh: Kopi diaduk ya, atau pisahkan sedotan..."
+                        <input type="text" name="note" x-model="note" maxlength="100" placeholder="Contoh: Kopi diaduk ya, atau pisahkan sedotan..."
                                class="w-full min-h-11 px-4 py-2.5 rounded-input bg-surface text-ink placeholder:text-ink-secondary text-sm border border-beige-200 focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
                     </label>
 
@@ -376,6 +386,21 @@
                 </form>
             </div>
         </div>
+
+        <div @if($cartService->count() === 0) x-cloak @endif
+             x-show="cartCount > 0"
+             class="fixed left-4 right-4 bottom-20 md:bottom-6 md:left-auto md:right-8 md:w-auto md:min-w-[360px] z-40">
+            <div class="bg-coffee-950 text-surface rounded-card shadow-modal border border-coffee-700/40 px-4 py-3 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="text-xs text-beige-200 font-medium tabular-nums" x-text="cartCount + ' item dalam pesanan'">{{ $cartService->count() }} item dalam pesanan</p>
+                    <p class="font-heading text-base font-semibold text-surface tabular-nums" x-text="'Rp ' + cartTotal.toLocaleString('id-ID')">Rp {{ number_format($cartService->total(), 0, ',', '.') }}</p>
+                </div>
+                <a href="{{ route('cart.index') }}"
+                   class="min-h-11 px-5 py-2.5 rounded-full bg-surface text-coffee-950 text-sm font-semibold hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none shrink-0 inline-flex items-center justify-center">
+                    Lihat Keranjang
+                </a>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -389,6 +414,10 @@
                 iceLevel: 'normal_ice',
                 selectedAddons: [],
                 qty: 1,
+                note: '',
+                modalError: '',
+                cartCount: {{ $cartService->count() }},
+                cartTotal: {{ $cartService->total() }},
                 lastTrigger: null,
 
                 openModal(product) {
@@ -399,6 +428,8 @@
                     this.iceLevel = 'normal_ice';
                     this.selectedAddons = [];
                     this.qty = 1;
+                    this.note = '';
+                    this.modalError = '';
                     this.submitting = false;
                     this.modalOpen = true;
                     this.$nextTick(() => this.$refs.modalCloseBtn?.focus());
@@ -407,6 +438,57 @@
                 closeModal() {
                     this.modalOpen = false;
                     this.$nextTick(() => this.lastTrigger?.focus?.());
+                },
+
+                async submitOrder(event) {
+                    if (this.submitting) return;
+                    this.submitting = true;
+                    this.modalError = '';
+
+                    const form = event.target;
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                            body: new FormData(form),
+                        });
+
+                        if (response.status === 419) {
+                            this.modalError = 'Sesi halaman telah berakhir. Silakan muat ulang halaman lalu coba lagi.';
+                            return;
+                        }
+
+                        const data = await response.json().catch(() => null);
+
+                        if (!response.ok) {
+                            if (data?.errors) {
+                                const firstError = Object.values(data.errors).flat()[0];
+                                this.modalError = firstError || data.message || 'Pesanan belum dapat ditambahkan.';
+                            } else {
+                                this.modalError = data?.message || 'Terjadi kesalahan saat menambahkan pesanan.';
+                            }
+                            return;
+                        }
+
+                        this.cartCount = data.cart_count;
+                        this.cartTotal = data.cart_total;
+                        this.closeModal();
+
+                        window.dispatchEvent(new CustomEvent('cart-updated', {
+                            detail: { count: data.cart_count, total: data.cart_total },
+                        }));
+                        window.dispatchEvent(new CustomEvent('toast-notify', {
+                            detail: { type: 'success', message: data.message },
+                        }));
+                    } catch {
+                        this.modalError = 'Gagal terhubung ke server. Periksa koneksi Anda lalu coba lagi.';
+                    } finally {
+                        this.submitting = false;
+                    }
                 },
 
                 calculateTotal() {
