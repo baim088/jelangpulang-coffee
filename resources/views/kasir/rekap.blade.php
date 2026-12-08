@@ -264,6 +264,7 @@
 
     </div>
 
+    @push('scripts')
     <script>
         function rekapTableFilter(rows) {
             return {
@@ -297,4 +298,5 @@
             };
         }
     </script>
+    @endpush
 </x-kasir-layout>

@@ -84,6 +84,9 @@
         <aside aria-hidden="true" class="hidden lg:flex relative bg-surface border-l border-beige-200 items-center justify-center overflow-hidden p-4">
             <img src="{{ asset('images/auth-illustration.svg') }}"
                  alt=""
+                 width="600"
+                 height="800"
+                 decoding="async"
                  class="w-full h-full max-h-[580px] object-contain object-center select-none pointer-events-none">
         </aside>
     </div>

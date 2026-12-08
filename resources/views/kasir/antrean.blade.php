@@ -471,7 +471,7 @@
                 </div>
 
                 <div class="rounded-card overflow-hidden bg-cream-100 border border-beige-200 max-h-[60vh] flex items-center justify-center p-2">
-                    <img :src="previewImg" alt="Bukti transfer pembayaran QRIS" class="max-h-[56vh] w-auto object-contain">
+                    <img :src="previewImg" alt="Bukti transfer pembayaran QRIS" decoding="async" class="max-h-[56vh] w-auto object-contain">
                 </div>
 
                 <div class="flex justify-end pt-1">

@@ -193,6 +193,7 @@
 
     </div>
 
+    @push('scripts')
     <script>
         function orderTracker(orderNo, initialStatus, initialHasProof, initialCancelReason) {
             return {
@@ -266,4 +267,5 @@
             };
         }
     </script>
+    @endpush
 </x-customer-layout>

@@ -59,10 +59,13 @@ class AdminCatalogController extends Controller
 
         $categories = $query->paginate(10)->withQueryString();
 
+        $agg = Category::selectRaw('COUNT(*) as all_cnt, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_cnt')->first();
+        $allCnt = (int) ($agg->all_cnt ?? 0);
+        $activeCnt = (int) ($agg->active_cnt ?? 0);
         $counts = [
-            'all' => Category::count(),
-            'active' => Category::where('is_active', true)->count(),
-            'inactive' => Category::where('is_active', false)->count(),
+            'all' => $allCnt,
+            'active' => $activeCnt,
+            'inactive' => $allCnt - $activeCnt,
         ];
 
         return view('admin.categories', compact('categories', 'status', 'search', 'counts'));
@@ -208,11 +211,12 @@ class AdminCatalogController extends Controller
             ->orderBy('name')
             ->get();
 
+        $agg = Product::selectRaw("COUNT(*) as all_cnt, SUM(CASE WHEN type = 'racikan' THEN 1 ELSE 0 END) as racikan_cnt, SUM(CASE WHEN type = 'jadi' THEN 1 ELSE 0 END) as jadi_cnt, SUM(CASE WHEN is_featured = 1 THEN 1 ELSE 0 END) as featured_cnt")->first();
         $counts = [
-            'all' => Product::count(),
-            'racikan' => Product::where('type', 'racikan')->count(),
-            'jadi' => Product::where('type', 'jadi')->count(),
-            'featured' => Product::where('is_featured', true)->count(),
+            'all' => (int) ($agg->all_cnt ?? 0),
+            'racikan' => (int) ($agg->racikan_cnt ?? 0),
+            'jadi' => (int) ($agg->jadi_cnt ?? 0),
+            'featured' => (int) ($agg->featured_cnt ?? 0),
         ];
 
         return view('admin.products', compact(

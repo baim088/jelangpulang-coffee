@@ -124,6 +124,7 @@
                                                  alt="{{ $product->name }}"
                                                  width="800"
                                                  height="800"
+                                                 decoding="async"
                                                  @if($loop->index < 3) fetchpriority="high" @else loading="lazy" @endif
                                                  class="w-full h-full object-cover">
                                         @else
@@ -228,6 +229,7 @@
                                  :alt="selectedProduct?.name || ''"
                                  width="64"
                                  height="64"
+                                 decoding="async"
                                  class="w-16 h-16 rounded-xl object-cover border border-beige-200 shrink-0">
                         </template>
                         <div class="min-w-0">
@@ -408,6 +410,7 @@
         </div>
     </div>
 
+    @push('scripts')
     <script>
         function catalogApp() {
             return {
@@ -549,4 +552,5 @@
             };
         }
     </script>
+    @endpush
 </x-customer-layout>

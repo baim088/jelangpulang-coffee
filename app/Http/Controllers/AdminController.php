@@ -196,11 +196,12 @@ class AdminController extends Controller
 
         $users = $query->paginate(10)->withQueryString();
 
+        $roleCounts = User::selectRaw('role, COUNT(*) as cnt')->groupBy('role')->pluck('cnt', 'role');
         $counts = [
-            'all' => User::count(),
-            'admin' => User::where('role', 'admin')->count(),
-            'kasir' => User::where('role', 'kasir')->count(),
-            'user' => User::where('role', 'user')->count(),
+            'all' => (int) $roleCounts->sum(),
+            'admin' => (int) ($roleCounts['admin'] ?? 0),
+            'kasir' => (int) ($roleCounts['kasir'] ?? 0),
+            'user' => (int) ($roleCounts['user'] ?? 0),
         ];
 
         return view('admin.users', compact('users', 'role', 'search', 'counts'));

@@ -46,12 +46,13 @@ class AdminInventoryController extends Controller
 
         $stockItems = $query->paginate(10)->withQueryString();
 
+        $agg = StockItem::selectRaw("COUNT(*) as all_cnt, SUM(CASE WHEN type = 'bahan' THEN 1 ELSE 0 END) as bahan_cnt, SUM(CASE WHEN type = 'kemasan' THEN 1 ELSE 0 END) as kemasan_cnt, SUM(CASE WHEN type = 'jadi' THEN 1 ELSE 0 END) as jadi_cnt, SUM(CASE WHEN is_active = 1 AND current_stock <= min_stock THEN 1 ELSE 0 END) as low_cnt")->first();
         $counts = [
-            'all' => StockItem::count(),
-            'bahan' => StockItem::where('type', 'bahan')->count(),
-            'kemasan' => StockItem::where('type', 'kemasan')->count(),
-            'jadi' => StockItem::where('type', 'jadi')->count(),
-            'low' => StockItem::where('is_active', true)->whereColumn('current_stock', '<=', 'min_stock')->count(),
+            'all' => (int) ($agg->all_cnt ?? 0),
+            'bahan' => (int) ($agg->bahan_cnt ?? 0),
+            'kemasan' => (int) ($agg->kemasan_cnt ?? 0),
+            'jadi' => (int) ($agg->jadi_cnt ?? 0),
+            'low' => (int) ($agg->low_cnt ?? 0),
         ];
 
         return view('admin.stock-items', compact('stockItems', 'type', 'alert', 'search', 'counts'));
@@ -442,10 +443,11 @@ class AdminInventoryController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'unit']);
 
+        $agg = StockMovement::selectRaw("COUNT(*) as all_cnt, SUM(CASE WHEN direction = 'IN' THEN 1 ELSE 0 END) as in_cnt, SUM(CASE WHEN direction = 'OUT' THEN 1 ELSE 0 END) as out_cnt")->first();
         $counts = [
-            'all' => StockMovement::count(),
-            'in' => StockMovement::where('direction', 'IN')->count(),
-            'out' => StockMovement::where('direction', 'OUT')->count(),
+            'all' => (int) ($agg->all_cnt ?? 0),
+            'in' => (int) ($agg->in_cnt ?? 0),
+            'out' => (int) ($agg->out_cnt ?? 0),
         ];
 
         return view('admin.stock-movements', compact(

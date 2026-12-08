@@ -89,7 +89,7 @@ class OrderController extends Controller
         }
 
         $orders = Order::where('user_id', auth()->id())
-            ->with(['items.product'])
+            ->with(['items:id,order_id,parent_id,product_name'])
             ->latest()
             ->paginate(10);
 

@@ -86,6 +86,8 @@
                          alt="Kode QRIS JelangPulang"
                          width="256"
                          height="256"
+                         fetchpriority="high"
+                         decoding="async"
                          class="w-56 h-56 sm:w-64 sm:h-64 object-contain mx-auto">
                 </div>
 
@@ -163,6 +165,7 @@
 
     </div>
 
+    @push('scripts')
     <script>
         function paymentTimer(expiredAtString, initiallyExpired) {
             return {
@@ -203,4 +206,5 @@
             };
         }
     </script>
+    @endpush
 </x-customer-layout>

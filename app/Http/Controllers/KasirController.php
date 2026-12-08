@@ -53,12 +53,17 @@ class KasirController extends Controller
 
         // Metrics ribbon hari ini (FR-C01)
         $today = now()->startOfDay();
+        $statusCounts = Order::selectRaw('status, COUNT(*) as cnt')->groupBy('status')->pluck('cnt', 'status');
+        $todayAgg = Order::where('created_at', '>=', $today)
+            ->selectRaw("COUNT(*) as total_today, SUM(CASE WHEN status = 'selesai' THEN 1 ELSE 0 END) as selesai_today, SUM(CASE WHEN status = 'dibatalkan' THEN 1 ELSE 0 END) as dibatalkan_today")
+            ->first();
+
         $metrics = [
-            'total_today' => Order::where('created_at', '>=', $today)->count(),
-            'menunggu'    => Order::where('status', 'menunggu_verifikasi')->count(),
-            'diproses'    => Order::where('status', 'diproses')->count(),
-            'selesai'     => Order::where('status', 'selesai')->where('created_at', '>=', $today)->count(),
-            'dibatalkan'  => Order::where('status', 'dibatalkan')->where('created_at', '>=', $today)->count(),
+            'total_today' => (int) ($todayAgg->total_today ?? 0),
+            'menunggu'    => (int) ($statusCounts['menunggu_verifikasi'] ?? 0),
+            'diproses'    => (int) ($statusCounts['diproses'] ?? 0),
+            'selesai'     => (int) ($todayAgg->selesai_today ?? 0),
+            'dibatalkan'  => (int) ($todayAgg->dibatalkan_today ?? 0),
         ];
 
         return view('kasir.antrean', compact('orders', 'metrics', 'status', 'search', 'dining'));
@@ -339,7 +344,7 @@ class KasirController extends Controller
         // Ambil transaksi lunas hari ini
         $orders = Order::where('created_at', '>=', $today)
             ->whereIn('status', ['diproses', 'selesai'])
-            ->with(['items'])
+            ->select(['id', 'order_no', 'customer_name', 'table_no', 'channel', 'payment_method', 'status', 'total', 'created_at'])
             ->latest()
             ->get();
 

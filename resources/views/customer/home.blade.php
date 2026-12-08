@@ -111,6 +111,7 @@
                                                  width="800"
                                                  height="600"
                                                  loading="lazy"
+                                                 decoding="async"
                                                  class="w-full h-full object-cover">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center text-coffee-700/60" aria-hidden="true">
@@ -462,6 +463,7 @@
         </div>
     </section>
 
+    @push('scripts')
     <script>
         function featuredCarousel(totalItems) {
             return {
@@ -505,4 +507,5 @@
             };
         }
     </script>
+    @endpush
 </x-customer-layout>

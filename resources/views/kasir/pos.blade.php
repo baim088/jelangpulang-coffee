@@ -218,6 +218,7 @@
                                                  width="56"
                                                  height="56"
                                                  loading="lazy"
+                                                 decoding="async"
                                                  class="w-full h-full object-cover">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center text-coffee-700/60" aria-hidden="true">
@@ -544,6 +545,7 @@
                                  :alt="customProduct?.name || ''"
                                  width="56"
                                  height="56"
+                                 decoding="async"
                                  class="w-14 h-14 rounded-input object-cover border border-beige-200 shrink-0">
                         </template>
                         <div class="min-w-0">

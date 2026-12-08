@@ -66,6 +66,8 @@
                                                  alt="{{ $item['product_name'] }}"
                                                  width="80"
                                                  height="80"
+                                                 loading="lazy"
+                                                 decoding="async"
                                                  class="w-full h-full object-cover">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center text-coffee-700/70" aria-hidden="true">

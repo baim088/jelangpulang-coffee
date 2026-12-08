@@ -46,12 +46,13 @@ class AdminOrderController extends Controller
 
         $orders = $query->paginate(10)->withQueryString();
 
+        $statusCounts = Order::selectRaw('status, COUNT(*) as cnt')->groupBy('status')->pluck('cnt', 'status');
         $counts = [
-            'all' => Order::count(),
-            'menunggu_verifikasi' => Order::where('status', 'menunggu_verifikasi')->count(),
-            'diproses' => Order::where('status', 'diproses')->count(),
-            'selesai' => Order::where('status', 'selesai')->count(),
-            'dibatalkan' => Order::where('status', 'dibatalkan')->count(),
+            'all' => (int) $statusCounts->sum(),
+            'menunggu_verifikasi' => (int) ($statusCounts['menunggu_verifikasi'] ?? 0),
+            'diproses' => (int) ($statusCounts['diproses'] ?? 0),
+            'selesai' => (int) ($statusCounts['selesai'] ?? 0),
+            'dibatalkan' => (int) ($statusCounts['dibatalkan'] ?? 0),
         ];
 
         return view('admin.orders', compact('orders', 'status', 'search', 'method', 'counts'));

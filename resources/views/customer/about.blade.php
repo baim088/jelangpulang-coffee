@@ -123,6 +123,7 @@
                              width="800"
                              height="600"
                              loading="lazy"
+                             decoding="async"
                              class="w-full h-full object-cover">
                     </div>
                     <div class="p-5 bg-cream-100 border-t border-beige-200 flex items-center justify-between gap-4">
@@ -208,6 +209,7 @@
                              width="800"
                              height="600"
                              loading="lazy"
+                             decoding="async"
                              class="w-full h-full object-cover">
                     </div>
                     <div class="p-5 space-y-1.5">
@@ -226,6 +228,7 @@
                              width="800"
                              height="600"
                              loading="lazy"
+                             decoding="async"
                              class="w-full h-full object-cover">
                     </div>
                     <div class="p-5 space-y-1.5">

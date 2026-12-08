@@ -115,7 +115,7 @@
                 </h2>
 
                 <div class="p-4 bg-cream-100 rounded-card border border-beige-200 text-center">
-                    <img src="{{ $qrisSrc }}" alt="Kode QRIS Toko" class="w-48 h-48 object-contain mx-auto bg-white p-2 rounded-lg border border-beige-200">
+                    <img src="{{ $qrisSrc }}" alt="Kode QRIS Toko" width="192" height="192" decoding="async" class="w-48 h-48 object-contain mx-auto bg-white p-2 rounded-lg border border-beige-200">
                     <p class="text-xs text-ink-secondary mt-2.5">Tampil pada halaman pembayaran self-order dan POS QRIS kasir.</p>
                 </div>
 

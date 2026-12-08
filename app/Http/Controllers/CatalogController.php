@@ -19,7 +19,7 @@ class CatalogController extends Controller
 
         $query = Product::where('is_active', true)
             ->whereHas('category', fn($q) => $q->where('slug', '!=', 'tambahan'))
-            ->with(['category', 'addOns', 'recipes.stockItem']);
+            ->with(['category', 'addOns']);
 
         if ($selectedCat !== 'all') {
             $query->whereHas('category', fn($q) => $q->where('slug', $selectedCat));

@@ -216,7 +216,7 @@
                                     <td class="pl-5 sm:pl-6 pr-3.5 py-3.5 whitespace-nowrap">
                                         <div class="flex items-center gap-3">
                                             @if($product->photo)
-                                                <img src="{{ asset($product->photo) }}" alt="{{ $product->name }}" class="w-10 h-10 rounded-lg object-cover border border-beige-200 shrink-0">
+                                                <img src="{{ asset($product->photo) }}" alt="{{ $product->name }}" width="40" height="40" loading="lazy" decoding="async" class="w-10 h-10 rounded-lg object-cover border border-beige-200 shrink-0">
                                             @else
                                                 <div class="w-10 h-10 rounded-lg bg-cream-100 border border-beige-200 flex items-center justify-center font-heading font-semibold text-coffee-800 shrink-0">
                                                     {{ strtoupper(substr($product->name, 0, 1)) }}
