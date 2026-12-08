@@ -116,7 +116,7 @@
                   action="{{ route('order.upload_proof', $order->order_no) }}"
                   enctype="multipart/form-data"
                   x-data="{ submitting: false, fileName: '' }"
-                  @submit="if (isExpired) { $event.preventDefault(); return; } submitting = true"
+                  @submit="if (isExpired || submitting) { $event.preventDefault(); return; } submitting = true"
                   class="space-y-4">
                 @csrf
 
@@ -129,7 +129,7 @@
                            name="payment_proof"
                            accept="image/png, image/jpeg, image/jpg"
                            required
-                           :disabled="isExpired || submitting"
+                           :disabled="isExpired"
                            @change="fileName = $event.target.files[0]?.name || ''"
                            class="w-full min-h-11 text-xs text-ink file:mr-4 file:min-h-9 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-coffee-800 file:text-surface hover:file:bg-coffee-950 file:cursor-pointer p-2 rounded-input bg-cream-100 border border-beige-200 focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 disabled:opacity-60 transition-colors motion-reduce:transition-none">
                     <p x-cloak x-show="fileName" class="text-xs text-coffee-700 mt-1.5">
