@@ -185,4 +185,18 @@ class AdminPhaseOneTest extends TestCase
 
         $this->assertGreaterThanOrEqual(4, ActivityLog::where('user_id', $admin->id)->count());
     }
+
+    public function test_halaman_pengguna_menempatkan_tambah_akun_di_header_tabel_dan_menu_dropdown_aksi(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $res = $this->actingAs($admin)->get(route('admin.users'));
+        $res->assertOk();
+
+        $res->assertSeeInOrder(['Cari nama, email, atau nomor HP', 'Daftar Akun', 'Tambah Akun', 'Nama', 'Aksi']);
+        $res->assertSee('Aksi untuk '.$admin->name);
+        $res->assertSee('role="menu"', false);
+        $res->assertSee('Edit Data');
+        $res->assertSee('Reset Sandi');
+    }
 }

@@ -12,6 +12,26 @@
             editRole: @js(old('role', 'kasir')),
             resetAction: @js(old('_reset_action', '')),
             resetUserName: @js(old('_reset_user_name', '')),
+            activeMenu: null,
+            menuStyle: {},
+
+            toggleMenu(id, el) {
+                if (this.activeMenu === id) {
+                    this.activeMenu = null;
+                    return;
+                }
+                const rect = el.getBoundingClientRect();
+                const flipUp = (window.innerHeight - rect.bottom) < 170 && rect.top > 170;
+                const rightOffset = Math.max(8, window.innerWidth - rect.right);
+                this.menuStyle = flipUp
+                    ? { bottom: (window.innerHeight - rect.top + 6) + 'px', right: rightOffset + 'px' }
+                    : { top: (rect.bottom + 6) + 'px', right: rightOffset + 'px' };
+                this.activeMenu = id;
+            },
+
+            closeMenu() {
+                this.activeMenu = null;
+            },
 
             openEdit(actionUrl, user) {
                 this.editAction = actionUrl;
@@ -28,25 +48,16 @@
                 this.resetModal = true;
             }
          }"
-         @keydown.escape.window="createModal = false; editModal = false; resetModal = false"
+         @keydown.escape.window="createModal = false; editModal = false; resetModal = false; closeMenu()"
+         @scroll.window="closeMenu()"
+         @resize.window="closeMenu()"
          class="flex flex-col gap-6">
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Manajemen Akun Pengguna</h1>
-                <p class="text-sm text-ink-secondary mt-1">
-                    Kelola akun Admin, Kasir, dan Pelanggan beserta status aktif serta reset kata sandi.
-                </p>
-            </div>
-            <button type="button"
-                    @click="createModal = true"
-                    class="min-h-11 px-5 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 transition-colors inline-flex items-center justify-center gap-2 text-xs font-semibold shrink-0">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="M12 5v14" />
-                </svg>
-                <span>Tambah Akun</span>
-            </button>
+        <div>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Manajemen Akun Pengguna</h1>
+            <p class="text-sm text-ink-secondary mt-1">
+                Kelola akun Admin, Kasir, dan Pelanggan beserta status aktif serta reset kata sandi.
+            </p>
         </div>
 
         @if($errors->any() && old('_admin_user_form'))
@@ -101,12 +112,29 @@
         </div>
 
         <div class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-beige-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-semibold text-coffee-950">Daftar Akun</h2>
+                    <span class="px-2 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-[11px] font-medium text-ink-secondary">
+                        {{ $users->total() }} akun
+                    </span>
+                </div>
+                <button type="button"
+                        @click="createModal = true"
+                        class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 transition-colors inline-flex items-center justify-center gap-2 text-xs font-semibold shrink-0">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    <span>Tambah Akun</span>
+                </button>
+            </div>
             @if($users->isEmpty())
                 <div class="p-10 text-center text-xs text-ink-secondary">
                     Tidak ada akun pengguna yang sesuai dengan filter saat ini.
                 </div>
             @else
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto" @scroll="closeMenu()">
                     <table class="w-full text-left text-xs">
                         <thead class="border-b border-beige-200 bg-cream-100 text-ink-secondary font-semibold">
                             <tr>
@@ -147,28 +175,54 @@
                                             {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     </td>
-                                    <td class="p-3.5">
-                                        <div class="flex items-center justify-end gap-1.5">
+                                    <td class="p-3.5 text-right">
+                                        <div class="inline-block text-left"
+                                             @click.outside="if (activeMenu === {{ $u->id }}) closeMenu()">
                                             <button type="button"
-                                                    @click="openEdit('{{ route('admin.users.update', $u) }}', {{ \Illuminate\Support\Js::encode(['name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'role' => $u->role]) }})"
-                                                    class="min-h-11 px-3 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 font-semibold transition-colors">
-                                                Edit
+                                                    @click="toggleMenu({{ $u->id }}, $event.currentTarget)"
+                                                    :aria-expanded="(activeMenu === {{ $u->id }}).toString()"
+                                                    aria-haspopup="true"
+                                                    aria-label="Aksi untuk {{ $u->name }}"
+                                                    class="min-h-11 min-w-11 px-3 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 inline-flex items-center justify-center gap-1.5 font-semibold transition-colors">
+                                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <circle cx="12" cy="5" r="1" />
+                                                    <circle cx="12" cy="12" r="1" />
+                                                    <circle cx="12" cy="19" r="1" />
+                                                </svg>
+                                                <span>Aksi</span>
                                             </button>
-                                            <button type="button"
-                                                    @click="openReset('{{ route('admin.users.reset_password', $u) }}', {{ \Illuminate\Support\Js::from($u->name) }})"
-                                                    class="min-h-11 px-3 rounded-input bg-cream-100 border border-beige-200 text-coffee-950 hover:bg-beige-200 font-semibold transition-colors">
-                                                Reset Sandi
-                                            </button>
-                                            @if(!$isSelf)
-                                                <form action="{{ route('admin.users.toggle_status', $u) }}" method="POST">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button type="submit"
-                                                            class="min-h-11 px-3 rounded-input border font-semibold transition-colors {{ $u->is_active ? 'bg-cream-100 border-beige-200 text-danger hover:bg-beige-200' : 'bg-success border-success text-surface hover:opacity-90' }}">
-                                                        {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                                    </button>
-                                                </form>
-                                            @endif
+
+                                            <div x-show="activeMenu === {{ $u->id }}"
+                                                 x-cloak
+                                                 x-transition.opacity.duration.100ms
+                                                 :style="menuStyle"
+                                                 role="menu"
+                                                 class="fixed z-50 w-44 rounded-card bg-surface border border-beige-200 shadow-lg py-1 text-left text-xs">
+                                                <button type="button"
+                                                        role="menuitem"
+                                                        @click="closeMenu(); openEdit('{{ route('admin.users.update', $u) }}', {{ \Illuminate\Support\Js::encode(['name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'role' => $u->role]) }})"
+                                                        class="w-full min-h-11 px-3.5 py-2 text-left text-coffee-950 hover:bg-cream-100 transition-colors font-medium flex items-center gap-2">
+                                                    Edit Data
+                                                </button>
+                                                <button type="button"
+                                                        role="menuitem"
+                                                        @click="closeMenu(); openReset('{{ route('admin.users.reset_password', $u) }}', {{ \Illuminate\Support\Js::from($u->name) }})"
+                                                        class="w-full min-h-11 px-3.5 py-2 text-left text-coffee-950 hover:bg-cream-100 transition-colors font-medium flex items-center gap-2">
+                                                    Reset Sandi
+                                                </button>
+                                                @if(!$isSelf)
+                                                    <div class="my-1 border-t border-beige-200"></div>
+                                                    <form action="{{ route('admin.users.toggle_status', $u) }}" method="POST">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit"
+                                                                role="menuitem"
+                                                                class="w-full min-h-11 px-3.5 py-2 text-left transition-colors font-semibold flex items-center gap-2 {{ $u->is_active ? 'text-danger hover:bg-cream-100' : 'text-success hover:bg-cream-100' }}">
+                                                            {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
