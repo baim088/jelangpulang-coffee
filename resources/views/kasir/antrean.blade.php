@@ -113,31 +113,10 @@
 
         <div class="bg-surface rounded-card p-4 border border-beige-200 shadow-card flex flex-col gap-4 mb-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}"
-                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'all' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
-                        Semua
-                    </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi', 'search' => $search, 'dining' => $dining]) }}"
-                       class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors tabular-nums {{ $status === 'menunggu_verifikasi' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
-                        @if($metrics['menunggu'] > 0)
-                            <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
-                        @endif
-                        <span>Menunggu Verifikasi ({{ $metrics['menunggu'] }})</span>
-                    </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'diproses', 'search' => $search, 'dining' => $dining]) }}"
-                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors tabular-nums {{ $status === 'diproses' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
-                        Diproses ({{ $metrics['diproses'] }})
-                    </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'selesai', 'search' => $search, 'dining' => $dining]) }}"
-                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'selesai' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
-                        Selesai
-                    </a>
-                    <a href="{{ route('kasir.antrean', ['status' => 'dibatalkan', 'search' => $search, 'dining' => $dining]) }}"
-                       class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'dibatalkan' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
-                        Dibatalkan
-                    </a>
-                </div>
+                <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}"
+                   class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'all' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
+                    Semua Status
+                </a>
 
                 <button type="button" onclick="window.location.reload()" class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 hover:bg-beige-200 transition-colors text-xs font-semibold text-coffee-950">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

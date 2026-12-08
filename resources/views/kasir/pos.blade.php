@@ -2,7 +2,6 @@
     <x-slot name="title">POS Transaksi Walk-in - JelangPulang</x-slot>
 
     @php
-        $activeProductCount = $categories->sum(fn ($c) => $c->products->count());
         $posCatalogProducts = $categories->flatMap(fn ($c) => $c->products->map(fn ($p) => [
             'id' => $p->id,
             'category_id' => $c->id,
@@ -30,14 +29,9 @@
     @endphp
 
     <div x-data="posApp()" class="font-body text-ink flex flex-col gap-6">
-        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-                <h1 class="font-heading text-2xl sm:text-3xl font-semibold text-coffee-950 tracking-tight">POS Transaksi Walk-in</h1>
-                <p class="text-sm text-ink-secondary mt-1">Catat pesanan pelanggan di kasir untuk pembayaran tunai atau QRIS.</p>
-            </div>
-            <div class="inline-flex items-center self-start sm:self-auto px-3.5 py-2 rounded-full bg-beige-200 text-coffee-950 text-xs font-semibold tabular-nums">
-                {{ $activeProductCount }} Menu Aktif
-            </div>
+        <header>
+            <h1 class="font-heading text-2xl sm:text-3xl font-semibold text-coffee-950 tracking-tight">POS Transaksi Walk-in</h1>
+            <p class="text-sm text-ink-secondary mt-1">Catat pesanan pelanggan di kasir untuk pembayaran tunai atau QRIS.</p>
         </header>
 
         @if(session('success_order'))

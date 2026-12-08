@@ -39,35 +39,19 @@
            :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
            class="fixed left-0 top-0 h-full w-72 bg-surface z-50 flex flex-col justify-between border-r border-beige-200 shadow-card transition-transform duration-200 motion-reduce:transition-none lg:transition-none print:hidden">
         <div class="flex flex-col overflow-y-auto">
-            <div class="p-5 flex flex-col gap-3 border-b border-beige-200">
-                <div class="flex items-center justify-between gap-2">
-                    <a href="{{ route('kasir.antrean') }}" class="inline-flex items-center min-h-11 rounded-lg">
-                        <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-9 w-auto object-contain">
-                    </a>
-                    <button type="button"
-                            @click="mobileMenuOpen = false"
-                            aria-label="Tutup menu navigasi"
-                            class="lg:hidden min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M18 6 6 18" />
-                            <path d="m6 6 12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-beige-200 text-coffee-950 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
-                        <span>Buka · Kasir Aktif</span>
-                    </span>
-                    <span class="text-xs text-ink-secondary inline-flex items-center gap-1 tabular-nums">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                        </svg>
-                        <span>15:00 - 22:30</span>
-                    </span>
-                </div>
+            <div class="p-5 flex items-center justify-between gap-2 border-b border-beige-200">
+                <a href="{{ route('kasir.antrean') }}" class="inline-flex items-center min-h-11 rounded-lg">
+                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-9 w-auto object-contain">
+                </a>
+                <button type="button"
+                        @click="mobileMenuOpen = false"
+                        aria-label="Tutup menu navigasi"
+                        class="lg:hidden min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
 
             <div class="px-4 py-4">
@@ -119,79 +103,27 @@
                         </svg>
                         <span>Rekap Shift</span>
                     </a>
-
-                    @if(auth()->user()->isAdmin())
-                        <div class="pt-4 mt-2 border-t border-beige-200">
-                            <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Akses Admin</p>
-                            <a href="{{ route('admin.dashboard') }}"
-                               class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors font-medium text-sm text-coffee-800 hover:bg-cream-100">
-                                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-                                    <path d="m9 12 2 2 4-4" />
-                                </svg>
-                                <span>Panel Admin</span>
-                            </a>
-                        </div>
-                    @endif
                 </nav>
-            </div>
-        </div>
-
-        <div class="p-4 bg-cream-100 border-t border-beige-200">
-            <div class="flex items-center gap-3 px-2">
-                <div class="w-10 h-10 rounded-full bg-coffee-800 text-surface flex items-center justify-center font-heading font-semibold text-sm shrink-0">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'K', 0, 1)) }}
-                </div>
-                <div class="flex flex-col flex-1 min-w-0">
-                    <span class="font-semibold text-sm text-coffee-950 truncate">{{ auth()->user()->name }}</span>
-                    <span class="text-xs text-ink-secondary capitalize">{{ auth()->user()->role }} · JelangPulang</span>
-                </div>
             </div>
         </div>
     </aside>
 
     <div class="lg:pl-72 flex flex-col flex-1 min-h-screen min-w-0 print:pl-0">
-        <header class="h-16 bg-surface border-b border-beige-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 print:hidden">
-            <div class="flex items-center gap-3 min-w-0">
-                <button type="button"
-                        @click="mobileMenuOpen = true"
-                        :aria-expanded="mobileMenuOpen.toString()"
-                        aria-controls="kasir-sidebar"
-                        aria-label="Buka menu navigasi"
-                        class="lg:hidden min-h-11 min-w-11 rounded-full inline-flex items-center justify-center bg-cream-100 text-coffee-950 hover:bg-beige-200 transition-colors shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="4" x2="20" y1="6" y2="6" />
-                        <line x1="4" x2="20" y1="12" y2="12" />
-                        <line x1="4" x2="20" y1="18" y2="18" />
-                    </svg>
-                </button>
+        <header class="h-16 bg-surface border-b border-beige-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between lg:justify-end gap-3 sticky top-0 z-30 print:hidden">
+            <button type="button"
+                    @click="mobileMenuOpen = true"
+                    :aria-expanded="mobileMenuOpen.toString()"
+                    aria-controls="kasir-sidebar"
+                    aria-label="Buka menu navigasi"
+                    class="lg:hidden min-h-11 min-w-11 rounded-full inline-flex items-center justify-center bg-cream-100 text-coffee-950 hover:bg-beige-200 transition-colors shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="4" x2="20" y1="6" y2="6" />
+                    <line x1="4" x2="20" y1="12" y2="12" />
+                    <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+            </button>
 
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 truncate">
-                    <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
-                    <span class="truncate">Live POS &amp; Antrean Meja</span>
-                </div>
-
-                <div class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cream-100 border border-beige-200 text-xs text-ink-secondary shrink-0">
-                    <svg class="w-4 h-4 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="6 9 6 2 18 2 18 9" />
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                        <rect width="12" height="8" x="6" y="14" />
-                    </svg>
-                    <span>Printer Thermal 58mm Siap</span>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
-                <div class="text-right hidden sm:block">
-                    <p class="text-sm font-semibold text-coffee-950" id="live-clock">
-                        {{ now()->isoFormat('dddd, D MMM Y') }}
-                    </p>
-                    <p class="text-xs text-ink-secondary">
-                        Sistem Kasir v1.0
-                    </p>
-                </div>
-
-                <div class="relative" @click.away="profileDropdown = false">
+            <div class="relative" @click.away="profileDropdown = false">
                     <button type="button"
                             @click="profileDropdown = !profileDropdown"
                             :aria-expanded="profileDropdown.toString()"
@@ -255,7 +187,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </header>
 
         @if(session('success') || session('error'))

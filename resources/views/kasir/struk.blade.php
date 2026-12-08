@@ -112,9 +112,9 @@
     <div class="text-center">
         <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" style="max-height: 28px; width: auto; margin: 0 auto 4px auto; display: block; filter: grayscale(100%);">
         <div class="font-bold" style="font-size: 13px; letter-spacing: 0.5px;">JELANGPULANG</div>
-        <div style="font-size: 9px;">Kedai Kopi Senja &amp; Bersantai</div>
-        <div style="font-size: 9px; margin-top: 2px;">{{ $store->address ?? 'Jl. Menuju Senja No. 24' }}</div>
-        <div style="font-size: 9px;">Telp: {{ $store->phone ?? '0812-3456-7890' }}</div>
+        <div style="font-size: 9px;">{{ \App\Models\StoreSetting::get('store_tagline', 'Satu gelas sebelum arah pulang') }}</div>
+        <div style="font-size: 9px; margin-top: 2px;">{{ \App\Models\StoreSetting::get('store_address', 'Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}</div>
+        <div style="font-size: 9px;">Telp: {{ \App\Models\StoreSetting::get('store_phone', '087778417496') }}</div>
     </div>
 
     <div class="divider"></div>
@@ -214,7 +214,6 @@
     <div class="text-center" style="font-size: 9px; margin-top: 6px;">
         <div>Terima kasih atas kunjungan Anda.</div>
         <div style="margin-top: 2px;">Selamat Menikmati Jelang Pulang.</div>
-        <div style="margin-top: 4px; font-size: 8px;">Wi-Fi: JelangPulang_Guest | Pass: senjadikopi</div>
     </div>
 
 </body>

@@ -5,8 +5,7 @@
 
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-                <p class="text-xs font-semibold text-coffee-700">Sesi Kasir Aktif</p>
-                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight mt-0.5">Rekap Shift Kasir</h1>
+                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Rekap Shift Kasir</h1>
                 <p class="text-sm text-ink-secondary max-w-2xl mt-1">
                     Laporan transaksi shift berjalan untuk rekonsiliasi laci kas tunai dan verifikasi transaksi QRIS toko.
                 </p>
@@ -24,7 +23,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-card bg-surface border border-beige-200 shadow-card">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-4 rounded-card bg-surface border border-beige-200 shadow-card">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-input bg-cream-100 flex items-center justify-center text-coffee-800 shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -50,32 +49,6 @@
                 <div class="min-w-0">
                     <p class="text-xs font-medium text-ink-secondary">Tanggal</p>
                     <p class="text-sm font-semibold text-ink truncate tabular-nums">{{ now()->isoFormat('D MMMM Y') }}</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-input bg-cream-100 flex items-center justify-center text-coffee-800 shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-xs font-medium text-ink-secondary">Jam Buka Sesi</p>
-                    <p class="text-sm font-semibold text-ink truncate tabular-nums">15:00 WIB - Sekarang</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-input bg-cream-100 flex items-center justify-center text-success shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="m9 12 2 2 4-4" />
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-xs font-medium text-ink-secondary">Status Laci Kas</p>
-                    <p class="text-sm font-semibold text-success truncate">Seimbang / Terverifikasi</p>
                 </div>
             </div>
         </div>
