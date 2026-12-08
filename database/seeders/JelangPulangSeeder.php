@@ -52,7 +52,7 @@ class JelangPulangSeeder extends Seeder
             'store_email' => 'bbaim898@gmail.com',
             'store_hours' => '15:00 - 22:00 WIB',
             'payment_timeout_minutes' => '30',
-            'qris_image' => '/images/qris-jelangpulang.jpg',
+            'qris_image' => '/images/qris-jelangpulang.webp',
             'is_open' => '1',
         ];
         foreach ($settings as $k => $v) {
@@ -448,7 +448,7 @@ class JelangPulangSeeder extends Seeder
             $stockItemId = isset($m['stock_item']) ? $stockItems[$m['stock_item']]->id : null;
 
             $slug = Str::slug($m['name']);
-            $photoPath = 'images/menu/' . $slug . '.jpg';
+            $photoPath = 'images/menu/' . $slug . '.webp';
 
             $product = Product::firstOrCreate(['slug' => $slug], [
                 'category_id' => $categories[$m['cat']]->id,

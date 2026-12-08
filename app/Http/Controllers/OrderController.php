@@ -23,7 +23,7 @@ class OrderController extends Controller
             return redirect()->route('order.status', $order->order_no);
         }
 
-        $qrisImage = StoreSetting::get('qris_image', '/images/qris-jelangpulang.jpg');
+        $qrisImage = StoreSetting::get('qris_image', '/images/qris-jelangpulang.webp');
 
         return view('customer.payment', compact('order', 'qrisImage'));
     }

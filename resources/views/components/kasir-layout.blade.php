@@ -41,7 +41,7 @@
         <div class="flex flex-col overflow-y-auto">
             <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-beige-200 shrink-0">
                 <a href="{{ route('kasir.antrean') }}" class="inline-flex items-center min-h-11 rounded-lg">
-                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-8 w-auto object-contain">
+                    <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" class="h-8 w-auto object-contain">
                 </a>
                 <button type="button"
                         @click="mobileMenuOpen = false"

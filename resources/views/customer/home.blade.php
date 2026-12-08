@@ -44,7 +44,7 @@
                 <div class="lg:col-span-5 flex justify-center lg:justify-end">
                     <div class="w-full max-w-sm rounded-modal overflow-hidden bg-surface border border-beige-200 shadow-card">
                         <div class="aspect-square w-full bg-cream-100 overflow-hidden">
-                            <img src="{{ asset('images/menu/kopi-jelang-pulang.jpg') }}"
+                            <img src="{{ asset('images/menu/kopi-jelang-pulang.webp') }}"
                                  alt="Kopi Jelang Pulang, espresso dengan susu segar, gula aren, dan sea salt cream"
                                  width="800"
                                  height="800"

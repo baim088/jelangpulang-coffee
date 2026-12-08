@@ -110,7 +110,7 @@
     </div>
 
     <div class="text-center">
-        <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" style="max-height: 28px; width: auto; margin: 0 auto 4px auto; display: block; filter: grayscale(100%);">
+        <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" style="max-height: 28px; width: auto; margin: 0 auto 4px auto; display: block; filter: grayscale(100%);">
         <div class="font-bold" style="font-size: 13px; letter-spacing: 0.5px;">JELANGPULANG</div>
         <div style="font-size: 9px;">{{ \App\Models\StoreSetting::get('store_tagline', 'Satu gelas sebelum arah pulang') }}</div>
         <div style="font-size: 9px; margin-top: 2px;">{{ \App\Models\StoreSetting::get('store_address', 'Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}</div>

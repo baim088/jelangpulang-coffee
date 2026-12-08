@@ -27,7 +27,7 @@
     <header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-beige-200 shadow-card">
         <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
-                <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-10 sm:h-11 w-auto object-contain">
+                <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" class="h-10 sm:h-11 w-auto object-contain">
             </a>
 
             <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
@@ -436,7 +436,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             <div class="md:col-span-5 space-y-3">
                 <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
-                    <img src="{{ asset('images/logo.png') }}" alt="JelangPulang Coffee" width="888" height="248" class="h-9 w-auto object-contain">
+                    <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang Coffee" width="888" height="248" class="h-9 w-auto object-contain">
                 </a>
                 <p class="font-heading text-base font-medium text-coffee-950">{{ $footerTagline }}</p>
                 <p class="text-sm text-ink-secondary leading-relaxed max-w-md">

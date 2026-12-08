@@ -7,7 +7,7 @@
                 <a href="{{ route('home') }}"
                    aria-label="JelangPulang - Kembali ke beranda"
                    class="inline-flex items-center justify-center min-h-11 rounded-lg mb-3">
-                    <img src="{{ asset('images/logo.png') }}"
+                    <img src="{{ asset('images/logo.webp') }}"
                          alt="JelangPulang"
                          width="888"
                          height="248"

@@ -16,7 +16,7 @@
                 <div class="lg:col-span-5">
                     <div class="rounded-modal overflow-hidden bg-surface border border-beige-200 shadow-card">
                         <div class="aspect-[4/3] w-full bg-cream-100 overflow-hidden">
-                            <img src="{{ asset('images/about/sudut-kedai.jpg') }}"
+                            <img src="{{ asset('images/about/sudut-kedai.webp') }}"
                                  alt="Suasana lampu hangat dan papan menu di kedai JelangPulang"
                                  width="800"
                                  height="600"
@@ -118,7 +118,7 @@
             <div class="lg:col-span-6">
                 <div class="rounded-modal overflow-hidden bg-cream-100 border border-beige-200 shadow-card">
                     <div class="aspect-[4/3] w-full overflow-hidden">
-                        <img src="{{ asset('images/about/slow-bar.jpg') }}"
+                        <img src="{{ asset('images/about/slow-bar.webp') }}"
                              alt="Dua cangkir latte dan segelas kopi hitam dingin di atas meja kayu"
                              width="800"
                              height="600"
@@ -203,7 +203,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <article class="rounded-card overflow-hidden bg-cream-100 border border-beige-200 shadow-card flex flex-col">
                     <div class="aspect-[4/3] w-full overflow-hidden">
-                        <img src="{{ asset('images/about/ruang-kerja.jpg') }}"
+                        <img src="{{ asset('images/about/ruang-kerja.webp') }}"
                              alt="Meja kayu dan bar seduh di ruang dalam JelangPulang"
                              width="800"
                              height="600"
@@ -221,7 +221,7 @@
 
                 <article class="rounded-card overflow-hidden bg-cream-100 border border-beige-200 shadow-card flex flex-col">
                     <div class="aspect-[4/3] w-full overflow-hidden">
-                        <img src="{{ asset('images/about/teras-senja.jpg') }}"
+                        <img src="{{ asset('images/about/teras-senja.webp') }}"
                              alt="Sudut duduk santai dengan tanaman hijau dan cahaya hangat"
                              width="800"
                              height="600"
