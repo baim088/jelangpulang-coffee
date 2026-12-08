@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminCatalogController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInventoryController;
+use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
@@ -114,4 +115,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('/produk/{product}/resep', [AdminCatalogController::class, 'storeRecipe'])->name('products.recipes.store');
     Route::put('/produk/{product}/resep/{recipe}', [AdminCatalogController::class, 'updateRecipe'])->name('products.recipes.update');
     Route::delete('/produk/{product}/resep/{recipe}', [AdminCatalogController::class, 'destroyRecipe'])->name('products.recipes.destroy');
+
+    // Tahap 3: Operasional Inventaris (Restock, Opname, Mutasi) & Void / Refund Pesanan
+    Route::get('/restock', [AdminInventoryController::class, 'restocks'])->name('restocks');
+    Route::post('/restock', [AdminInventoryController::class, 'storeRestock'])->name('restocks.store');
+
+    Route::get('/opname', [AdminInventoryController::class, 'opname'])->name('opname');
+    Route::post('/opname', [AdminInventoryController::class, 'storeOpname'])->name('opname.store');
+
+    Route::get('/mutasi-stok', [AdminInventoryController::class, 'stockMovements'])->name('stock_movements');
+
+    Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('orders');
+    Route::post('/pesanan/{order}/void', [AdminOrderController::class, 'voidOrder'])->name('orders.void');
+    Route::post('/pesanan/{order}/refund', [AdminOrderController::class, 'storeRefund'])->name('orders.refund');
 });

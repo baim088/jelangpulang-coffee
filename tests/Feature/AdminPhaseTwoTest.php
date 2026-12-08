@@ -36,6 +36,7 @@ class AdminPhaseTwoTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.categories'))
             ->assertOk()
+            ->assertSeeInOrder(['Utama', 'Dashboard', 'Katalog &amp; Inventaris', 'Kategori Menu', 'Produk &amp; Resep', 'Stok Bahan &amp; Cup', 'Sistem &amp; Akses', 'Akun Pengguna', 'Pengaturan Toko'], false)
             ->assertSee('Navigasi halaman tabel');
         $this->actingAs($admin)->get(route('admin.stock_items'))
             ->assertOk()
