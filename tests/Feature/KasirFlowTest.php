@@ -416,4 +416,47 @@ class KasirFlowTest extends TestCase
         $this->assertSame(1, substr_count($html, 'x-show="expanded"'));
         $this->assertSame(1, substr_count($html, 'Ringkas daftar menu'));
     }
+
+    public function test_rekap_shift_places_print_button_near_table_and_renders_search_and_method_filter(): void
+    {
+        $kasir = User::where('role', 'kasir')->first();
+        $kopi = Product::where('slug', 'kopi-jelang-pulang')->firstOrFail();
+
+        $this->actingAs($kasir)->post(route('kasir.pos.checkout'), [
+            'customer_name' => 'Bima',
+            'payment_method' => 'cash',
+            'cash_received' => 50000,
+            'items' => [
+                ['product_id' => $kopi->id, 'qty' => 1, 'variant' => 'ice'],
+            ],
+        ])->assertRedirect(route('kasir.pos'));
+
+        $this->actingAs($kasir)->post(route('kasir.pos.checkout'), [
+            'customer_name' => 'Citra',
+            'payment_method' => 'qris',
+            'items' => [
+                ['product_id' => $kopi->id, 'qty' => 1, 'variant' => 'hot'],
+            ],
+        ])->assertRedirect(route('kasir.pos'));
+
+        $res = $this->actingAs($kasir)->get(route('kasir.rekap'));
+        $res->assertOk()
+            ->assertSee('text-xl xl:text-2xl font-bold text-coffee-950 block whitespace-nowrap tabular-nums', false)
+            ->assertSee('id="rekap-search"', false)
+            ->assertSee('id="rekap-method"', false)
+            ->assertSee('Semua Metode')
+            ->assertSee('Cetak Laporan Rekap')
+            ->assertSee('Bima')
+            ->assertSee('Citra');
+
+        $html = $res->getContent();
+        $headingPos = strpos($html, 'Daftar Transaksi Lunas Shift Ini');
+        $printPos = strpos($html, 'Cetak Laporan Rekap');
+        $tablePos = strpos($html, '<table');
+        $this->assertNotFalse($headingPos);
+        $this->assertNotFalse($printPos);
+        $this->assertNotFalse($tablePos);
+        $this->assertGreaterThan($headingPos, $printPos);
+        $this->assertLessThan($tablePos, $printPos);
+    }
 }

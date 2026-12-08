@@ -3,24 +3,11 @@
 
     <div class="flex flex-col gap-6">
 
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Rekap Shift Kasir</h1>
-                <p class="text-sm text-ink-secondary max-w-2xl mt-1">
-                    Laporan transaksi shift berjalan untuk rekonsiliasi laci kas tunai dan verifikasi transaksi QRIS toko.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 print:hidden">
-                <button type="button" onclick="window.print()" class="min-h-11 px-5 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 transition-colors inline-flex items-center gap-2 text-xs font-semibold shadow-card">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="6 9 6 2 18 2 18 9" />
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                        <rect width="12" height="8" x="6" y="14" />
-                    </svg>
-                    <span>Cetak Laporan Rekap</span>
-                </button>
-            </div>
+        <div>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">Rekap Shift Kasir</h1>
+            <p class="text-sm text-ink-secondary max-w-2xl mt-1">
+                Laporan transaksi shift berjalan untuk rekonsiliasi laci kas tunai dan verifikasi transaksi QRIS toko.
+            </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-4 rounded-card bg-surface border border-beige-200 shadow-card">
@@ -54,7 +41,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
+            <div class="p-4 xl:p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-ink-secondary">Total Omzet Hari Ini</span>
                     <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -64,12 +51,12 @@
                     </svg>
                 </div>
                 <div class="mt-3">
-                    <span class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 block tabular-nums">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</span>
+                    <span class="font-heading text-xl xl:text-2xl font-bold text-coffee-950 block whitespace-nowrap tabular-nums">Rp {{ number_format($totalOmzet, 0, ',', '.') }}</span>
                     <p class="text-xs text-ink-secondary mt-1 tabular-nums">{{ $totalTransaksi }} pesanan terselesaikan</p>
                 </div>
             </div>
 
-            <div class="p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
+            <div class="p-4 xl:p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-ink-secondary">Total Kas Tunai (Cash)</span>
                     <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -78,12 +65,12 @@
                     </svg>
                 </div>
                 <div class="mt-3">
-                    <span class="font-heading text-2xl sm:text-3xl font-bold text-coffee-800 block tabular-nums">Rp {{ number_format($totalCash, 0, ',', '.') }}</span>
+                    <span class="font-heading text-xl xl:text-2xl font-bold text-coffee-800 block whitespace-nowrap tabular-nums">Rp {{ number_format($totalCash, 0, ',', '.') }}</span>
                     <p class="text-xs text-ink-secondary mt-1 tabular-nums">{{ $orders->where('payment_method', 'cash')->count() }} transaksi uang fisik</p>
                 </div>
             </div>
 
-            <div class="p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
+            <div class="p-4 xl:p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-ink-secondary">Total QRIS</span>
                     <svg class="w-5 h-5 text-info shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -102,12 +89,12 @@
                     </svg>
                 </div>
                 <div class="mt-3">
-                    <span class="font-heading text-2xl sm:text-3xl font-bold text-info block tabular-nums">Rp {{ number_format($totalQris, 0, ',', '.') }}</span>
+                    <span class="font-heading text-xl xl:text-2xl font-bold text-info block whitespace-nowrap tabular-nums">Rp {{ number_format($totalQris, 0, ',', '.') }}</span>
                     <p class="text-xs text-ink-secondary mt-1 tabular-nums">{{ $orders->where('payment_method', 'qris')->count() }} transaksi digital</p>
                 </div>
             </div>
 
-            <div class="p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
+            <div class="p-4 xl:p-5 rounded-card bg-surface border border-beige-200 shadow-card flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-ink-secondary">Pesanan Dibatalkan</span>
                     <svg class="w-5 h-5 text-danger shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -117,16 +104,38 @@
                     </svg>
                 </div>
                 <div class="mt-3">
-                    <span class="font-heading text-2xl sm:text-3xl font-bold text-danger block tabular-nums">{{ $cancelledOrders }}</span>
+                    <span class="font-heading text-xl xl:text-2xl font-bold text-danger block whitespace-nowrap tabular-nums">{{ $cancelledOrders }}</span>
                     <p class="text-xs text-ink-secondary mt-1">Stok telah dikembalikan</p>
                 </div>
             </div>
         </div>
 
-        <section aria-labelledby="rekap-list-heading" class="bg-surface rounded-card border border-beige-200 shadow-card p-5 sm:p-6 flex flex-col gap-4">
-            <div>
-                <h2 id="rekap-list-heading" class="font-heading text-lg font-semibold text-coffee-950">Daftar Transaksi Lunas Shift Ini</h2>
-                <p class="text-xs text-ink-secondary mt-0.5">Rincian seluruh pesanan yang telah diproses dan terverifikasi lunas.</p>
+        @php
+            $rekapRows = $orders->map(fn ($ord) => [
+                'query' => strtolower($ord->order_no . ' ' . $ord->customer_name),
+                'method' => $ord->payment_method,
+            ])->values();
+        @endphp
+
+        <section aria-labelledby="rekap-list-heading"
+                 x-data="rekapTableFilter({{ \Illuminate\Support\Js::from($rekapRows) }})"
+                 class="bg-surface rounded-card border border-beige-200 shadow-card p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 id="rekap-list-heading" class="font-heading text-lg font-semibold text-coffee-950">Daftar Transaksi Lunas Shift Ini</h2>
+                    <p class="text-xs text-ink-secondary mt-0.5">Rincian seluruh pesanan yang telah diproses dan terverifikasi lunas.</p>
+                </div>
+
+                <div class="flex items-center gap-2 print:hidden shrink-0">
+                    <button type="button" onclick="window.print()" class="min-h-11 px-5 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 transition-colors inline-flex items-center gap-2 text-xs font-semibold shadow-card">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 6 2 18 2 18 9" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect width="12" height="8" x="6" y="14" />
+                        </svg>
+                        <span>Cetak Laporan Rekap</span>
+                    </button>
+                </div>
             </div>
 
             @if($orders->isEmpty())
@@ -150,7 +159,46 @@
                     </div>
                 </div>
             @else
-                <div class="overflow-x-auto">
+                <div class="flex flex-col md:flex-row md:items-center gap-3 pt-3.5 border-t border-beige-200 print:hidden">
+                    <div class="flex-1 min-w-0 relative flex items-center">
+                        <label for="rekap-search" class="sr-only">Cari nomor pesanan atau nama pemesan</label>
+                        <svg class="w-4 h-4 absolute left-3.5 text-ink-secondary pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                        <input id="rekap-search"
+                               type="text"
+                               x-model="search"
+                               placeholder="Cari No. Pesanan atau Nama Pemesan..."
+                               class="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-input bg-surface text-sm text-ink placeholder:text-ink-secondary focus:outline-none focus:ring-2 focus:ring-coffee-800 border border-beige-300">
+                    </div>
+
+                    <div class="w-full md:w-48 shrink-0">
+                        <label for="rekap-method" class="sr-only">Filter metode pembayaran</label>
+                        <select id="rekap-method"
+                                x-model="method"
+                                class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coffee-800 border border-beige-300">
+                            <option value="all">Semua Metode</option>
+                            <option value="cash">Tunai</option>
+                            <option value="qris">QRIS</option>
+                        </select>
+                    </div>
+
+                    <button type="button"
+                            x-cloak
+                            x-show="hasActiveFilter"
+                            @click="resetFilters()"
+                            aria-label="Reset filter"
+                            class="min-h-11 min-w-11 px-3.5 rounded-full bg-cream-100 border border-beige-200 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950 transition-colors inline-flex items-center justify-center gap-1.5 text-xs font-semibold shrink-0">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                        <span>Reset</span>
+                    </button>
+                </div>
+
+                <div x-show="filteredCount > 0" class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="border-b border-beige-200 bg-cream-100 text-ink-secondary font-semibold">
                             <tr>
@@ -166,7 +214,8 @@
                         </thead>
                         <tbody class="divide-y divide-beige-200">
                             @foreach($orders as $ord)
-                                <tr class="hover:bg-cream-100/60 transition-colors">
+                                <tr x-show="matches({{ \Illuminate\Support\Js::from(strtolower($ord->order_no . ' ' . $ord->customer_name)) }}, '{{ $ord->payment_method }}')"
+                                    class="hover:bg-cream-100/60 transition-colors">
                                     <td class="p-3 text-ink-secondary whitespace-nowrap tabular-nums">{{ $ord->created_at->format('H:i') }} WIB</td>
                                     <td class="p-3 font-semibold text-coffee-950 whitespace-nowrap tabular-nums">{{ $ord->order_no }}</td>
                                     <td class="p-3 font-medium text-ink">{{ $ord->customer_name }}</td>
@@ -203,8 +252,49 @@
                         </tbody>
                     </table>
                 </div>
+
+                <div x-cloak x-show="filteredCount === 0" class="py-10 text-center flex flex-col items-center gap-2 print:hidden">
+                    <p class="text-sm font-medium text-ink">Tidak ada transaksi yang cocok dengan filter saat ini.</p>
+                    <button type="button" @click="resetFilters()" class="mt-1 min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 transition-colors">
+                        Tampilkan Semua Transaksi
+                    </button>
+                </div>
             @endif
         </section>
 
     </div>
+
+    <script>
+        function rekapTableFilter(rows) {
+            return {
+                rows: Array.isArray(rows) ? rows : [],
+                search: '',
+                method: 'all',
+
+                get hasActiveFilter() {
+                    return this.search.trim() !== '' || this.method !== 'all';
+                },
+
+                get filteredCount() {
+                    return this.rows.filter((row) => this.matches(row.query, row.method)).length;
+                },
+
+                matches(queryText, paymentMethod) {
+                    const q = this.search.trim().toLowerCase();
+                    if (this.method !== 'all' && paymentMethod !== this.method) {
+                        return false;
+                    }
+                    if (q !== '' && !String(queryText || '').includes(q)) {
+                        return false;
+                    }
+                    return true;
+                },
+
+                resetFilters() {
+                    this.search = '';
+                    this.method = 'all';
+                },
+            };
+        }
+    </script>
 </x-kasir-layout>
