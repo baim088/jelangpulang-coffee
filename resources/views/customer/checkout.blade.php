@@ -28,7 +28,6 @@
 
         <div class="mb-6 pb-4 border-b border-beige-200 flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-xs font-semibold text-coffee-700 mb-1">Langkah Akhir</p>
                 <h1 class="font-heading text-3xl sm:text-4xl font-bold text-coffee-950 tracking-tight leading-tight">
                     Konfirmasi &amp; Pembayaran
                 </h1>
@@ -134,10 +133,7 @@
                                    x-model="paymentMethod"
                                    class="mt-1 w-4 h-4 accent-coffee-800 shrink-0">
                             <div class="flex-1 min-w-0">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="font-heading text-base font-semibold text-coffee-950">QRIS</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-[11px] font-medium">Rekomendasi</span>
-                                </div>
+                                <span class="font-heading text-base font-semibold text-coffee-950 block">QRIS</span>
                                 <p class="text-xs text-ink-secondary mt-1 leading-relaxed">
                                     Scan kode QR di ponsel dan unggah bukti transfer. Pesanan langsung diverifikasi kasir tanpa antre di meja kasir.
                                 </p>

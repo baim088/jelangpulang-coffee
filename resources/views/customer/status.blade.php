@@ -48,7 +48,7 @@
             </div>
             <p class="text-xs text-ink-secondary leading-relaxed" x-text="cancelReason || 'Pesanan dibatalkan oleh kasir atau telah melewati batas waktu pembayaran.'"></p>
 
-            @if($order->payment_method === 'qris')
+            @if($order->payment_method === 'qris' && (!$order->expired_at || $order->expired_at->isFuture()))
                 <a href="{{ route('order.payment', $order->order_no) }}"
                    class="min-h-11 inline-flex items-center justify-center px-5 py-2 rounded-full bg-danger text-surface text-xs font-semibold hover:opacity-90 transition-opacity motion-reduce:transition-none">
                     Unggah Ulang Bukti Bayar

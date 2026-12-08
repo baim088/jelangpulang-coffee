@@ -46,7 +46,7 @@ class AuthController extends Controller
     public function showRegister()
     {
         if (Auth::check()) {
-            return redirect('/');
+            return $this->redirectBasedOnRole(Auth::user());
         }
         return view('auth.register');
     }
@@ -72,7 +72,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/')->with('success', "Selamat datang, {$user->name}! Akun berhasil dibuat.");
+        return redirect()->route('customer.profile')->with('success', "Selamat datang, {$user->name}! Akun berhasil dibuat.");
     }
 
     public function logout(Request $request)
@@ -94,6 +94,6 @@ class AuthController extends Controller
             return redirect()->intended('/kasir/antrean');
         }
 
-        return redirect()->intended('/');
+        return redirect()->intended(route('customer.profile'));
     }
 }

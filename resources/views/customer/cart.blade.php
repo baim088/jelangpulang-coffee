@@ -200,12 +200,6 @@
                                 Rp {{ number_format($subtotal, 0, ',', '.') }}
                             </dd>
                         </div>
-                        <div class="flex items-center justify-between text-ink-secondary">
-                            <dt>Pajak &amp; Layanan</dt>
-                            <dd class="text-xs font-medium text-coffee-950 bg-cream-100 border border-beige-200 px-2.5 py-0.5 rounded-full">
-                                Termasuk
-                            </dd>
-                        </div>
                         <div class="pt-3 border-t border-beige-200 flex items-center justify-between">
                             <dt class="font-heading text-lg font-semibold text-coffee-950">Total Tagihan</dt>
                             <dd class="font-heading text-2xl font-bold text-coffee-800 tabular-nums">

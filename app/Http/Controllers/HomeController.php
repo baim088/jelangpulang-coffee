@@ -11,6 +11,10 @@ class HomeController extends Controller
 {
     public function index()
     {
+        if (auth()->check() && auth()->user()->role === 'user') {
+            return redirect()->route('customer.profile');
+        }
+
         // Menu unggulan dari database
         $featuredProducts = Product::where('is_featured', true)
             ->where('is_active', true)

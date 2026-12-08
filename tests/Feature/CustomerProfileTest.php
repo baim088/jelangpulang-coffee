@@ -25,7 +25,7 @@ class CustomerProfileTest extends TestCase
         $response->assertRedirect('/login');
     }
 
-    public function test_pelanggan_dapat_melihat_dashboard_dan_statistik_profil(): void
+    public function test_pelanggan_dapat_melihat_beranda_akun_ringkas_tanpa_kartu_statistik(): void
     {
         $user = User::where('role', 'user')->first();
 
@@ -42,11 +42,55 @@ class CustomerProfileTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get('/profil');
-        $response->assertStatus(200);
-        $response->assertSee('Dashboard Akun Saya');
-        $response->assertSee($user->name);
-        $response->assertSee('25.000');
-        $response->assertSee('1 Kali');
+        $response->assertStatus(200)
+            ->assertSee('Beranda Akun Saya')
+            ->assertSee($user->name)
+            ->assertSee('Pesan Menu Sekarang')
+            ->assertSee('JP-PROF-0001')
+            ->assertSee('25.000')
+            ->assertDontSee('Total Belanja')
+            ->assertDontSee('Aktif Terverifikasi')
+            ->assertDontSee('Pelanggan JelangPulang')
+            ->assertDontSee('Bergabung sejak')
+            ->assertDontSee('Panel Admin (Segera Hadir)')
+            ->assertDontSee('Tentang Kami')
+            ->assertDontSee('Kontak');
+    }
+
+    public function test_user_login_dan_akses_root_diarahkan_ke_beranda_akun(): void
+    {
+        $user = User::where('role', 'user')->first();
+
+        $this->actingAs($user)
+            ->get('/')
+            ->assertRedirect(route('customer.profile'));
+
+        auth()->logout();
+
+        $loginRes = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+        $loginRes->assertRedirect(route('customer.profile'));
+
+        auth()->logout();
+
+        $regRes = $this->post('/register', [
+            'name' => 'Pelanggan Baru',
+            'email' => 'baru@jelangpulang.test',
+            'phone' => '081234567899',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+        $regRes->assertRedirect(route('customer.profile'));
+    }
+
+    public function test_guest_tetap_melihat_landing_page_dan_navigasi_publik(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Tentang Kami')
+            ->assertSee('Kontak');
     }
 
     public function test_pelanggan_dapat_memperbarui_nama_dan_kontak(): void

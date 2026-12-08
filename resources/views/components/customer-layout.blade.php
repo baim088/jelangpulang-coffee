@@ -16,42 +16,57 @@
     </style>
 </head>
 <body class="bg-cream-100 font-body text-ink antialiased flex flex-col min-h-screen">
+    @php
+        $isCustomerUser = auth()->check() && auth()->user()->role === 'user';
+        $brandHomeUrl = $isCustomerUser ? route('customer.profile') : route('home');
+    @endphp
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-coffee-800 focus:text-surface focus:text-sm focus:font-semibold">
         Lewati ke konten utama
     </a>
 
     <header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-beige-200 shadow-card">
         <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="inline-flex items-center min-h-11 rounded-lg">
+            <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
                 <img src="{{ asset('images/logo.png') }}" alt="JelangPulang" width="888" height="248" class="h-10 sm:h-11 w-auto object-contain">
             </a>
 
             <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
-                <a href="{{ route('home') }}"
-                   @if(request()->routeIs('home')) aria-current="page" @endif
-                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
-                    Beranda
-                </a>
-                <a href="{{ route('catalog.index') }}"
-                   @if(request()->routeIs('catalog.*')) aria-current="page" @endif
-                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
-                    Katalog Menu
-                </a>
-                <a href="{{ route('about') }}"
-                   @if(request()->routeIs('about')) aria-current="page" @endif
-                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
-                    Tentang Kami
-                </a>
-                <a href="{{ route('contact') }}"
-                   @if(request()->routeIs('contact')) aria-current="page" @endif
-                   class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
-                    Kontak
-                </a>
-                @if(auth()->check() && auth()->user()->role === 'user')
+                @if($isCustomerUser)
+                    <a href="{{ route('customer.profile') }}"
+                       @if(request()->routeIs('customer.profile*')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('customer.profile*') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                        Beranda Akun
+                    </a>
+                    <a href="{{ route('catalog.index') }}"
+                       @if(request()->routeIs('catalog.*')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                        Katalog Menu
+                    </a>
                     <a href="{{ route('order.history') }}"
                        @if(request()->routeIs('order.history')) aria-current="page" @endif
                        class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('order.history') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
                         Riwayat Pesanan
+                    </a>
+                @else
+                    <a href="{{ route('home') }}"
+                       @if(request()->routeIs('home')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                        Beranda
+                    </a>
+                    <a href="{{ route('catalog.index') }}"
+                       @if(request()->routeIs('catalog.*')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                        Katalog Menu
+                    </a>
+                    <a href="{{ route('about') }}"
+                       @if(request()->routeIs('about')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                        Tentang Kami
+                    </a>
+                    <a href="{{ route('contact') }}"
+                       @if(request()->routeIs('contact')) aria-current="page" @endif
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                        Kontak
                     </a>
                 @endif
             </nav>
@@ -90,7 +105,9 @@
                             </span>
                             <span class="hidden sm:flex flex-col text-left">
                                 <span class="text-xs font-semibold text-coffee-950 truncate max-w-[120px]">{{ auth()->user()->name }}</span>
-                                <span class="text-[11px] text-ink-secondary capitalize leading-tight">{{ auth()->user()->role }}</span>
+                                @if(!$isCustomerUser)
+                                    <span class="text-[11px] text-ink-secondary capitalize leading-tight">{{ auth()->user()->role }}</span>
+                                @endif
                             </span>
                             <svg class="w-4 h-4 text-ink-secondary transition-transform motion-reduce:transition-none" :class="openDropdown ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6" />
@@ -115,14 +132,16 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="text-xs font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
                                     <p class="text-xs text-ink-secondary truncate">{{ auth()->user()->email }}</p>
-                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium capitalize bg-beige-200 text-coffee-950">
-                                        {{ auth()->user()->role }}
-                                    </span>
+                                    @if(!$isCustomerUser)
+                                        <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium capitalize bg-beige-200 text-coffee-950">
+                                            {{ auth()->user()->role }}
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
 
                             <div class="py-1">
-                                @if(auth()->user()->role === 'user')
+                                @if($isCustomerUser)
                                     <a href="{{ route('customer.profile') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
                                         <svg class="w-4 h-4 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <rect width="7" height="9" x="3" y="3" rx="1" />
@@ -130,16 +149,7 @@
                                             <rect width="7" height="9" x="14" y="12" rx="1" />
                                             <rect width="7" height="5" x="3" y="16" rx="1" />
                                         </svg>
-                                        <span>Dashboard Akun</span>
-                                    </a>
-
-                                    <a href="{{ route('order.history') }}" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
-                                        <svg class="w-4 h-4 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-                                            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
-                                            <path d="M12 17.5v-11" />
-                                        </svg>
-                                        <span>Riwayat Pesanan</span>
+                                        <span>Beranda Akun</span>
                                     </a>
 
                                     <a href="{{ route('customer.profile') }}?modal=profile" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 transition-colors">
@@ -194,16 +204,6 @@
                                             </svg>
                                             <span>Rekap Shift</span>
                                         </a>
-                                    @endif
-
-                                    @if(auth()->user()->isAdmin())
-                                        {{-- TODO: sambungkan ke route admin setelah modul Admin dibuat --}}
-                                        <span class="flex items-center gap-2.5 px-4 min-h-11 text-xs text-ink-secondary">
-                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                                            </svg>
-                                            <span>Panel Admin (Segera Hadir)</span>
-                                        </span>
                                     @endif
                                 @endif
                             </div>
@@ -307,120 +307,185 @@
     </main>
 
     <nav aria-label="Navigasi seluler" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-beige-200 px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-dropdown">
-        <a href="{{ route('home') }}"
-           @if(request()->routeIs('home')) aria-current="page" @endif
-           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            </svg>
-            <span>Beranda</span>
-        </a>
-        <a href="{{ route('catalog.index') }}"
-           @if(request()->routeIs('catalog.*')) aria-current="page" @endif
-           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 2v2" />
-                <path d="M14 2v2" />
-                <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
-                <path d="M6 2v2" />
-            </svg>
-            <span>Katalog</span>
-        </a>
-        <a href="{{ route('cart.index') }}"
-           x-data="{ cartCount: {{ $cartCount }} }"
-           @cart-updated.window="cartCount = $event.detail.count"
-           @if(request()->routeIs('cart.*')) aria-current="page" @endif
-           :aria-label="'Keranjang belanja (' + cartCount + ' item)'"
-           aria-label="Keranjang belanja ({{ $cartCount }} item)"
-           class="relative min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('cart.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                <path d="M3 6h18" />
-                <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-            <span>Keranjang</span>
-            <span @if($cartCount === 0) x-cloak @endif
-                  x-show="cartCount > 0"
-                  x-text="cartCount"
-                  class="absolute top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-coffee-800 text-surface text-[10px] inline-flex items-center justify-center font-semibold tabular-nums">
-                {{ $cartCount }}
-            </span>
-        </a>
-        <a href="{{ route('about') }}"
-           @if(request()->routeIs('about')) aria-current="page" @endif
-           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 7v14" />
-                <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-            </svg>
-            <span>Tentang</span>
-        </a>
-        <a href="{{ route('contact') }}"
-           @if(request()->routeIs('contact')) aria-current="page" @endif
-           class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg>
-            <span>Kontak</span>
-        </a>
+        @if($isCustomerUser)
+            <a href="{{ route('customer.profile') }}"
+               @if(request()->routeIs('customer.profile*')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('customer.profile*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                    <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ route('catalog.index') }}"
+               @if(request()->routeIs('catalog.*')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 2v2" />
+                    <path d="M14 2v2" />
+                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                    <path d="M6 2v2" />
+                </svg>
+                <span>Katalog</span>
+            </a>
+            <a href="{{ route('cart.index') }}"
+               x-data="{ cartCount: {{ $cartCount }} }"
+               @cart-updated.window="cartCount = $event.detail.count"
+               @if(request()->routeIs('cart.*')) aria-current="page" @endif
+               :aria-label="'Keranjang belanja (' + cartCount + ' item)'"
+               aria-label="Keranjang belanja ({{ $cartCount }} item)"
+               class="relative min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('cart.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+                <span>Keranjang</span>
+                <span @if($cartCount === 0) x-cloak @endif
+                      x-show="cartCount > 0"
+                      x-text="cartCount"
+                      class="absolute top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-coffee-800 text-surface text-[10px] inline-flex items-center justify-center font-semibold tabular-nums">
+                    {{ $cartCount }}
+                </span>
+            </a>
+            <a href="{{ route('order.history') }}"
+               @if(request()->routeIs('order.history')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('order.history') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                    <path d="M8 7h8" />
+                    <path d="M8 11h8" />
+                    <path d="M8 15h5" />
+                </svg>
+                <span>Riwayat</span>
+            </a>
+        @else
+            <a href="{{ route('home') }}"
+               @if(request()->routeIs('home')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                    <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ route('catalog.index') }}"
+               @if(request()->routeIs('catalog.*')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 2v2" />
+                    <path d="M14 2v2" />
+                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                    <path d="M6 2v2" />
+                </svg>
+                <span>Katalog</span>
+            </a>
+            <a href="{{ route('cart.index') }}"
+               x-data="{ cartCount: {{ $cartCount }} }"
+               @cart-updated.window="cartCount = $event.detail.count"
+               @if(request()->routeIs('cart.*')) aria-current="page" @endif
+               :aria-label="'Keranjang belanja (' + cartCount + ' item)'"
+               aria-label="Keranjang belanja ({{ $cartCount }} item)"
+               class="relative min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('cart.*') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+                <span>Keranjang</span>
+                <span @if($cartCount === 0) x-cloak @endif
+                      x-show="cartCount > 0"
+                      x-text="cartCount"
+                      class="absolute top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-coffee-800 text-surface text-[10px] inline-flex items-center justify-center font-semibold tabular-nums">
+                    {{ $cartCount }}
+                </span>
+            </a>
+            <a href="{{ route('about') }}"
+               @if(request()->routeIs('about')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 7v14" />
+                    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                </svg>
+                <span>Tentang</span>
+            </a>
+            <a href="{{ route('contact') }}"
+               @if(request()->routeIs('contact')) aria-current="page" @endif
+               class="min-h-11 min-w-11 px-2 py-1 flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold' : 'text-ink-secondary hover:text-coffee-800' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <span>Kontak</span>
+            </a>
+        @endif
     </nav>
 
+    @php
+        $footerTagline = \App\Models\StoreSetting::get('store_tagline', 'Satu gelas sebelum arah pulang.');
+        $footerDescription = \App\Models\StoreSetting::get('store_description', 'Kedai kopi artisanal sore hari, jeda transisi antara hiruk-pikuk aktivitas dan kenyamanan rumah.');
+        $footerHours = \App\Models\StoreSetting::get('store_hours', '15:00 - 22:00 WIB');
+        $footerAddress = \App\Models\StoreSetting::get('store_address', 'Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan');
+        $footerPhone = \App\Models\StoreSetting::get('store_phone', '087778417496');
+        $footerEmail = \App\Models\StoreSetting::get('store_email', 'bbaim898@gmail.com');
+        $footerWaDigits = preg_replace('/\D+/', '', $footerPhone);
+        if (str_starts_with($footerWaDigits, '0')) {
+            $footerWaDigits = '62' . substr($footerWaDigits, 1);
+        }
+    @endphp
     <footer class="bg-surface border-t border-beige-200 pt-12 pb-24 md:pb-12 mt-16 text-ink">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             <div class="md:col-span-5 space-y-3">
-                <a href="{{ route('home') }}" class="inline-flex items-center min-h-11 rounded-lg">
+                <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
                     <img src="{{ asset('images/logo.png') }}" alt="JelangPulang Coffee" width="888" height="248" class="h-9 w-auto object-contain">
                 </a>
-                <p class="font-heading text-base font-medium text-coffee-950">Satu gelas sebelum arah pulang.</p>
+                <p class="font-heading text-base font-medium text-coffee-950">{{ $footerTagline }}</p>
                 <p class="text-sm text-ink-secondary leading-relaxed max-w-md">
-                    Ritual transisi sore hari, melepas hiruk-pikuk dalam secangkir seduhan kopi artisanal hangat.
+                    {{ $footerDescription }}
                 </p>
                 <div class="pt-1">
                     <p class="text-xs font-semibold text-coffee-700">Jam Operasional</p>
-                    <p class="text-sm text-ink">Senin - Minggu: 15:00 - 22:00 WIB</p>
+                    <p class="text-sm text-ink">Senin - Minggu: {{ $footerHours }}</p>
                 </div>
             </div>
 
             <div class="md:col-span-3">
                 <h2 class="font-heading text-base font-semibold text-coffee-950 mb-3">Navigasi</h2>
                 <ul class="space-y-1 text-sm">
-                    <li><a href="{{ route('home') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda</a></li>
-                    <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
-                    <li><a href="{{ route('about') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Tentang Kami</a></li>
-                    <li><a href="{{ route('contact') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Hubungi Kami</a></li>
+                    @if($isCustomerUser)
+                        <li><a href="{{ route('customer.profile') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda Akun</a></li>
+                        <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
+                        <li><a href="{{ route('order.history') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Riwayat Pesanan</a></li>
+                    @else
+                        <li><a href="{{ route('home') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Beranda</a></li>
+                        <li><a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Katalog Menu</a></li>
+                        <li><a href="{{ route('about') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Tentang Kami</a></li>
+                        <li><a href="{{ route('contact') }}" class="inline-flex items-center min-h-11 text-ink-secondary hover:text-coffee-800 transition-colors">Hubungi Kami</a></li>
+                    @endif
                 </ul>
             </div>
 
             <div class="md:col-span-4 space-y-3">
                 <h2 class="font-heading text-base font-semibold text-coffee-950">Kunjungi & Hubungi</h2>
                 <p class="text-sm text-ink-secondary leading-relaxed">
-                    Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan
+                    {{ $footerAddress }}
                 </p>
                 <div class="space-y-0.5 text-sm text-ink">
-                    <p>087778417496</p>
-                    <p>bbaim898@gmail.com</p>
+                    <p>{{ $footerPhone }}</p>
+                    <p>{{ $footerEmail }}</p>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
-                    <a href="https://maps.google.com/?q={{ urlencode('Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                    <a href="https://maps.google.com/?q={{ urlencode($footerAddress) }}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
                             <circle cx="12" cy="10" r="3" />
                         </svg>
                     </a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect height="20" rx="5" ry="5" width="20" x="2" y="2" />
-                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                        </svg>
-                    </a>
-                    <a href="https://wa.me/6287778417496" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                    <a href="https://wa.me/{{ $footerWaDigits }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
                         </svg>
                     </a>
-                    <a href="mailto:bbaim898@gmail.com" aria-label="Kirim email ke JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                    <a href="mailto:{{ $footerEmail }}" aria-label="Kirim email ke JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect height="16" rx="2" width="20" x="2" y="4" />
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />

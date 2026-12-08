@@ -3,52 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\OrderItem;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
     /**
-     * Tampilkan Dashboard & Profil Pelanggan
+     * Tampilkan Beranda & Profil Pelanggan
      */
     public function index()
     {
         $user = auth()->user();
 
-        // Dashboard pelanggan hanya untuk akun pelanggan (role: user)
+        // Beranda pelanggan hanya untuk akun pelanggan (role: user)
         if ($user->role !== 'user') {
             return redirect()->route('kasir.antrean')->with('error', 'Dashboard pelanggan hanya dapat diakses oleh akun pelanggan.');
         }
-
-        // Statistik belanja pelanggan
-        $totalSpending = Order::where('user_id', $user->id)
-            ->whereIn('status', ['diproses', 'selesai'])
-            ->sum('total');
-
-        $totalOrders = Order::where('user_id', $user->id)->count();
-
-        $completedOrders = Order::where('user_id', $user->id)
-            ->where('status', 'selesai')
-            ->count();
 
         // Pesanan yang sedang aktif (menunggu verifikasi / sedang diracik)
         $activeOrders = Order::where('user_id', $user->id)
             ->whereIn('status', ['menunggu_verifikasi', 'diproses'])
             ->latest()
             ->get();
-
-        // Menu yang paling sering dipesan
-        $favoriteItem = OrderItem::whereHas('order', function ($q) use ($user) {
-                $q->where('user_id', $user->id)
-                  ->whereIn('status', ['diproses', 'selesai']);
-            })
-            ->whereNull('parent_id')
-            ->select('product_name', DB::raw('SUM(qty) as total_qty'))
-            ->groupBy('product_name')
-            ->orderByDesc('total_qty')
-            ->first();
 
         // Riwayat pesanan singkat (3 pesanan terakhir)
         $recentOrders = Order::where('user_id', $user->id)
@@ -59,11 +35,7 @@ class ProfileController extends Controller
 
         return view('customer.profile', compact(
             'user',
-            'totalSpending',
-            'totalOrders',
-            'completedOrders',
             'activeOrders',
-            'favoriteItem',
             'recentOrders'
         ));
     }

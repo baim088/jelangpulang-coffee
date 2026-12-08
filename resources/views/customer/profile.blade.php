@@ -1,12 +1,12 @@
 <x-customer-layout>
-    <x-slot:title>Dashboard Akun Saya - JelangPulang</x-slot:title>
+    <x-slot:title>Beranda Akun Saya - JelangPulang</x-slot:title>
 
     <div x-data="{
             editProfileModal: {{ ($errors->has('name') || $errors->has('email') || $errors->has('phone') || request('modal') === 'profile') ? 'true' : 'false' }},
             editPasswordModal: {{ ($errors->has('current_password') || $errors->has('password') || request('modal') === 'password') ? 'true' : 'false' }}
          }"
          @keydown.escape.window="editProfileModal = false; editPasswordModal = false"
-         class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+         class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
 
         @if($errors->any())
             <div role="alert" class="p-4 rounded-card bg-danger text-surface flex items-start gap-3">
@@ -26,18 +26,13 @@
             </div>
         @endif
 
-        <section aria-label="Ringkasan akun pelanggan" class="bg-surface rounded-card p-6 sm:p-8 shadow-card border border-beige-200 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <section aria-label="Ringkasan akun pelanggan" class="bg-surface rounded-card p-6 sm:p-8 shadow-card border border-beige-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="flex items-center gap-4 sm:gap-5 min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-coffee-800 text-surface flex items-center justify-center font-heading font-bold text-2xl sm:text-3xl shrink-0 border border-beige-200">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
                 <div class="space-y-1.5 min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 leading-tight">{{ $user->name }}</h1>
-                        <span class="px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-medium">
-                            Pelanggan JelangPulang
-                        </span>
-                    </div>
+                    <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 leading-tight truncate">{{ $user->name }}</h1>
                     <p class="text-xs text-ink-secondary flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span class="inline-flex items-center gap-1.5">
                             <svg class="w-4 h-4 shrink-0 text-coffee-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,13 +49,21 @@
                                 <span class="tabular-nums">{{ $user->phone }}</span>
                             </span>
                         @endif
-                        <span aria-hidden="true">&bull;</span>
-                        <span>Bergabung sejak {{ $user->created_at->isoFormat('MMMM Y') }}</span>
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a href="{{ route('catalog.index') }}"
+                   class="min-h-11 px-5 py-2 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none text-xs font-semibold inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 2v2" />
+                        <path d="M14 2v2" />
+                        <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                        <path d="M6 2v2" />
+                    </svg>
+                    <span>Pesan Menu Sekarang</span>
+                </a>
                 <button type="button"
                         @click="editProfileModal = true"
                         class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none text-xs font-semibold inline-flex items-center gap-1.5">
@@ -79,16 +82,6 @@
                     </svg>
                     <span>Ganti Kata Sandi</span>
                 </button>
-                <a href="{{ route('order.history') }}"
-                   class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none text-xs font-semibold inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-                        <path d="M8 7h8" />
-                        <path d="M8 11h8" />
-                        <path d="M8 15h5" />
-                    </svg>
-                    <span>Riwayat Pesanan</span>
-                </a>
             </div>
         </section>
 
@@ -123,80 +116,6 @@
                 </div>
             </section>
         @endif
-
-        <section aria-label="Ringkasan belanja pelanggan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-surface rounded-card p-6 shadow-card border border-beige-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-ink-secondary">Total Belanja</span>
-                    <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect width="20" height="12" x="2" y="6" rx="2" />
-                        <circle cx="12" cy="12" r="2" />
-                        <path d="M6 12h.01M18 12h.01" />
-                    </svg>
-                </div>
-                <div class="mt-4">
-                    <span class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 block leading-tight tabular-nums">
-                        Rp {{ number_format($totalSpending, 0, ',', '.') }}
-                    </span>
-                    <p class="text-xs text-ink-secondary mt-1.5">Sepanjang waktu di JelangPulang</p>
-                </div>
-            </div>
-
-            <div class="bg-surface rounded-card p-6 shadow-card border border-beige-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-ink-secondary">Jumlah Pesanan</span>
-                    <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-                        <path d="M8 7h8" />
-                        <path d="M8 11h8" />
-                        <path d="M8 15h5" />
-                    </svg>
-                </div>
-                <div class="mt-4">
-                    <span class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 block leading-tight tabular-nums">
-                        {{ $totalOrders }} Kali
-                    </span>
-                    <p class="text-xs text-ink-secondary mt-1.5 tabular-nums">{{ $completedOrders }} pesanan selesai dinikmati</p>
-                </div>
-            </div>
-
-            <div class="bg-surface rounded-card p-6 shadow-card border border-beige-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-ink-secondary">Menu Favorit Anda</span>
-                    <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                    </svg>
-                </div>
-                <div class="mt-4">
-                    <span class="font-heading text-xl font-semibold text-coffee-950 block leading-snug truncate">
-                        {{ $favoriteItem->product_name ?? 'Belum ada data' }}
-                    </span>
-                    <p class="text-xs text-ink-secondary mt-1.5">
-                        @if($favoriteItem)
-                            <span class="tabular-nums">Telah dipesan {{ $favoriteItem->total_qty }} porsi</span>
-                        @else
-                            Mulai pesan kopi pertama Anda
-                        @endif
-                    </p>
-                </div>
-            </div>
-
-            <div class="bg-surface rounded-card p-6 shadow-card border border-beige-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-ink-secondary">Status Akun</span>
-                    <svg class="w-5 h-5 text-success shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                        <path d="m9 12 2 2 4-4" />
-                    </svg>
-                </div>
-                <div class="mt-4">
-                    <span class="font-heading text-xl sm:text-2xl font-bold text-success block leading-tight">
-                        Aktif Terverifikasi
-                    </span>
-                    <p class="text-xs text-ink-secondary mt-1.5">Akses penuh pesan mandiri dan riwayat</p>
-                </div>
-            </div>
-        </section>
 
         <section aria-labelledby="recent-orders-heading" class="bg-surface rounded-card p-6 sm:p-8 shadow-card border border-beige-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
