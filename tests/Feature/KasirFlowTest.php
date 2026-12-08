@@ -364,4 +364,56 @@ class KasirFlowTest extends TestCase
         $this->assertCount(1, $parent->addOns);
         $this->assertEquals('Oatmilk', $parent->addOns->first()->product_name);
     }
+
+    public function test_antrean_collapses_long_item_lists_and_renders_inline_options(): void
+    {
+        $kasir = User::where('role', 'kasir')->first();
+        $kopi = Product::where('slug', 'kopi-jelang-pulang')->firstOrFail();
+        $pisang = Product::where('slug', 'pisang-goreng-gula-aren-keju')->firstOrFail();
+        $oatmilk = Product::where('slug', 'oatmilk')->firstOrFail();
+
+        // Order pendek (1 item): tidak menampilkan tombol expand
+        $this->actingAs($kasir)->post(route('kasir.pos.checkout'), [
+            'customer_name' => 'Budi',
+            'payment_method' => 'cash',
+            'cash_received' => 50000,
+            'items' => [
+                [
+                    'product_id' => $kopi->id,
+                    'qty' => 1,
+                    'variant' => 'ice',
+                    'options' => ['sweetness' => 'no_sugar', 'ice_level' => 'less_ice'],
+                    'add_ons' => [$oatmilk->id],
+                ],
+            ],
+        ])->assertRedirect(route('kasir.pos'));
+
+        // Order panjang (5 item): item ke-5 disembunyikan di balik toggle
+        $this->actingAs($kasir)->post(route('kasir.pos.checkout'), [
+            'customer_name' => 'Rani',
+            'payment_method' => 'cash',
+            'cash_received' => 200000,
+            'items' => [
+                ['product_id' => $kopi->id, 'qty' => 1, 'variant' => 'ice', 'note' => 'Item 1'],
+                ['product_id' => $kopi->id, 'qty' => 1, 'variant' => 'hot', 'note' => 'Item 2'],
+                ['product_id' => $kopi->id, 'qty' => 1, 'variant' => 'ice', 'note' => 'Item 3'],
+                ['product_id' => $pisang->id, 'qty' => 1, 'note' => 'Item 4'],
+                ['product_id' => $pisang->id, 'qty' => 1, 'note' => 'Item 5'],
+            ],
+        ])->assertRedirect(route('kasir.pos'));
+
+        $res = $this->actingAs($kasir)->get(route('kasir.antrean'));
+
+        $res->assertOk()
+            ->assertSee('grid-cols-1 lg:grid-cols-2 gap-4 items-start', false)
+            ->assertSee('<span>Gula: No Sugar</span>', false)
+            ->assertSee('<span>Es: Less Ice</span>', false)
+            ->assertSee('+ Oatmilk')
+            ->assertSee('+1 menu lainnya · Lihat semua')
+            ->assertSee('Ringkas daftar menu');
+
+        $html = $res->getContent();
+        $this->assertSame(1, substr_count($html, 'x-show="expanded"'));
+        $this->assertSame(1, substr_count($html, 'Ringkas daftar menu'));
+    }
 }

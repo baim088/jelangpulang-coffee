@@ -204,9 +204,14 @@
                 @endif
             </div>
         @else
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 @foreach($orders as $order)
-                    <div class="bg-surface rounded-card p-5 border {{ $order->isMenungguVerifikasi() ? 'border-coffee-700' : 'border-beige-200' }} shadow-card flex flex-col justify-between">
+                    @php
+                        $parentItems = $order->items->whereNull('parent_id')->values();
+                        $previewLimit = 4;
+                        $hasMoreItems = $parentItems->count() > $previewLimit;
+                    @endphp
+                    <div x-data="{ expanded: false }" class="bg-surface rounded-card p-5 border {{ $order->isMenungguVerifikasi() ? 'border-coffee-700' : 'border-beige-200' }} shadow-card flex flex-col justify-between">
                         <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-beige-200">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -255,8 +260,8 @@
                         </div>
 
                         <div class="py-3 flex-1 flex flex-col gap-2.5">
-                            @foreach($order->items->whereNull('parent_id') as $item)
-                                <div class="flex items-start justify-between gap-3 text-xs">
+                            @foreach($parentItems as $itemIndex => $item)
+                                <div @if($itemIndex >= $previewLimit) x-show="expanded" x-cloak @endif class="flex items-start justify-between gap-3 text-xs">
                                     <div class="flex-1 min-w-0">
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <span class="font-bold text-coffee-800 tabular-nums">{{ $item->qty }}x</span>
@@ -268,8 +273,12 @@
                                             @endif
                                         </div>
 
-                                        @if(!empty($item->options) || $item->addOns->isNotEmpty())
-                                            <div class="pl-5 mt-1 text-xs text-ink-secondary space-y-0.5">
+                                        @php
+                                            $hasOptionMeta = isset($item->options['sweetness']) || isset($item->options['ice_level']) || $item->addOns->isNotEmpty();
+                                            $printedMeta = false;
+                                        @endphp
+                                        @if($hasOptionMeta)
+                                            <div class="pl-5 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-secondary">
                                                 @if(isset($item->options['sweetness']))
                                                     @php
                                                         $sweetnessLabel = match($item->options['sweetness']) {
@@ -278,14 +287,19 @@
                                                             'normal' => 'Normal',
                                                             default => ucwords(str_replace('_', ' ', $item->options['sweetness'])),
                                                         };
+                                                        $printedMeta = true;
                                                     @endphp
-                                                    <div>Gula: {{ $sweetnessLabel }}</div>
+                                                    <span>Gula: {{ $sweetnessLabel }}</span>
                                                 @endif
                                                 @if(isset($item->options['ice_level']))
-                                                    <div>Es: {{ ucwords(str_replace('_', ' ', $item->options['ice_level'])) }}</div>
+                                                    @if($printedMeta)<span aria-hidden="true">·</span>@endif
+                                                    @php $printedMeta = true; @endphp
+                                                    <span>Es: {{ ucwords(str_replace('_', ' ', $item->options['ice_level'])) }}</span>
                                                 @endif
                                                 @foreach($item->addOns as $addOn)
-                                                    <div class="text-coffee-700 font-medium">+ {{ $addOn->product_name }}</div>
+                                                    @if($printedMeta)<span aria-hidden="true">·</span>@endif
+                                                    @php $printedMeta = true; @endphp
+                                                    <span class="text-coffee-700 font-medium">+ {{ $addOn->product_name }}</span>
                                                 @endforeach
                                             </div>
                                         @endif
@@ -304,6 +318,19 @@
                                     </div>
                                 </div>
                             @endforeach
+
+                            @if($hasMoreItems)
+                                @php $extraCount = $parentItems->count() - $previewLimit; @endphp
+                                <button type="button"
+                                        @click="expanded = !expanded"
+                                        :aria-expanded="expanded.toString()"
+                                        class="mt-0.5 w-full min-h-11 px-3 py-2 rounded-input bg-cream-100 border border-beige-200 hover:bg-beige-200 text-xs font-semibold text-coffee-800 transition-colors inline-flex items-center justify-center gap-1.5">
+                                    <span x-text="expanded ? 'Ringkas daftar menu' : '+{{ $extraCount }} menu lainnya · Lihat semua'">+{{ $extraCount }} menu lainnya · Lihat semua</span>
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-150 shrink-0" :class="expanded ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
+                                </button>
+                            @endif
 
                             @if($order->cancel_reason)
                                 <div class="mt-1 p-2.5 rounded-input bg-cream-100 border border-danger/40 text-xs text-ink">
