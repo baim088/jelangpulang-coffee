@@ -18,8 +18,8 @@
 <body class="bg-cream-100 font-body text-ink antialiased flex min-h-screen"
       x-data="{
           mobileMenuOpen: false,
-          editProfileModal: {{ (!old('_admin_user_form') && ($errors->has('name') || $errors->has('email') || $errors->has('phone'))) ? 'true' : 'false' }},
-          editPasswordModal: {{ (!old('_admin_user_form') && ($errors->has('current_password') || $errors->has('password'))) ? 'true' : 'false' }},
+          editProfileModal: {{ (old('_admin_profile_form') === 'profile' && $errors->any()) ? 'true' : 'false' }},
+          editPasswordModal: {{ (old('_admin_profile_form') === 'password' && $errors->any()) ? 'true' : 'false' }},
           profileDropdown: false
       }"
       @keydown.escape.window="mobileMenuOpen = false; profileDropdown = false; editProfileModal = false; editPasswordModal = false">
@@ -68,6 +68,42 @@
                                 <rect width="7" height="5" x="3" y="16" rx="1" />
                             </svg>
                             <span>Dashboard</span>
+                        </a>
+
+                        <a href="{{ route('admin.categories') }}"
+                           @if(request()->routeIs('admin.categories*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.categories*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 6h16" />
+                                <path d="M4 12h16" />
+                                <path d="M4 18h10" />
+                            </svg>
+                            <span>Kategori Menu</span>
+                        </a>
+
+                        <a href="{{ route('admin.products') }}"
+                           @if(request()->routeIs('admin.products*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.products*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                                <line x1="6" x2="6" y1="2" y2="4" />
+                                <line x1="10" x2="10" y1="2" y2="4" />
+                                <line x1="14" x2="14" y1="2" y2="4" />
+                            </svg>
+                            <span>Produk &amp; Resep</span>
+                        </a>
+
+                        <a href="{{ route('admin.stock_items') }}"
+                           @if(request()->routeIs('admin.stock_items*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.stock_items*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m7.5 4.27 9 5.15" />
+                                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                                <path d="m3.3 7 8.7 5 8.7-5" />
+                                <path d="M12 22V12" />
+                            </svg>
+                            <span>Stok Bahan &amp; Cup</span>
                         </a>
 
                         <a href="{{ route('admin.users') }}"
@@ -253,6 +289,7 @@
             <form action="{{ route('customer.profile.update') }}" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="_admin_profile_form" value="profile">
 
                 <div>
                     <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_name">Nama Lengkap <span class="text-danger">*</span></label>
@@ -300,6 +337,7 @@
             <form action="{{ route('customer.profile.password') }}" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="_admin_profile_form" value="password">
 
                 <div>
                     <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_current_password">Kata Sandi Saat Ini <span class="text-danger">*</span></label>

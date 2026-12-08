@@ -25,11 +25,11 @@ class StockServiceTest extends TestCase
         $kopiJelangPulang = Product::where('slug', 'kopi-jelang-pulang')->first();
         $oatmilk = Product::where('slug', 'oatmilk')->first();
 
-        $susuSapi = StockItem::where('name', 'Susu Sapi Segar')->first();
-        $susuOat = StockItem::where('name', 'Susu Oat')->first();
-        $bijiKopi = StockItem::where('name', 'Biji Kopi House Blend')->first();
+        $susuUht = StockItem::where('name', 'Susu UHT Full Cream')->firstOrFail();
+        $susuOat = StockItem::where('name', 'Susu Oat')->firstOrFail();
+        $bijiKopi = StockItem::where('name', 'Biji Kopi House Blend')->firstOrFail();
 
-        $initialSusuSapi = $susuSapi->current_stock;
+        $initialSusuUht = $susuUht->current_stock;
         $initialSusuOat = $susuOat->current_stock;
         $initialBijiKopi = $bijiKopi->current_stock;
 
@@ -71,15 +71,15 @@ class StockServiceTest extends TestCase
         $service->deductForOrder($order, $admin);
 
         // 4. Assert:
-        // - Susu Sapi Segar TIDAK boleh berkurang (karena digantikan oleh Oatmilk!)
-        // - Susu Oat HARUS berkurang 120 ml
+        // - Susu UHT Full Cream TIDAK boleh berkurang (karena digantikan oleh Oatmilk!)
+        // - Susu Oat HARUS berkurang 130 ml (sesuai BoM Ganti Susu Oat)
         // - Biji Kopi HARUS berkurang 18 gram
-        $susuSapi->refresh();
+        $susuUht->refresh();
         $susuOat->refresh();
         $bijiKopi->refresh();
 
-        $this->assertEquals($initialSusuSapi, $susuSapi->current_stock, 'Susu Sapi tidak boleh berkurang saat diganti Oatmilk');
-        $this->assertEquals($initialSusuOat - 120, $susuOat->current_stock, 'Susu Oat harus berkurang tepat 120 ml');
+        $this->assertEquals($initialSusuUht, $susuUht->current_stock, 'Susu UHT tidak boleh berkurang saat diganti Oatmilk');
+        $this->assertEquals($initialSusuOat - 130, $susuOat->current_stock, 'Susu Oat harus berkurang tepat 130 ml');
         $this->assertEquals($initialBijiKopi - 18, $bijiKopi->current_stock, 'Biji Kopi harus berkurang 18 gram');
     }
 
@@ -91,11 +91,11 @@ class StockServiceTest extends TestCase
         $caffeLatte = Product::where('slug', 'caffe-latte')->first();
         $croissant = Product::where('slug', 'butter-croissant')->first();
 
-        $susuSapi = StockItem::where('name', 'Susu Sapi Segar')->first();
-        $bijiKopi = StockItem::where('name', 'Biji Kopi House Blend')->first();
-        $croissantStock = StockItem::where('name', 'Butter Croissant')->first();
+        $susuUht = StockItem::where('name', 'Susu UHT Full Cream')->firstOrFail();
+        $bijiKopi = StockItem::where('name', 'Biji Kopi House Blend')->firstOrFail();
+        $croissantStock = StockItem::where('name', 'Butter Croissant')->firstOrFail();
 
-        $initSusuSapi = $susuSapi->current_stock;
+        $initSusuUht = $susuUht->current_stock;
         $initBijiKopi = $bijiKopi->current_stock;
         $initCroissant = $croissantStock->current_stock;
 
@@ -131,14 +131,14 @@ class StockServiceTest extends TestCase
         $service = new StockService();
         $service->deductForOrder($order, $admin);
 
-        $susuSapi->refresh();
+        $susuUht->refresh();
         $bijiKopi->refresh();
         $croissantStock->refresh();
 
-        // Caffe Latte Ice resep: 18g kopi, 140ml susu sapi
+        // Caffe Latte Ice resep BoM: 18g kopi, 140ml susu UHT
         // Croissant produk jadi: 2x 1:1 unit stok
         $this->assertEquals($initBijiKopi - 18, $bijiKopi->current_stock);
-        $this->assertEquals($initSusuSapi - 140, $susuSapi->current_stock);
+        $this->assertEquals($initSusuUht - 140, $susuUht->current_stock);
         $this->assertEquals($initCroissant - 2, $croissantStock->current_stock);
     }
 }

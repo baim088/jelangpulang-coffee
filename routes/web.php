@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AdminCatalogController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
@@ -88,4 +90,28 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::put('/pengguna/{user}', [AdminController::class, 'updateUser'])->name('users.update');
     Route::patch('/pengguna/{user}/status', [AdminController::class, 'toggleUserStatus'])->name('users.toggle_status');
     Route::patch('/pengguna/{user}/password', [AdminController::class, 'resetUserPassword'])->name('users.reset_password');
+
+    // Tahap 2: Kategori, Item Stok (Bahan/Kemasan/Jadi), Produk & Resep (BoM)
+    Route::get('/kategori', [AdminCatalogController::class, 'categories'])->name('categories');
+    Route::post('/kategori', [AdminCatalogController::class, 'storeCategory'])->name('categories.store');
+    Route::put('/kategori/{category}', [AdminCatalogController::class, 'updateCategory'])->name('categories.update');
+    Route::patch('/kategori/{category}/status', [AdminCatalogController::class, 'toggleCategoryStatus'])->name('categories.toggle_status');
+    Route::delete('/kategori/{category}', [AdminCatalogController::class, 'destroyCategory'])->name('categories.destroy');
+
+    Route::get('/stok', [AdminInventoryController::class, 'stockItems'])->name('stock_items');
+    Route::post('/stok', [AdminInventoryController::class, 'storeStockItem'])->name('stock_items.store');
+    Route::put('/stok/{stockItem}', [AdminInventoryController::class, 'updateStockItem'])->name('stock_items.update');
+    Route::patch('/stok/{stockItem}/status', [AdminInventoryController::class, 'toggleStockItemStatus'])->name('stock_items.toggle_status');
+    Route::delete('/stok/{stockItem}', [AdminInventoryController::class, 'destroyStockItem'])->name('stock_items.destroy');
+
+    Route::get('/produk', [AdminCatalogController::class, 'products'])->name('products');
+    Route::post('/produk', [AdminCatalogController::class, 'storeProduct'])->name('products.store');
+    Route::put('/produk/{product}', [AdminCatalogController::class, 'updateProduct'])->name('products.update');
+    Route::patch('/produk/{product}/status', [AdminCatalogController::class, 'toggleProductStatus'])->name('products.toggle_status');
+    Route::delete('/produk/{product}', [AdminCatalogController::class, 'destroyProduct'])->name('products.destroy');
+
+    Route::get('/produk/{product}/resep', [AdminCatalogController::class, 'recipes'])->name('products.recipes');
+    Route::post('/produk/{product}/resep', [AdminCatalogController::class, 'storeRecipe'])->name('products.recipes.store');
+    Route::put('/produk/{product}/resep/{recipe}', [AdminCatalogController::class, 'updateRecipe'])->name('products.recipes.update');
+    Route::delete('/produk/{product}/resep/{recipe}', [AdminCatalogController::class, 'destroyRecipe'])->name('products.recipes.destroy');
 });
