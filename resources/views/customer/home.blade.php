@@ -1,19 +1,19 @@
 <x-customer-layout>
     <x-slot:title>JelangPulang - Satu gelas sebelum arah pulang</x-slot:title>
 
-    {{-- Section 1: Hero full-bleed tanpa blur dengan komposisi kiri untuk teks dan foto cangkir kopi di sisi kanan --}}
-    <section class="relative w-full min-h-dvh pt-28 pb-10 lg:pt-32 lg:pb-12 flex flex-col justify-between overflow-hidden bg-cream-100 border-b border-beige-200">
+    {{-- Section 1: Hero full-bleed tanpa blur dengan tekstur kayu mulus & cangkir kopi di sisi kanan --}}
+    <section class="relative w-full min-h-dvh pt-24 pb-7 lg:pt-24 lg:pb-8 flex flex-col justify-between overflow-hidden bg-cream-100 border-b border-beige-200">
         <img src="{{ asset('images/hero-bg.webp') }}"
              alt=""
              aria-hidden="true"
              width="1024"
-             height="682"
+             height="768"
              fetchpriority="high"
-             class="absolute inset-0 w-full h-full object-cover object-bottom -scale-x-100 opacity-95 pointer-events-none select-none">
-        <div class="absolute inset-0 bg-gradient-to-r from-cream-100/95 via-cream-100/80 md:via-cream-100/55 to-cream-100/15 pointer-events-none" aria-hidden="true"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-cream-100/75 via-transparent to-transparent md:hidden pointer-events-none" aria-hidden="true"></div>
+             class="absolute inset-0 w-full h-full object-cover object-[72%_72%] md:object-[center_68%] opacity-100 pointer-events-none select-none">
+        <div class="absolute inset-0 bg-gradient-to-r from-cream-100/90 via-cream-100/55 to-cream-100/10 pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-cream-100/80 via-transparent to-transparent md:hidden pointer-events-none" aria-hidden="true"></div>
 
-        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-auto py-8 lg:py-12">
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-auto py-4 lg:py-6">
             <div class="max-w-xl text-left flex flex-col items-start space-y-6">
                 <h1 class="font-heading text-4xl sm:text-5xl lg:text-[54px] font-bold text-coffee-950 tracking-tight leading-[1.1]">
                     @if(strcasecmp(trim($storeTagline), 'Satu gelas sebelum arah pulang') === 0)
@@ -40,8 +40,8 @@
             </div>
         </div>
 
-        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pt-6 border-t border-coffee-950/15">
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
                 <div class="flex flex-wrap items-start gap-x-8 gap-y-4">
                     <div>
                         <p class="text-xs font-medium text-coffee-950/75">Jam Seduh Sore</p>
