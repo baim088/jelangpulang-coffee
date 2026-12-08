@@ -163,6 +163,32 @@
                 </div>
 
                 <div class="pt-4 border-t border-beige-200">
+                    <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Laporan</p>
+                    <nav aria-label="Menu laporan" class="flex flex-col gap-1.5">
+                        <a href="{{ route('admin.reports.sales') }}"
+                           @if(request()->routeIs('admin.reports.sales*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.reports.sales*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 3v18h18" />
+                                <path d="m19 9-5 5-4-4-3 3" />
+                            </svg>
+                            <span>Laporan Penjualan</span>
+                        </a>
+
+                        <a href="{{ route('admin.reports.stock') }}"
+                           @if(request()->routeIs('admin.reports.stock*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.reports.stock*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" />
+                                <path d="M3 9h18" />
+                                <path d="M9 21V9" />
+                            </svg>
+                            <span>Laporan Stok Periodik</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="pt-4 border-t border-beige-200">
                     <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Sistem &amp; Akses</p>
                     <nav aria-label="Menu sistem dan pengaturan" class="flex flex-col gap-1.5">
                         <a href="{{ route('admin.users') }}"

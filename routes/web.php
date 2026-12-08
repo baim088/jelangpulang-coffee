@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminCatalogController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\AdminOrderController;
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
@@ -129,4 +130,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('orders');
     Route::post('/pesanan/{order}/void', [AdminOrderController::class, 'voidOrder'])->name('orders.void');
     Route::post('/pesanan/{order}/refund', [AdminOrderController::class, 'storeRefund'])->name('orders.refund');
+
+    // Tahap 4: Laporan Penjualan, Rekap Stok Periodik & Ekspor PDF / Excel
+    Route::get('/laporan-penjualan', [AdminReportController::class, 'sales'])->name('reports.sales');
+    Route::get('/laporan-penjualan/ekspor/{format}', [AdminReportController::class, 'exportSales'])->name('reports.sales.export');
+
+    Route::get('/laporan-stok', [AdminReportController::class, 'stock'])->name('reports.stock');
+    Route::get('/laporan-stok/ekspor/{format}', [AdminReportController::class, 'exportStock'])->name('reports.stock.export');
 });

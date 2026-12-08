@@ -26,4 +26,8 @@ _design
 AGENTS.md
 .agents
 /anti-slop
+/storage/fonts/installed-fonts.json
+/storage/fonts/*.ufm
+/storage/fonts/inter_*.ttf
+/storage/fonts/poppins_*.ttf
 
