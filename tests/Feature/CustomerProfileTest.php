@@ -54,10 +54,12 @@ class CustomerProfileTest extends TestCase
             ->assertDontSee('Bergabung sejak')
             ->assertDontSee('Panel Admin (Segera Hadir)')
             ->assertDontSee('Tentang Kami')
-            ->assertDontSee('Kontak');
+            ->assertDontSee('Kontak')
+            ->assertDontSee('@click="editProfileModal = true"', false)
+            ->assertDontSee('@click="editPasswordModal = true"', false);
     }
 
-    public function test_user_login_dan_akses_root_diarahkan_ke_beranda_akun(): void
+    public function test_user_login_dan_akses_root_diarahkan_sesuai_alur_masing_masing(): void
     {
         $user = User::where('role', 'user')->first();
 
@@ -71,7 +73,7 @@ class CustomerProfileTest extends TestCase
             'email' => $user->email,
             'password' => 'password',
         ]);
-        $loginRes->assertRedirect(route('customer.profile'));
+        $loginRes->assertRedirect(route('catalog.index'));
 
         auth()->logout();
 
@@ -82,7 +84,7 @@ class CustomerProfileTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
-        $regRes->assertRedirect(route('customer.profile'));
+        $regRes->assertRedirect(route('catalog.index'));
     }
 
     public function test_guest_tetap_melihat_landing_page_dan_navigasi_publik(): void

@@ -64,24 +64,6 @@
                     </svg>
                     <span>Pesan Menu Sekarang</span>
                 </a>
-                <button type="button"
-                        @click="editProfileModal = true"
-                        class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none text-xs font-semibold inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
-                    <span>Edit Profil</span>
-                </button>
-                <button type="button"
-                        @click="editPasswordModal = true"
-                        class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none text-xs font-semibold inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
-                    <span>Ganti Kata Sandi</span>
-                </button>
             </div>
         </section>
 

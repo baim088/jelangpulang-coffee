@@ -72,7 +72,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('customer.profile')->with('success', "Selamat datang, {$user->name}! Akun berhasil dibuat.");
+        return redirect()->route('catalog.index')->with('success', "Selamat datang, {$user->name}! Akun berhasil dibuat.");
     }
 
     public function logout(Request $request)
@@ -94,6 +94,6 @@ class AuthController extends Controller
             return redirect()->intended('/kasir/antrean');
         }
 
-        return redirect()->intended(route('customer.profile'));
+        return redirect()->intended(route('catalog.index'));
     }
 }
