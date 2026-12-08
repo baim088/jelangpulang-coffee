@@ -37,7 +37,7 @@
     <aside id="kasir-sidebar"
            aria-label="Sidebar kasir"
            :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-           class="fixed left-0 top-0 h-full w-72 bg-surface z-50 flex flex-col justify-between border-r border-beige-200 shadow-card transition-transform duration-200 motion-reduce:transition-none lg:transition-none print:hidden">
+           class="fixed left-0 top-0 h-full w-64 bg-surface z-50 flex flex-col justify-between border-r border-beige-200 shadow-card transition-transform duration-200 motion-reduce:transition-none lg:transition-none print:hidden">
         <div class="flex flex-col overflow-y-auto">
             <div class="p-5 flex items-center justify-between gap-2 border-b border-beige-200">
                 <a href="{{ route('kasir.antrean') }}" class="inline-flex items-center min-h-11 rounded-lg">
@@ -58,25 +58,30 @@
                 <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Menu Operasional</p>
                 <nav aria-label="Menu operasional kasir" class="flex flex-col gap-1.5">
                     @php
-                        $waitingCount = \App\Models\Order::where('status', 'menunggu_verifikasi')->count();
+                        $notifService = app(\App\Services\OrderService::class);
+                        $notifState = $notifService->waitingNotificationState();
+                        $notifOrders = $notifState['waiting_count'] > 0 ? $notifService->waitingNotificationOrders() : [];
                     @endphp
                     <a href="{{ route('kasir.antrean') }}"
                        @if(request()->routeIs('kasir.antrean*')) aria-current="page" @endif
-                       class="min-h-11 flex items-center justify-between px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('kasir.antrean*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
-                        <span class="flex items-center gap-2.5">
+                       class="min-h-11 flex items-center justify-between gap-2 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('kasir.antrean*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                        <span class="flex items-center gap-2.5 min-w-0">
                             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
                                 <path d="M8 7h8" />
                                 <path d="M8 11h8" />
                                 <path d="M8 15h5" />
                             </svg>
-                            <span>Antrean Pesanan</span>
+                            <span class="whitespace-nowrap">Antrean</span>
                         </span>
-                        @if($waitingCount > 0)
-                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums {{ request()->routeIs('kasir.antrean*') ? 'bg-surface text-danger' : 'bg-danger text-surface' }}">
-                                {{ $waitingCount }} Baru
-                            </span>
-                        @endif
+                        <span x-data="{ waitingCount: {{ $notifState['waiting_count'] }} }"
+                              @kasir-notif-updated.window="waitingCount = $event.detail.waiting_count"
+                              @if($notifState['waiting_count'] === 0) x-cloak @endif
+                              x-show="waitingCount > 0"
+                              x-text="waitingCount"
+                              class="min-w-6 h-6 px-2 rounded-full inline-flex items-center justify-center text-xs font-semibold tabular-nums shrink-0 {{ request()->routeIs('kasir.antrean*') ? 'bg-surface text-danger' : 'bg-danger text-surface' }}">
+                            {{ $notifState['waiting_count'] }}
+                        </span>
                     </a>
 
                     <a href="{{ route('kasir.pos') }}"
@@ -108,7 +113,7 @@
         </div>
     </aside>
 
-    <div class="lg:pl-72 flex flex-col flex-1 min-h-screen min-w-0 print:pl-0">
+    <div class="lg:pl-64 flex flex-col flex-1 min-h-screen min-w-0 print:pl-0">
         <header class="h-16 bg-surface border-b border-beige-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between lg:justify-end gap-3 sticky top-0 z-30 print:hidden">
             <button type="button"
                     @click="mobileMenuOpen = true"
@@ -123,7 +128,122 @@
                 </svg>
             </button>
 
-            <div class="relative" @click.away="profileDropdown = false">
+            <div class="flex items-center gap-2">
+                <div x-data="kasirNotifications(@js([
+                        'endpoint' => route('kasir.api_notifications'),
+                        'antreanUrl' => route('kasir.antrean'),
+                        'version' => $notifState['version'],
+                        'waitingCount' => $notifState['waiting_count'],
+                        'latestOrderId' => $notifState['latest_order_id'],
+                        'orders' => $notifOrders,
+                     ]))"
+                     @keydown.escape.window="open = false"
+                     @click.away="open = false"
+                     class="relative">
+                    <button type="button"
+                            @click="open = !open"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            :aria-label="'Notifikasi pesanan masuk (' + waitingCount + ' menunggu)'"
+                            aria-label="Notifikasi pesanan masuk ({{ $notifState['waiting_count'] }} menunggu)"
+                            class="min-h-11 min-w-11 rounded-full hover:bg-cream-100 active:bg-beige-200 transition-colors motion-reduce:transition-none inline-flex items-center justify-center text-coffee-800">
+                        <span class="relative w-8 h-8 rounded-full bg-cream-100 inline-flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                            </svg>
+                            <span @if($notifState['waiting_count'] === 0) x-cloak @endif
+                                  x-show="waitingCount > 0"
+                                  x-text="waitingCount"
+                                  class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-danger text-surface text-[10px] font-semibold inline-flex items-center justify-center tabular-nums leading-none">
+                                {{ $notifState['waiting_count'] }}
+                            </span>
+                        </span>
+                    </button>
+
+                    <div x-cloak
+                         x-show="open"
+                         class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-card bg-surface shadow-dropdown border border-beige-200 overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-beige-200 flex items-center justify-between gap-2">
+                            <span class="font-heading text-xs font-semibold text-coffee-950">Notifikasi Antrean</span>
+                            <button type="button"
+                                    @click="toggleSound()"
+                                    class="min-h-11 px-3 rounded-full border border-beige-200 bg-cream-100 hover:bg-beige-200 text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors">
+                                <svg x-show="soundEnabled" class="w-3.5 h-3.5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                                </svg>
+                                <svg x-cloak x-show="!soundEnabled" class="w-3.5 h-3.5 text-ink-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                    <line x1="22" x2="16" y1="9" y2="15" />
+                                    <line x1="16" x2="22" y1="9" y2="15" />
+                                </svg>
+                                <span x-text="soundEnabled ? 'Suara Aktif' : 'Suara Mati'">Suara Mati</span>
+                            </button>
+                        </div>
+
+                        <div class="max-h-72 overflow-y-auto divide-y divide-beige-200">
+                            <template x-if="orders.length === 0">
+                                <p class="px-4 py-6 text-xs text-center text-ink-secondary">
+                                    Tidak ada pesanan menunggu verifikasi saat ini.
+                                </p>
+                            </template>
+
+                            <template x-for="item in orders" :key="item.id">
+                                <a :href="antreanUrl + '?status=menunggu_verifikasi&search=' + encodeURIComponent(item.order_no)"
+                                   class="block px-4 py-3 hover:bg-cream-100 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-heading text-xs font-semibold text-coffee-950 tabular-nums" x-text="item.order_no"></span>
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                                              :class="item.has_proof ? 'bg-cream-100 text-success border border-success/40' : 'bg-beige-200 text-coffee-950'"
+                                              x-text="item.has_proof ? 'Bukti Siap' : 'Belum Unggah'"></span>
+                                    </div>
+                                    <p class="text-xs text-ink mt-1 truncate" x-text="item.customer_name + ' · ' + item.table_no"></p>
+                                    <div class="flex items-center justify-between gap-2 mt-1 text-[11px] text-ink-secondary">
+                                        <span class="font-semibold text-coffee-800 tabular-nums" x-text="'Rp ' + item.total.toLocaleString('id-ID')"></span>
+                                        <span x-text="item.created_at_human"></span>
+                                    </div>
+                                </a>
+                            </template>
+                        </div>
+
+                        <div class="p-2.5 border-t border-beige-200 bg-cream-100/60">
+                            <a href="{{ route('kasir.antrean', ['status' => 'menunggu_verifikasi']) }}"
+                               class="min-h-11 w-full inline-flex items-center justify-center rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
+                                Lihat Antrean Masuk
+                            </a>
+                        </div>
+                    </div>
+
+                    <div x-cloak
+                         x-show="toastOpen"
+                         role="status"
+                         aria-live="polite"
+                         class="fixed top-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-card bg-coffee-950 text-surface shadow-modal border border-coffee-700/40 p-4 flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium text-beige-200">Pesanan baru masuk</p>
+                            <p class="text-sm font-semibold text-surface mt-0.5 tabular-nums" x-text="toastMessage"></p>
+                            <div class="mt-2.5">
+                                <a :href="antreanUrl + '?status=menunggu_verifikasi&search=' + encodeURIComponent(toastOrderNo)"
+                                   class="min-h-11 inline-flex items-center px-4 py-1.5 rounded-full bg-surface text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors">
+                                    Cek Pesanan
+                                </a>
+                            </div>
+                        </div>
+                        <button type="button"
+                                @click="toastOpen = false"
+                                aria-label="Tutup notifikasi pesanan"
+                                class="min-h-11 min-w-11 -mt-1 -mr-1 rounded-full inline-flex items-center justify-center text-beige-200 hover:bg-coffee-800 hover:text-surface transition-colors shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative" @click.away="profileDropdown = false">
                     <button type="button"
                             @click="profileDropdown = !profileDropdown"
                             :aria-expanded="profileDropdown.toString()"
@@ -187,6 +307,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
         </header>
 
         @if(session('success') || session('error'))
@@ -404,6 +525,116 @@
             </form>
         </div>
     </div>
+
+    <script>
+        function kasirNotifications(config) {
+            return {
+                open: false,
+                endpoint: config.endpoint,
+                antreanUrl: config.antreanUrl,
+                version: config.version || '',
+                waitingCount: Number(config.waitingCount || 0),
+                latestOrderId: Number(config.latestOrderId || 0),
+                orders: Array.isArray(config.orders) ? config.orders : [],
+                soundEnabled: localStorage.getItem('jp_kasir_sound') === '1',
+                toastOpen: false,
+                toastMessage: '',
+                toastOrderNo: '',
+                toastTimer: null,
+                pollTimer: null,
+
+                init() {
+                    this.pollTimer = setInterval(() => {
+                        if (document.visibilityState === 'visible') {
+                            this.pollNow();
+                        }
+                    }, 10000);
+
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') {
+                            this.pollNow();
+                        }
+                    });
+                },
+
+                toggleSound() {
+                    this.soundEnabled = !this.soundEnabled;
+                    localStorage.setItem('jp_kasir_sound', this.soundEnabled ? '1' : '0');
+                    if (this.soundEnabled) {
+                        this.playChime();
+                    }
+                },
+
+                playChime() {
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return;
+                        const ctx = new AudioCtx();
+                        const notes = [659.25, 880];
+                        notes.forEach((freq, idx) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.value = freq;
+                            const start = ctx.currentTime + idx * 0.14;
+                            gain.gain.setValueAtTime(0.001, start);
+                            gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+                            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(start);
+                            osc.stop(start + 0.26);
+                        });
+                    } catch {
+                        // Abaikan bila browser belum mengizinkan audio konteks
+                    }
+                },
+
+                async pollNow() {
+                    try {
+                        const url = `${this.endpoint}?v=${encodeURIComponent(this.version)}`;
+                        const res = await fetch(url, {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                        });
+                        if (!res.ok) return;
+
+                        const data = await res.json();
+                        if (!data || !data.changed) return;
+
+                        const prevLatestId = this.latestOrderId;
+                        this.version = data.v || '';
+                        this.waitingCount = Number(data.waiting_count || 0);
+                        this.latestOrderId = Number(data.latest_order_id || 0);
+                        this.orders = Array.isArray(data.orders) ? data.orders : [];
+
+                        window.dispatchEvent(new CustomEvent('kasir-notif-updated', {
+                            detail: { waiting_count: this.waitingCount },
+                        }));
+
+                        if (this.latestOrderId > prevLatestId && this.orders.length > 0) {
+                            const newest = this.orders[0];
+                            this.toastOrderNo = newest.order_no;
+                            this.toastMessage = `${newest.order_no} · ${newest.customer_name} (Rp ${Number(newest.total).toLocaleString('id-ID')})`;
+                            this.toastOpen = true;
+                            clearTimeout(this.toastTimer);
+                            this.toastTimer = setTimeout(() => {
+                                this.toastOpen = false;
+                            }, 6000);
+
+                            if (this.soundEnabled) {
+                                this.playChime();
+                            }
+                        }
+                    } catch {
+                        // Biarkan polling berikutnya mencoba ulang secara senyap
+                    }
+                },
+            };
+        }
+    </script>
 
     @stack('scripts')
 </body>

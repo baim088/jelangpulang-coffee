@@ -19,11 +19,11 @@ class OrderService
     ) {}
 
     /**
-     * Generate format nomor pesanan unik per hari: JP-YYYYMMDD-NNNN (BR-12).
+     * Generate format nomor pesanan unik per hari: JP-YYMMDD-NN (BR-12).
      */
     public function generateOrderNumber(): string
     {
-        $today = now()->format('Ymd');
+        $today = now()->format('ymd');
         $prefix = "JP-{$today}-";
 
         // Ambil nomor urut terakhir hari ini
@@ -39,7 +39,7 @@ class OrderService
             }
         }
 
-        return $prefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+        return $prefix . str_pad($nextSeq, 2, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -134,5 +134,47 @@ class OrderService
             'payment_proof' => $path,
             'status' => 'menunggu_verifikasi',
         ]);
+    }
+
+    /**
+     * Ringkasan versi & jumlah antrean menunggu verifikasi untuk polling ringan kasir.
+     */
+    public function waitingNotificationState(): array
+    {
+        $summary = Order::where('status', 'menunggu_verifikasi')
+            ->selectRaw('COUNT(*) as cnt, COALESCE(MAX(id), 0) as max_id, MAX(updated_at) as max_updated')
+            ->first();
+
+        $waitingCount = (int) ($summary->cnt ?? 0);
+        $latestId = (int) ($summary->max_id ?? 0);
+        $version = "{$waitingCount}:{$latestId}:" . ($summary->max_updated ?? '');
+
+        return [
+            'version' => $version,
+            'waiting_count' => $waitingCount,
+            'latest_order_id' => $latestId,
+        ];
+    }
+
+    /**
+     * Daftar ringkas pesanan terbaru yang menunggu verifikasi untuk dropdown notifikasi kasir.
+     */
+    public function waitingNotificationOrders(int $limit = 5): array
+    {
+        return Order::where('status', 'menunggu_verifikasi')
+            ->latest('id')
+            ->limit($limit)
+            ->get(['id', 'order_no', 'customer_name', 'table_no', 'total', 'payment_proof', 'created_at'])
+            ->map(fn (Order $order) => [
+                'id' => $order->id,
+                'order_no' => $order->order_no,
+                'customer_name' => $order->customer_name,
+                'table_no' => $order->table_no ?: 'Takeaway',
+                'total' => (int) $order->total,
+                'has_proof' => !empty($order->payment_proof),
+                'created_at_human' => $order->created_at?->diffForHumans() ?? '',
+            ])
+            ->values()
+            ->all();
     }
 }

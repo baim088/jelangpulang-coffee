@@ -201,6 +201,7 @@ class KasirFlowTest extends TestCase
         // Pastikan order tersimpan di DB
         $order = Order::where('customer_name', 'Dimas')->first();
         $this->assertNotNull($order);
+        $this->assertMatchesRegularExpression('/^JP-\d{6}-\d{2,}$/', $order->order_no);
         $this->assertEquals('walk_in', $order->channel);
         $this->assertEquals('cash', $order->payment_method);
         $this->assertEquals(44000, $order->total); // 22000 x 2
@@ -245,5 +246,72 @@ class KasirFlowTest extends TestCase
         $response->assertSee('JELANGPULANG');
         $response->assertSee('JP-TEST-0004');
         $response->assertSee('Kembalian:');
+    }
+
+    public function test_generate_order_number_uses_short_sequential_format()
+    {
+        $service = app(\App\Services\OrderService::class);
+        $todayShort = now()->format('ymd');
+
+        $first = $service->generateOrderNumber();
+        $this->assertEquals("JP-{$todayShort}-01", $first);
+
+        Order::create([
+            'order_no' => $first,
+            'customer_name' => 'Pelanggan Uji',
+            'channel' => 'walk_in',
+            'status' => 'menunggu_verifikasi',
+            'payment_method' => 'cash',
+            'subtotal' => 20000,
+            'total' => 20000,
+        ]);
+
+        $second = $service->generateOrderNumber();
+        $this->assertEquals("JP-{$todayShort}-02", $second);
+    }
+
+    public function test_api_notifications_kasir_returns_changes_only_when_updated()
+    {
+        $user = User::where('role', 'user')->first();
+        $kasir = User::where('role', 'kasir')->first();
+
+        $this->actingAs($user)->getJson(route('kasir.api_notifications'))->assertStatus(403);
+
+        $firstRes = $this->actingAs($kasir)->getJson(route('kasir.api_notifications'));
+        $firstRes->assertOk()->assertJson([
+            'changed' => true,
+            'waiting_count' => 0,
+            'latest_order_id' => 0,
+        ]);
+
+        $v = $firstRes->json('v');
+
+        $this->actingAs($kasir)
+            ->getJson(route('kasir.api_notifications', ['v' => $v]))
+            ->assertOk()
+            ->assertExactJson([
+                'changed' => false,
+                'v' => $v,
+            ]);
+
+        $order = Order::create([
+            'order_no' => 'JP-261208-01',
+            'customer_name' => 'Rani',
+            'table_no' => '03',
+            'channel' => 'self_order',
+            'status' => 'menunggu_verifikasi',
+            'payment_method' => 'qris',
+            'subtotal' => 22000,
+            'total' => 22000,
+        ]);
+
+        $updatedRes = $this->actingAs($kasir)->getJson(route('kasir.api_notifications', ['v' => $v]));
+        $updatedRes->assertOk()
+            ->assertJson([
+                'changed' => true,
+                'waiting_count' => 1,
+                'latest_order_id' => $order->id,
+            ])
+            ->assertJsonPath('orders.0.order_no', 'JP-261208-01');
     }
 }

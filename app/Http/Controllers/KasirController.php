@@ -342,4 +342,27 @@ class KasirController extends Controller
 
         return view('kasir.struk', compact('order', 'store'));
     }
+
+    /**
+     * Endpoint polling hemat berbasis versi perubahan untuk notifikasi kasir.
+     */
+    public function apiNotifications(Request $request)
+    {
+        $state = $this->orderService->waitingNotificationState();
+
+        if ($request->query('v') === $state['version']) {
+            return response()->json([
+                'changed' => false,
+                'v' => $state['version'],
+            ]);
+        }
+
+        return response()->json([
+            'changed' => true,
+            'v' => $state['version'],
+            'waiting_count' => $state['waiting_count'],
+            'latest_order_id' => $state['latest_order_id'],
+            'orders' => $this->orderService->waitingNotificationOrders(),
+        ]);
+    }
 }
