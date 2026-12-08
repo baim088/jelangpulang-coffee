@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
@@ -73,4 +74,18 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'role:kasir,admin'])
 
     Route::get('/rekap', [KasirController::class, 'rekap'])->name('rekap');
     Route::get('/pesanan/{order_no}/struk', [KasirController::class, 'struk'])->name('struk');
+});
+
+// Modul D: Back-Office Admin (FR-D01 s/d FR-D20)
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/pengaturan', [AdminController::class, 'settings'])->name('settings');
+    Route::put('/pengaturan', [AdminController::class, 'updateSettings'])->name('settings.update');
+
+    Route::get('/pengguna', [AdminController::class, 'users'])->name('users');
+    Route::post('/pengguna', [AdminController::class, 'storeUser'])->name('users.store');
+    Route::put('/pengguna/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+    Route::patch('/pengguna/{user}/status', [AdminController::class, 'toggleUserStatus'])->name('users.toggle_status');
+    Route::patch('/pengguna/{user}/password', [AdminController::class, 'resetUserPassword'])->name('users.reset_password');
 });

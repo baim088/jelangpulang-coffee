@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ $title ?? 'Panel Admin - JelangPulang' }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-cream-100 font-body text-ink antialiased flex min-h-screen"
+      x-data="{
+          mobileMenuOpen: false,
+          editProfileModal: {{ (!old('_admin_user_form') && ($errors->has('name') || $errors->has('email') || $errors->has('phone'))) ? 'true' : 'false' }},
+          editPasswordModal: {{ (!old('_admin_user_form') && ($errors->has('current_password') || $errors->has('password'))) ? 'true' : 'false' }},
+          profileDropdown: false
+      }"
+      @keydown.escape.window="mobileMenuOpen = false; profileDropdown = false; editProfileModal = false; editPasswordModal = false">
+
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-coffee-800 focus:text-surface focus:text-sm focus:font-semibold">
+        Lewati ke konten utama
+    </a>
+
+    <div x-cloak
+         x-show="mobileMenuOpen"
+         @click="mobileMenuOpen = false"
+         aria-hidden="true"
+         class="fixed inset-0 z-40 bg-coffee-950/50 lg:hidden print:hidden"></div>
+
+    <aside id="admin-sidebar"
+           aria-label="Sidebar admin"
+           :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+           class="fixed left-0 top-0 h-full w-64 bg-surface z-50 flex flex-col justify-between border-r border-beige-200 transition-transform duration-200 motion-reduce:transition-none lg:transition-none print:hidden">
+        <div class="flex flex-col overflow-y-auto">
+            <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-beige-200 shrink-0">
+                <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center min-h-11 rounded-lg">
+                    <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" class="h-8 w-auto object-contain">
+                </a>
+                <button type="button"
+                        @click="mobileMenuOpen = false"
+                        aria-label="Tutup menu navigasi"
+                        class="lg:hidden min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="px-4 py-4 space-y-5">
+                <div>
+                    <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Panel Admin</p>
+                    <nav aria-label="Menu utama admin" class="flex flex-col gap-1.5">
+                        <a href="{{ route('admin.dashboard') }}"
+                           @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.dashboard') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="7" height="9" x="3" y="3" rx="1" />
+                                <rect width="7" height="5" x="14" y="3" rx="1" />
+                                <rect width="7" height="9" x="14" y="12" rx="1" />
+                                <rect width="7" height="5" x="3" y="16" rx="1" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a href="{{ route('admin.users') }}"
+                           @if(request()->routeIs('admin.users*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.users*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            <span>Akun Pengguna</span>
+                        </a>
+
+                        <a href="{{ route('admin.settings') }}"
+                           @if(request()->routeIs('admin.settings*')) aria-current="page" @endif
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input transition-colors text-sm {{ request()->routeIs('admin.settings*') ? 'bg-coffee-800 text-surface font-semibold shadow-card' : 'text-ink-secondary font-medium hover:bg-cream-100 hover:text-coffee-950' }}">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <span>Pengaturan Toko</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="pt-4 border-t border-beige-200">
+                    <p class="px-3 mb-2 text-xs font-semibold text-ink-secondary">Operasional Kasir</p>
+                    <nav aria-label="Menu pintas kasir" class="flex flex-col gap-1.5">
+                        <a href="{{ route('kasir.antrean') }}"
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input text-sm font-medium text-ink-secondary hover:bg-cream-100 hover:text-coffee-950 transition-colors">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                <path d="M8 7h8" />
+                                <path d="M8 11h8" />
+                            </svg>
+                            <span>Antrean Pesanan</span>
+                        </a>
+                        <a href="{{ route('kasir.pos') }}"
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input text-sm font-medium text-ink-secondary hover:bg-cream-100 hover:text-coffee-950 transition-colors">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="14" x="3" y="4" rx="2" />
+                                <path d="M3 10h18" />
+                            </svg>
+                            <span>POS / Walk-in</span>
+                        </a>
+                        <a href="{{ route('kasir.rekap') }}"
+                           class="min-h-11 flex items-center gap-2.5 px-3 py-2.5 rounded-input text-sm font-medium text-ink-secondary hover:bg-cream-100 hover:text-coffee-950 transition-colors">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="16" height="20" x="4" y="2" rx="2" />
+                                <line x1="8" x2="16" y1="6" y2="6" />
+                                <line x1="8" x2="16" y1="10" y2="10" />
+                            </svg>
+                            <span>Rekap Shift</span>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="lg:pl-64 flex flex-col flex-1 min-h-screen min-w-0 print:pl-0">
+        <header class="h-16 bg-surface border-b border-beige-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between lg:justify-end gap-3 sticky top-0 z-30 print:hidden">
+            <button type="button"
+                    @click="mobileMenuOpen = true"
+                    :aria-expanded="mobileMenuOpen.toString()"
+                    aria-controls="admin-sidebar"
+                    aria-label="Buka menu navigasi"
+                    class="lg:hidden min-h-11 min-w-11 rounded-full inline-flex items-center justify-center bg-cream-100 text-coffee-950 hover:bg-beige-200 transition-colors shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="4" x2="20" y1="6" y2="6" />
+                    <line x1="4" x2="20" y1="12" y2="12" />
+                    <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+            </button>
+
+            <div class="relative" @click.away="profileDropdown = false">
+                <button type="button"
+                        @click="profileDropdown = !profileDropdown"
+                        :aria-expanded="profileDropdown.toString()"
+                        aria-haspopup="true"
+                        aria-label="Menu akun {{ auth()->user()->name }}"
+                        class="min-h-11 min-w-11 flex items-center gap-2 px-2 py-1 rounded-full hover:bg-cream-100 active:bg-beige-200 transition-colors">
+                    <span class="w-8 h-8 rounded-full bg-coffee-800 text-surface flex items-center justify-center font-heading font-semibold text-xs shrink-0">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                    </span>
+                    <span class="text-xs font-semibold text-ink hidden md:inline-block max-w-[140px] truncate">{{ auth()->user()->name }}</span>
+                    <svg class="w-4 h-4 text-ink-secondary transition-transform motion-reduce:transition-none" :class="profileDropdown ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div x-cloak
+                     x-show="profileDropdown"
+                     class="absolute right-0 mt-2 w-60 rounded-card bg-surface shadow-dropdown border border-beige-200 py-2 z-50">
+                    <div class="px-4 py-2.5 border-b border-beige-200">
+                        <p class="text-xs font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
+                        <p class="text-xs text-ink-secondary truncate">{{ auth()->user()->email }}</p>
+                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium capitalize bg-beige-200 text-coffee-950">
+                            Role: {{ auth()->user()->role }}
+                        </span>
+                    </div>
+
+                    <div class="py-1">
+                        <button type="button"
+                                @click="editProfileModal = true; profileDropdown = false"
+                                class="w-full text-left px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 flex items-center gap-2.5 transition-colors">
+                            <svg class="w-4 h-4 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <span>Edit Profil</span>
+                        </button>
+
+                        <button type="button"
+                                @click="editPasswordModal = true; profileDropdown = false"
+                                class="w-full text-left px-4 min-h-11 text-xs font-medium text-ink hover:bg-cream-100 flex items-center gap-2.5 transition-colors">
+                            <svg class="w-4 h-4 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            <span>Ganti Sandi</span>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-beige-200 pt-1">
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-4 min-h-11 text-xs font-semibold text-danger hover:bg-cream-100 flex items-center gap-2.5 transition-colors">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" x2="9" y1="12" y2="12" />
+                                </svg>
+                                <span>Keluar / Ganti Sesi</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        @if(session('success') || session('error'))
+            <div class="fixed top-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-md space-y-2 pointer-events-none print:hidden">
+                @if(session('success'))
+                    <div x-data="{ show: true }"
+                         x-init="setTimeout(() => show = false, 4000)"
+                         x-show="show"
+                         role="status"
+                         aria-live="polite"
+                         class="p-3.5 pl-4 rounded-card bg-success text-surface shadow-dropdown flex items-center justify-between gap-3 text-sm font-medium pointer-events-auto">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                            <span class="flex-1">{{ session('success') }}</span>
+                        </div>
+                        <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="min-h-11 min-w-11 -mr-1.5 inline-flex items-center justify-center rounded-full hover:bg-coffee-950/15 transition-colors shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div x-data="{ show: true }"
+                         x-init="setTimeout(() => show = false, 5000)"
+                         x-show="show"
+                         role="alert"
+                         class="p-3.5 pl-4 rounded-card bg-danger text-surface shadow-dropdown flex items-center justify-between gap-3 text-sm font-medium pointer-events-auto">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" x2="12" y1="8" y2="12" />
+                                <line x1="12" x2="12.01" y1="16" y2="16" />
+                            </svg>
+                            <span class="flex-1">{{ session('error') }}</span>
+                        </div>
+                        <button type="button" @click="show = false" aria-label="Tutup pesan galat" class="min-h-11 min-w-11 -mr-1.5 inline-flex items-center justify-center rounded-full hover:bg-coffee-950/15 transition-colors shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        <main id="main-content" class="p-4 sm:p-6 lg:p-8 flex-1 print:p-0">
+            {{ $slot }}
+        </main>
+    </div>
+
+    <div x-cloak
+         x-show="editProfileModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="admin-profile-modal-title"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
+        <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editProfileModal = false">
+            <div class="flex items-center justify-between border-b border-beige-200 pb-3">
+                <h2 id="admin-profile-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Profil Admin</h2>
+                <button type="button" @click="editProfileModal = false" aria-label="Tutup modal edit profil" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form action="{{ route('customer.profile.update') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_name">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" id="admin_modal_name" name="name" value="{{ old('name', auth()->user()->name) }}" required
+                           class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_email">Alamat Email <span class="text-danger">*</span></label>
+                    <input type="email" id="admin_modal_email" name="email" value="{{ old('email', auth()->user()->email) }}" required
+                           class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_phone">Nomor Telepon / WhatsApp</label>
+                    <input type="text" id="admin_modal_phone" name="phone" value="{{ old('phone', auth()->user()->phone) }}"
+                           class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-beige-200">
+                    <button type="button" @click="editProfileModal = false" class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950">Batal</button>
+                    <button type="submit" class="min-h-11 px-5 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div x-cloak
+         x-show="editPasswordModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="admin-password-modal-title"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
+        <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editPasswordModal = false">
+            <div class="flex items-center justify-between border-b border-beige-200 pb-3">
+                <h2 id="admin-password-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Ganti Kata Sandi</h2>
+                <button type="button" @click="editPasswordModal = false" aria-label="Tutup modal ganti sandi" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form action="{{ route('customer.profile.password') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_current_password">Kata Sandi Saat Ini <span class="text-danger">*</span></label>
+                    <input type="password" id="admin_modal_current_password" name="current_password" required
+                           class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                    @error('current_password')
+                        <p class="text-danger text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_password">Kata Sandi Baru <span class="text-danger">*</span></label>
+                    <input type="password" id="admin_modal_password" name="password" required
+                           class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                    @error('password')
+                        <p class="text-danger text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-ink mb-1.5" for="admin_modal_password_confirmation">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
+                    <input type="password" id="admin_modal_password_confirmation" name="password_confirmation" required
+                           class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:outline-none focus:ring-2 focus:ring-coffee-800">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-beige-200">
+                    <button type="button" @click="editPasswordModal = false" class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950">Batal</button>
+                    <button type="submit" class="min-h-11 px-5 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950">Perbarui Sandi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
