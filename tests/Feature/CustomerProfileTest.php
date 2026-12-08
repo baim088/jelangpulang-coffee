@@ -142,4 +142,56 @@ class CustomerProfileTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertTrue(Hash::check('passwordbaru123', $user->fresh()->password));
     }
+
+    public function test_pantau_pesanan_belum_dibayar_mengarah_ke_pembayaran_dan_layout_payment_dua_kolom(): void
+    {
+        $user = User::where('role', 'user')->first();
+
+        $unpaidOrder = Order::create([
+            'order_no' => 'JP-UNPAID-01',
+            'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'channel' => 'self_order',
+            'status' => 'menunggu_verifikasi',
+            'payment_method' => 'qris',
+            'payment_proof' => null,
+            'subtotal' => 18000,
+            'total' => 18000,
+        ]);
+
+        $paidProofOrder = Order::create([
+            'order_no' => 'JP-PAID-02',
+            'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'channel' => 'self_order',
+            'status' => 'menunggu_verifikasi',
+            'payment_method' => 'qris',
+            'payment_proof' => 'proofs/dummy.jpg',
+            'subtotal' => 22000,
+            'total' => 22000,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/profil')
+            ->assertOk()
+            ->assertSee('Menunggu Pembayaran')
+            ->assertSee('href="' . route('order.payment', $unpaidOrder->order_no) . '"', false)
+            ->assertSee('href="' . route('order.status', $paidProofOrder->order_no) . '"', false)
+            ->assertDontSee('href="' . route('order.status', $unpaidOrder->order_no) . '"', false);
+
+        $this->actingAs($user)
+            ->get('/pesanan/riwayat')
+            ->assertOk()
+            ->assertSee('href="' . route('order.payment', $unpaidOrder->order_no) . '"', false)
+            ->assertSee('href="' . route('order.status', $paidProofOrder->order_no) . '"', false)
+            ->assertDontSee('href="' . route('order.status', $unpaidOrder->order_no) . '"', false);
+
+        $this->actingAs($user)
+            ->get(route('order.payment', $unpaidOrder->order_no))
+            ->assertOk()
+            ->assertSee('max-w-5xl', false)
+            ->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-5 items-start', false)
+            ->assertSee('QRIS JelangPulang')
+            ->assertSee('18.000');
+    }
 }

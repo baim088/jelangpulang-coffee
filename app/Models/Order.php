@@ -73,4 +73,11 @@ class Order extends Model
     {
         return $this->status === 'dibatalkan';
     }
+
+    public function needsQrisProof(): bool
+    {
+        return $this->isMenungguVerifikasi()
+            && $this->payment_method === 'qris'
+            && empty($this->payment_proof);
+    }
 }

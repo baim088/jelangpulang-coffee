@@ -86,10 +86,10 @@
                                     {{ $act->created_at->diffForHumans() }} &bull; Rp {{ number_format($act->total, 0, ',', '.') }}
                                 </p>
                                 <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $act->status === 'diproses' ? 'bg-coffee-800 text-surface' : 'bg-beige-200 text-coffee-950' }}">
-                                    {{ $act->status === 'diproses' ? 'Sedang Diracik Barista' : 'Menunggu Verifikasi' }}
+                                    {{ $act->isDiproses() ? 'Sedang Diracik Barista' : ($act->needsQrisProof() ? 'Menunggu Pembayaran' : 'Menunggu Verifikasi') }}
                                 </span>
                             </div>
-                            <a href="{{ route('order.status', $act->order_no) }}"
+                            <a href="{{ $act->needsQrisProof() ? route('order.payment', $act->order_no) : route('order.status', $act->order_no) }}"
                                class="min-h-11 px-4 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center justify-center shrink-0">
                                 Pantau
                             </a>
@@ -143,7 +143,7 @@
                             </div>
                             <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 sm:gap-0.5 shrink-0">
                                 <span class="font-body font-semibold text-sm text-coffee-800 tabular-nums">Rp {{ number_format($rec->total, 0, ',', '.') }}</span>
-                                <a href="{{ route('order.status', $rec->order_no) }}"
+                                <a href="{{ $rec->needsQrisProof() ? route('order.payment', $rec->order_no) : route('order.status', $rec->order_no) }}"
                                    class="min-h-11 inline-flex items-center text-xs text-coffee-800 hover:text-coffee-950 hover:underline font-semibold">
                                     Detail Pesanan
                                 </a>
