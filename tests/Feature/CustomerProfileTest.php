@@ -218,4 +218,28 @@ class CustomerProfileTest extends TestCase
             ->assertSee('Progres Pesanan Anda')
             ->assertSee('Rincian Pesanan');
     }
+
+    public function test_halaman_login_dan_register_memakai_layout_split_tanpa_navbar_atau_footer_publik(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('w-full max-w-5xl bg-surface rounded-modal', false)
+            ->assertSee('images/auth-illustration.svg')
+            ->assertSee('Selamat Datang Kembali')
+            ->assertSee('Masuk untuk memesan menu favorit dan memantau pesananmu.')
+            ->assertSee('font-heading text-2xl font-bold text-coffee-950 tracking-tight', false)
+            ->assertDontSee('Akun Uji Coba (Seeder Lokal)')
+            ->assertDontSee('Navigasi utama')
+            ->assertDontSee('Kunjungi &amp; Hubungi', false)
+            ->assertDontSee('Login with Google');
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('w-full max-w-5xl bg-surface rounded-modal', false)
+            ->assertSee('images/auth-illustration.svg')
+            ->assertSee('Buat Akun JelangPulang')
+            ->assertSee('Daftar agar riwayat pesanan dan profilmu tersimpan otomatis.')
+            ->assertDontSee('Navigasi utama')
+            ->assertDontSee('Kunjungi &amp; Hubungi', false);
+    }
 }

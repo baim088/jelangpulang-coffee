@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#FFFDF9"/>
+
+  <g stroke="#4A382D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Subtle top brick wall detail -->
+    <path d="M90 62h380M120 82h340M170 102h280"/>
+    <path d="M135 62v20M215 62v20M295 62v20M375 62v20M445 62v20"/>
+    <path d="M175 82v20M255 82v20M335 82v20M415 82v20"/>
+
+    <!-- Framed coffee emblem on left wall -->
+    <rect x="96" y="138" width="94" height="72" rx="4" fill="#F5F0E5"/>
+    <rect x="104" y="146" width="78" height="56" rx="2" fill="#FFFDF9"/>
+    <path d="M132 172h22v10a11 11 0 0 1-22 0v-10z"/>
+    <path d="M154 174h4a4 4 0 0 1 0 8h-4"/>
+    <path d="M138 164c0-4 4-4 4-8M146 164c0-4 4-4 4-8"/>
+
+    <!-- Pendant lamps -->
+    <path d="M265 0v148M430 0v130"/>
+    <path d="M235 178c4-18 14-30 30-30s26 12 30 30h-60z" fill="#F5F0E5"/>
+    <path d="M259 178a6 6 0 0 0 12 0"/>
+    <path d="M402 158c4-16 13-28 28-28s24 12 28 28h-56z" fill="#F5F0E5"/>
+    <path d="M424 158a6 6 0 0 0 12 0"/>
+
+    <!-- Wall shelves -->
+    <path d="M220 228h274M220 235h274"/>
+    <path d="M242 235v10M472 235v10"/>
+
+    <!-- Coffee canisters & jars on upper shelf -->
+    <rect x="234" y="190" width="24" height="38" rx="3" fill="#FFFDF9"/>
+    <path d="M234 198h24"/>
+    <rect x="266" y="196" width="22" height="32" rx="3" fill="#FFFDF9"/>
+    <path d="M266 203h22"/>
+    <rect x="296" y="186" width="26" height="42" rx="3" fill="#F5F0E5"/>
+    <path d="M296 194h26"/>
+
+    <!-- Stacked cups on upper shelf -->
+    <path d="M348 214h22v14h-22z"/>
+    <path d="M370 217h5a3 3 0 0 1 0 6h-5"/>
+    <path d="M350 200h18v14h-18z"/>
+    <path d="M368 203h4a3 3 0 0 1 0 6h-4"/>
+
+    <!-- Trailing plant on upper shelf right -->
+    <path d="M424 202h32l-4 26h-24l-4-26z" fill="#F5F0E5"/>
+    <path d="M434 202c-6-12-16-16-22-12M440 202c0-16 6-24 14-26M448 202c10-10 20-8 24-2M426 218c-10 8-14 20-10 34M454 218c8 10 10 22 6 36"/>
+
+    <!-- Lower back bar shelf -->
+    <path d="M220 296h274M220 302h274"/>
+    <path d="M238 272h32v24h-32z"/>
+    <path d="M238 280h32M254 272v24"/>
+    <path d="M286 270c0-4 4-6 8-6h10c4 0 8 2 8 6v26h-26v-26z" fill="#FFFDF9"/>
+    <path d="M328 274h20v22h-20z"/>
+    <path d="M354 274h20v22h-20z"/>
+    <path d="M380 274h20v22h-20z"/>
+
+    <!-- Back wall & counter partition -->
+    <path d="M60 426h480"/>
+    <path d="M60 426V130M540 426V130"/>
+
+    <!-- Espresso machine on counter left -->
+    <rect x="96" y="346" width="112" height="80" rx="6" fill="#F5F0E5"/>
+    <path d="M96 368h112"/>
+    <rect x="108" y="336" width="88" height="10" rx="2" fill="#FFFDF9"/>
+    <path d="M124 380h18v14h-18zM162 380h18v14h-18z"/>
+    <path d="M133 394v8M171 394v8"/>
+    <path d="M108 412h88"/>
+    <path d="M126 398h14v14h-14zM164 398h14v14h-14z" fill="#FFFDF9"/>
+    <path d="M196 376l18 18"/>
+
+    <!-- Coffee grinder next to machine -->
+    <rect x="226" y="376" width="32" height="50" rx="3" fill="#FFFDF9"/>
+    <path d="M224 352h36l-8 24h-20l-8-24z" fill="#F5F0E5"/>
+    <path d="M222 350h40"/>
+
+    <!-- V60 pour-over stand & server -->
+    <path d="M284 426v-54h42v54"/>
+    <path d="M292 362h26l-7 16h-12l-7-16z" fill="#FFFDF9"/>
+    <path d="M294 394h22l5 26a4 4 0 0 1-4 6h-24a4 4 0 0 1-4-6l5-26z" fill="#F5F0E5"/>
+    <path d="M316 398h6a5 5 0 0 1 0 10h-4"/>
+
+    <!-- Gooseneck kettle -->
+    <path d="M352 384h34l6 42h-46l6-42z" fill="#FFFDF9"/>
+    <path d="M356 384c2-6 24-6 26 0"/>
+    <path d="M366 378a3 3 0 0 1 6 0"/>
+    <path d="M350 412c-12 0-14-20-24-22"/>
+    <path d="M388 390h9a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-6"/>
+
+    <!-- Ceramic cup & saucer on right bar -->
+    <path d="M432 426h44"/>
+    <path d="M440 404h28v12a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10v-12z" fill="#F5F0E5"/>
+    <path d="M468 408h5a4 4 0 0 1 0 8h-5"/>
+
+    <!-- Front counter body -->
+    <rect x="70" y="426" width="460" height="14" rx="2" fill="#F5F0E5"/>
+    <rect x="82" y="440" width="436" height="128" fill="#FFFDF9"/>
+    <path d="M82 464h436"/>
+    <path d="M154 464v104M227 464v104M300 464v104M373 464v104M446 464v104"/>
+
+    <!-- Perspective floor tiles -->
+    <path d="M40 568h520"/>
+    <path d="M24 620h552M12 680h576M0 748h600"/>
+    <path d="M130 568 40 790M215 568 155 790M300 568v222M385 568l60 222M470 568l90 222"/>
+
+    <!-- Foreground round cafe table -->
+    <ellipse cx="300" cy="616" rx="116" ry="22" fill="#FFFDF9"/>
+    <ellipse cx="300" cy="612" rx="116" ry="20" fill="#F5F0E5"/>
+    <path d="M292 638v104M308 638v104"/>
+    <ellipse cx="300" cy="744" rx="48" ry="10" fill="#FFFDF9"/>
+
+    <!-- Coffee cup & plate on foreground table -->
+    <ellipse cx="272" cy="610" rx="22" ry="6" fill="#FFFDF9"/>
+    <path d="M259 592h26v10c0 6-6 9-13 9s-13-3-13-9v-10z" fill="#FFFDF9"/>
+    <path d="M285 595h5a4 4 0 0 1 0 7h-5"/>
+    <path d="M268 584c0-5 5-6 5-11M277 584c0-5 5-6 5-11"/>
+
+    <ellipse cx="338" cy="612" rx="24" ry="6" fill="#FFFDF9"/>
+    <path d="M326 609c4-10 20-10 24 0" fill="#FFFDF9"/>
+
+    <!-- Left stool -->
+    <ellipse cx="164" cy="642" rx="34" ry="9" fill="#FFFDF9"/>
+    <path d="M142 648l-8 84M186 648l8 84M164 651v76M138 698h52"/>
+
+    <!-- Right stool -->
+    <ellipse cx="436" cy="642" rx="34" ry="9" fill="#FFFDF9"/>
+    <path d="M414 648l-8 84M458 648l8 84M436 651v76M410 698h52"/>
+
+    <!-- Floor potted plant bottom right -->
+    <path d="M510 692h44l-6 52h-32l-6-52z" fill="#F5F0E5"/>
+    <path d="M532 692v-48M532 674c-18-8-26-22-22-36 12 4 20 16 22 36zM532 664c18-10 28-24 24-38-12 4-20 18-24 38zM532 648c-12-16-10-32 0-42 10 10 12 26 0 42z" fill="#FFFDF9"/>
+  </g>
+</svg>
