@@ -30,7 +30,7 @@
 
     <div x-data="posApp()" class="font-body text-ink flex flex-col gap-6">
         <header>
-            <h1 class="font-heading text-2xl sm:text-3xl font-semibold text-coffee-950 tracking-tight">POS Transaksi Walk-in</h1>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">POS Transaksi Walk-in</h1>
             <p class="text-sm text-ink-secondary mt-1">Catat pesanan pelanggan di kasir untuk pembayaran tunai atau QRIS.</p>
         </header>
 
@@ -154,7 +154,7 @@
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="flex-1 min-w-0">
                                             <span class="text-xs font-medium text-ink-secondary block truncate">{{ $category->name }}</span>
-                                            <h2 class="font-heading text-base font-medium text-coffee-950 leading-snug mt-0.5">{{ $product->name }}</h2>
+                                            <h2 class="font-heading text-base font-semibold text-coffee-950 leading-snug mt-0.5">{{ $product->name }}</h2>
                                         </div>
                                         @if($product->is_featured)
                                             <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-medium">Favorit</span>
@@ -338,7 +338,7 @@
                                 <div class="p-3 rounded-card bg-cream-100 border border-beige-200 flex flex-col gap-2.5">
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="flex-1 min-w-0">
-                                            <h3 class="font-heading font-medium text-sm text-coffee-950 truncate" x-text="item.name"></h3>
+                                            <h3 class="font-heading font-semibold text-sm text-coffee-950 truncate" x-text="item.name"></h3>
                                             <span class="text-xs text-ink-secondary"
                                                   x-show="item.variant"
                                                   x-text="'Varian: ' + (item.variant === 'ice' ? 'Ice' : (item.variant === 'hot' ? 'Hot' : item.variant))"></span>
