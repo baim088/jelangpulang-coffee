@@ -182,6 +182,8 @@ class CustomerProfileTest extends TestCase
         $this->actingAs($user)
             ->get('/pesanan/riwayat')
             ->assertOk()
+            ->assertSee('max-w-5xl', false)
+            ->assertSee('grid grid-cols-1 md:grid-cols-2 gap-4', false)
             ->assertSee('href="' . route('order.payment', $unpaidOrder->order_no) . '"', false)
             ->assertSee('href="' . route('order.status', $paidProofOrder->order_no) . '"', false)
             ->assertDontSee('href="' . route('order.status', $unpaidOrder->order_no) . '"', false);

@@ -1,7 +1,7 @@
 <x-customer-layout>
     <x-slot:title>Riwayat Pesanan - JelangPulang</x-slot:title>
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @if($errors->any())
             <div role="alert" class="mb-6 p-4 rounded-card bg-danger text-surface flex items-start gap-3">
                 <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,7 +54,7 @@
                 </a>
             </div>
         @else
-            <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($orders as $order)
                     @php
                         $mainItems = $order->items->whereNull('parent_id');
@@ -87,37 +87,42 @@
                             ],
                         };
                     @endphp
-                    <article class="bg-surface rounded-card p-5 shadow-card border border-beige-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1.5 min-w-0">
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span class="font-heading text-lg font-semibold text-coffee-950 tabular-nums">{{ $order->order_no }}</span>
-                                <span class="text-xs text-ink-secondary tabular-nums">&bull; {{ $order->created_at->format('d M Y, H:i') }} WIB</span>
+                    <article class="bg-surface rounded-card p-5 shadow-card border border-beige-200 flex flex-col justify-between gap-4">
+                        <div class="space-y-2 min-w-0">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="font-heading text-lg font-semibold text-coffee-950 tabular-nums block">{{ $order->order_no }}</span>
+                                    <span class="text-xs text-ink-secondary tabular-nums">{{ $order->created_at->format('d M Y, H:i') }} WIB</span>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold shrink-0 {{ $statusBadge['class'] }}">
+                                    {{ $statusBadge['label'] }}
+                                </span>
                             </div>
+
                             <p class="text-xs text-ink-secondary leading-relaxed">
                                 {{ $displayItems->pluck('product_name')->take(3)->join(', ') }}
                                 @if($displayItems->count() > 3) dkk. @endif
                             </p>
-                            <p class="text-xs font-medium text-coffee-700 tabular-nums">
-                                Metode: {{ $paymentLabel }} &bull; Total: <span class="font-semibold text-coffee-950">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
-                            </p>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-3 shrink-0">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $statusBadge['class'] }}">
-                                {{ $statusBadge['label'] }}
-                            </span>
+                        <div class="pt-3 border-t border-beige-200 flex items-center justify-between gap-3">
+                            <div class="text-xs text-ink-secondary tabular-nums">
+                                <span>{{ $paymentLabel }}</span>
+                                <span aria-hidden="true" class="mx-1">&bull;</span>
+                                <span class="font-semibold text-sm text-coffee-950">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                            </div>
 
                             <a href="{{ $order->needsQrisProof() ? route('order.payment', $order->order_no) : route('order.status', $order->order_no) }}"
-                               class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-semibold hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none">
+                               class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-semibold hover:bg-beige-200 active:bg-beige-300 transition-colors motion-reduce:transition-none shrink-0">
                                 Detail
                             </a>
                         </div>
                     </article>
                 @endforeach
+            </div>
 
-                <div class="pt-4">
-                    {{ $orders->links() }}
-                </div>
+            <div class="pt-5">
+                {{ $orders->links() }}
             </div>
         @endif
     </div>
