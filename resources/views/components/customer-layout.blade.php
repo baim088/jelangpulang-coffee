@@ -361,8 +361,8 @@
                     Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan
                 </p>
                 <div class="space-y-0.5 text-sm text-ink">
-                    <p>+62 812-3456-7890</p>
-                    <p>halo@jelangpulang.id</p>
+                    <p>087778417496</p>
+                    <p>bbaim898@gmail.com</p>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
                     <a href="https://maps.google.com/?q={{ urlencode('Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan') }}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
@@ -378,12 +378,12 @@
                             <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                         </svg>
                     </a>
-                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                    <a href="https://wa.me/6287778417496" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
                         </svg>
                     </a>
-                    <a href="mailto:halo@jelangpulang.id" aria-label="Kirim email ke JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                    <a href="mailto:bbaim898@gmail.com" aria-label="Kirim email ke JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect height="16" rx="2" width="20" x="2" y="4" />
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
