@@ -1,97 +1,237 @@
 <x-customer-layout>
-    <x-slot:title>Kontak — JelangPulang Coffee</x-slot:title>
+    <x-slot:title>Kontak - JelangPulang Coffee</x-slot:title>
 
-    <!-- Subtle decorative ambient background elements -->
-    <div class="relative w-full overflow-hidden pointer-events-none">
-        <div class="absolute -top-32 right-12 w-96 h-96 rounded-full bg-secondary-container/15 blur-3xl"></div>
-        <div class="absolute top-96 -left-20 w-80 h-80 rounded-full bg-primary-fixed/20 blur-3xl"></div>
-    </div>
+    @php
+        $waDigits = preg_replace('/\D+/', '', $storePhone);
+        if (str_starts_with($waDigits, '0')) {
+            $waDigits = '62' . substr($waDigits, 1);
+        }
+    @endphp
 
-    <!-- 1. Hero Header Section -->
-    <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 w-full relative z-10 text-center">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-high text-primary text-xs font-headline font-bold tracking-widest uppercase shadow-sm border border-outline-variant/30 mb-4">
-            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-            Sapaan &amp; Pertanyaan
-        </div>
-        <h1 class="font-display text-4xl sm:text-6xl font-extrabold text-primary uppercase tracking-tight leading-[0.95] mb-4">
-            Hubungi Kami.
-        </h1>
-        <p class="text-base sm:text-lg text-on-surface-variant max-w-xl mx-auto leading-relaxed">
-            Butuh reservasi meja kerja, pemesanan katering kantor / hampers botolan, atau kerja sama khusus? Kirimkan sapaan Anda melalui formulir di bawah ini.
-        </p>
-    </section>
-
-    <!-- 2. Formulir Pesan & Pertanyaan Interaktif (Centered) -->
-    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 w-full relative z-10">
-        <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-10 shadow-sm border border-outline-variant/30 relative" x-data="{
-            submitted: false,
-            loading: false,
-            name: '',
-            channel: '',
-            subject: '',
-            message: '',
-            submitForm() {
-                this.loading = true;
-                setTimeout(() => {
-                    this.loading = false;
-                    this.submitted = true;
-                    this.name = '';
-                    this.channel = '';
-                    this.subject = '';
-                    this.message = '';
-                    setTimeout(() => { this.submitted = false; }, 6000);
-                }, 700);
-            }
-        }">
-            <div class="mb-6">
-                <span class="text-xs font-headline font-bold text-secondary uppercase tracking-widest block mb-1">Formulir Langsung</span>
-                <h2 class="font-headline text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">Kirimkan Sapaan atau Pertanyaan</h2>
-                <p class="text-sm text-on-surface-variant mt-1">
-                    Masukan rasa, reservasi meja grup santai, atau kerja sama kopi botolan untuk agenda kantor Anda.
+    <section class="w-full bg-cream-100 pt-8 pb-16 lg:pt-12 lg:pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="max-w-2xl space-y-3">
+                <h1 class="font-heading text-4xl sm:text-5xl font-bold text-coffee-950 tracking-tight leading-[1.1]">
+                    Hubungi Kami
+                </h1>
+                <p class="text-base sm:text-lg text-ink-secondary leading-relaxed">
+                    Butuh reservasi meja kerja, pemesanan botolan untuk agenda kantor, atau pertanyaan seputar menu? Sampaikan langsung lewat kanal kedai di bawah ini.
                 </p>
             </div>
 
-            <form class="space-y-4" @submit.prevent="submitForm">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="flex flex-col gap-1.5">
-                        <label class="font-headline font-bold text-sm text-primary" for="contact-name">Nama Lengkap</label>
-                        <input x-model="name" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low text-on-surface text-sm placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container transition-all border border-outline-variant/20" id="contact-name" placeholder="Contoh: Rian Anggara" required type="text">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                <aside class="lg:col-span-5 rounded-modal bg-surface border border-beige-200 shadow-card p-6 sm:p-7 space-y-6">
+                    <div class="space-y-1">
+                        <h2 class="font-heading text-xl font-semibold text-coffee-950">Informasi &amp; Kanal Kedai</h2>
+                        <p class="text-sm text-ink-secondary">
+                            Terhubung langsung dengan tim kedai selama jam operasional berlangsung.
+                        </p>
                     </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label class="font-headline font-bold text-sm text-primary" for="contact-channel">Email / Nomor WhatsApp</label>
-                        <input x-model="channel" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low text-on-surface text-sm placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container transition-all border border-outline-variant/20" id="contact-channel" placeholder="rian@email.com atau 0812xxxx" required type="text">
+
+                    <dl class="space-y-4 text-sm border-t border-beige-200 pt-5">
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-coffee-800 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            <div>
+                                <dt class="text-xs font-semibold text-coffee-700">Alamat Kedai</dt>
+                                <dd class="mt-0.5 text-ink leading-relaxed">{{ $storeAddress }}</dd>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-coffee-800 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                            <div>
+                                <dt class="text-xs font-semibold text-coffee-700">Jam Operasional</dt>
+                                <dd class="mt-0.5 text-ink">Senin - Minggu: {{ $storeHours }}</dd>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-coffee-800 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                            <div>
+                                <dt class="text-xs font-semibold text-coffee-700">WhatsApp &amp; Telepon</dt>
+                                <dd class="mt-0.5 text-ink">{{ $storePhone }}</dd>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-coffee-800 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect height="16" rx="2" width="20" x="2" y="4" />
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                            </svg>
+                            <div>
+                                <dt class="text-xs font-semibold text-coffee-700">Email</dt>
+                                <dd class="mt-0.5 text-ink">{{ $storeEmail }}</dd>
+                            </div>
+                        </div>
+                    </dl>
+
+                    <div class="pt-2 border-t border-beige-200 flex flex-wrap gap-2.5">
+                        <a href="https://wa.me/{{ $waDigits }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
+                            Chat WhatsApp
+                        </a>
+                        <a href="mailto:{{ $storeEmail }}"
+                           class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors motion-reduce:transition-none">
+                            Kirim Email
+                        </a>
+                        <a href="https://maps.google.com/?q={{ urlencode($storeAddress) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors motion-reduce:transition-none">
+                            Google Maps
+                        </a>
                     </div>
-                </div>
+                </aside>
 
-                <div class="flex flex-col gap-1.5">
-                    <label class="font-headline font-bold text-sm text-primary" for="contact-subject">Subjek Pesan</label>
-                    <input x-model="subject" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low text-on-surface text-sm placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container transition-all border border-outline-variant/20" id="contact-subject" placeholder="Contoh: Booking Meja 6 Orang untuk Kamis Sore" required type="text">
-                </div>
+                <div class="lg:col-span-7 bg-surface rounded-modal p-6 sm:p-8 shadow-card border border-beige-200"
+                     x-data="{
+                        name: '',
+                        channel: '',
+                        subject: '',
+                        message: '',
+                        errorMsg: '',
+                        sentChannel: '',
+                        lastLink: '',
+                        sendVia(target) {
+                            this.errorMsg = '';
+                            if (!this.name.trim() || !this.channel.trim() || !this.subject.trim() || !this.message.trim()) {
+                                this.errorMsg = 'Mohon lengkapi nama, kontak Anda, subjek, dan detail pesan terlebih dahulu.';
+                                return;
+                            }
+                            const bodyText = 'Halo JelangPulang,\n\nNama: ' + this.name.trim()
+                                + '\nKontak: ' + this.channel.trim()
+                                + '\nSubjek: ' + this.subject.trim()
+                                + '\n\nPesan:\n' + this.message.trim();
 
-                <div class="flex flex-col gap-1.5">
-                    <label class="font-headline font-bold text-sm text-primary" for="contact-message">Detail Kebutuhan atau Pesan</label>
-                    <textarea x-model="message" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low text-on-surface text-sm placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container transition-all resize-y border border-outline-variant/20" id="contact-message" placeholder="Tuliskan tanggal kunjungan, jumlah cangkir yang dibutuhkan, atau catatan khusus seduhan..." required rows="4"></textarea>
-                </div>
+                            if (target === 'whatsapp') {
+                                this.lastLink = 'https://wa.me/{{ $waDigits }}?text=' + encodeURIComponent(bodyText);
+                                window.open(this.lastLink, '_blank', 'noopener,noreferrer');
+                                this.sentChannel = 'WhatsApp';
+                            } else {
+                                this.lastLink = 'mailto:{{ $storeEmail }}?subject=' + encodeURIComponent(this.subject.trim()) + '&body=' + encodeURIComponent(bodyText);
+                                window.location.href = this.lastLink;
+                                this.sentChannel = 'Email';
+                            }
+                        }
+                     }">
+                    <div class="mb-6">
+                        <h2 class="font-heading text-xl sm:text-2xl font-semibold text-coffee-950 tracking-tight">
+                            Susun Pesan untuk Kedai
+                        </h2>
+                        <p class="text-sm text-ink-secondary mt-1">
+                            Isi formulir di bawah ini untuk langsung membuka draf pesan terformat ke WhatsApp atau email JelangPulang.
+                        </p>
+                    </div>
 
-                <!-- Feedback Success Alert -->
-                <div x-cloak x-show="submitted" x-transition class="p-4 rounded-2xl bg-surface-container-high text-primary text-sm flex items-center gap-3 border border-outline-variant/30">
-                    <span class="material-symbols-outlined text-[22px] text-secondary">check_circle</span>
-                    <span>Terima kasih! Pesan Anda telah kami terima. Barista JelangPulang akan membalas segera melalui WhatsApp atau email.</span>
-                </div>
+                    <form class="space-y-4" novalidate @submit.prevent="sendVia('whatsapp')">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="font-body font-semibold text-sm text-coffee-950" for="contact-name">
+                                    Nama Lengkap <span class="text-danger" aria-hidden="true">*</span>
+                                </label>
+                                <input x-model="name"
+                                       id="contact-name"
+                                       type="text"
+                                       required
+                                       placeholder="Nama lengkap Anda"
+                                       class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-cream-100/70 text-ink text-sm placeholder:text-ink-secondary border border-beige-200 focus:bg-surface focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
+                            </div>
 
-                <!-- Tombol Submit -->
-                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <span class="text-xs text-on-surface-variant flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[16px] text-secondary">lock</span>
-                        Data Anda dijaga dengan hormat dan aman.
-                    </span>
-                    <button class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-primary-container text-on-primary hover:bg-primary font-headline text-base font-bold transition-all duration-200 shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2" :disabled="loading" type="submit">
-                        <span x-show="!loading">Kirim Pesan Sekarang</span>
-                        <span x-cloak x-show="loading">Mengirimkan...</span>
-                        <span class="material-symbols-outlined text-[18px]">send</span>
-                    </button>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="font-body font-semibold text-sm text-coffee-950" for="contact-channel">
+                                    Email atau Nomor WhatsApp <span class="text-danger" aria-hidden="true">*</span>
+                                </label>
+                                <input x-model="channel"
+                                       id="contact-channel"
+                                       type="text"
+                                       required
+                                       placeholder="nama@email.com atau 08xxxxxxxxxx"
+                                       class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-cream-100/70 text-ink text-sm placeholder:text-ink-secondary border border-beige-200 focus:bg-surface focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label class="font-body font-semibold text-sm text-coffee-950" for="contact-subject">
+                                Subjek Pesan <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            <input x-model="subject"
+                                   id="contact-subject"
+                                   type="text"
+                                   required
+                                   placeholder="Contoh: Reservasi meja 6 orang untuk Kamis sore"
+                                   class="w-full min-h-11 px-3.5 py-2.5 rounded-input bg-cream-100/70 text-ink text-sm placeholder:text-ink-secondary border border-beige-200 focus:bg-surface focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label class="font-body font-semibold text-sm text-coffee-950" for="contact-message">
+                                Detail Kebutuhan atau Pesan <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            <textarea x-model="message"
+                                      id="contact-message"
+                                      rows="4"
+                                      required
+                                      placeholder="Tuliskan tanggal kunjungan, jumlah porsi, atau pertanyaan Anda..."
+                                      class="w-full px-3.5 py-2.5 rounded-input bg-cream-100/70 text-ink text-sm placeholder:text-ink-secondary border border-beige-200 focus:bg-surface focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none resize-y"></textarea>
+                        </div>
+
+                        <div x-cloak x-show="errorMsg !== ''" role="alert" class="p-3.5 rounded-card bg-danger text-surface text-sm flex items-center gap-2.5">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" x2="12" y1="8" y2="12" />
+                                <line x1="12" x2="12.01" y1="16" y2="16" />
+                            </svg>
+                            <span x-text="errorMsg"></span>
+                        </div>
+
+                        <div x-cloak x-show="sentChannel !== ''" role="status" class="p-4 rounded-card bg-cream-100 border border-beige-300 text-coffee-950 text-sm flex flex-col gap-1.5">
+                            <div class="flex items-center gap-2 font-semibold">
+                                <svg class="w-5 h-5 text-success shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m9 12 2 2 4-4" />
+                                </svg>
+                                <span x-text="'Draf pesan disiapkan untuk ' + sentChannel + '.'"></span>
+                            </div>
+                            <p class="text-xs text-ink-secondary">
+                                Jika aplikasi tidak terbuka otomatis,
+                                <a :href="lastLink" target="_blank" rel="noopener noreferrer" class="font-semibold text-coffee-800 underline underline-offset-2 hover:text-coffee-950">
+                                    klik di sini untuk membuka draf pesan
+                                </a>.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-xs text-ink-secondary">
+                                Pesan dikirim langsung melalui aplikasi WhatsApp atau email Anda.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button"
+                                        @click="sendVia('email')"
+                                        class="min-h-11 px-5 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 text-sm font-semibold transition-colors motion-reduce:transition-none">
+                                    Kirim via Email
+                                </button>
+                                <button type="submit"
+                                        class="min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 text-sm font-semibold transition-colors motion-reduce:transition-none inline-flex items-center justify-center gap-2">
+                                    <span>Kirim via WhatsApp</span>
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m22 2-7 20-4-9-9-4Z" />
+                                        <path d="M22 2 11 13" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
     </section>
 </x-customer-layout>
