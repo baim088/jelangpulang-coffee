@@ -34,34 +34,6 @@
     --shadow-card: 0 2px 10px rgba(48, 35, 29, 0.05);
     --shadow-dropdown: 0 8px 20px rgba(48, 35, 29, 0.08);
     --shadow-modal: 0 16px 36px rgba(48, 35, 29, 0.12);
-
-    /* Temporary legacy aliases for unrevamped Blade views; remove after full UI revamp */
-    --font-display: var(--font-heading);
-    --font-headline: var(--font-heading);
-    --font-price: var(--font-heading);
-    --color-primary: #4A382D;
-    --color-primary-container: #66503F;
-    --color-primary-fixed: #E8DCCB;
-    --color-on-primary: #FFFDF9;
-    --color-secondary: #66503F;
-    --color-secondary-container: #D9C6AD;
-    --color-secondary-fixed: #E8DCCB;
-    --color-on-secondary: #FFFDF9;
-    --color-on-secondary-container: #30231D;
-    --color-surface-bright: #F5F0E5;
-    --color-surface-container-lowest: #FFFDF9;
-    --color-surface-container-low: #F5F0E5;
-    --color-surface-container: #E8DCCB;
-    --color-surface-container-high: #E8DCCB;
-    --color-surface-container-highest: #D9C6AD;
-    --color-on-surface: #29231F;
-    --color-on-surface-variant: #6B6055;
-    --color-outline: #6B6055;
-    --color-outline-variant: #D9C6AD;
-    --color-error: #C64B42;
-    --color-error-container: #FDECEC;
-    --color-on-error: #FFFDF9;
-    --color-on-error-container: #7F1D1D;
 }
 
 @layer base {
