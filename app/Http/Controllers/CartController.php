@@ -24,7 +24,7 @@ class CartController extends Controller
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'variant' => 'nullable|string|in:hot,ice,all',
-            'sweetness' => 'nullable|string|in:normal,less,subtle',
+            'sweetness' => 'nullable|string|in:no_sugar,less_sugar,normal',
             'ice_level' => 'nullable|string|in:normal_ice,less_ice',
             'add_ons' => 'nullable|array',
             'add_ons.*' => 'integer|exists:products,id',
@@ -37,7 +37,7 @@ class CartController extends Controller
 
         $options = [
             'sweetness' => $validated['sweetness'] ?? 'normal',
-            'ice_level' => $validated['ice_level'] ?? 'normal_ice',
+            'ice_level' => $variant === 'ice' ? ($validated['ice_level'] ?? 'normal_ice') : null,
         ];
 
         $addonIds = $validated['add_ons'] ?? [];

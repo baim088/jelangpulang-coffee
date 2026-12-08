@@ -42,11 +42,8 @@ class CartService
     {
         $cart = $this->all();
 
-        // Hitung harga dasar produk (ditambah ice delta jika varian ice)
+        // Harga Ice dan Hot disamakan menggunakan harga dasar produk
         $unitPrice = $product->price;
-        if ($variant === 'ice' && $product->ice_price_delta > 0) {
-            $unitPrice += $product->ice_price_delta;
-        }
 
         // Ambil add-on yang dipilih (hanya yang valid dan terelasi)
         $addons = [];

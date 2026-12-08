@@ -208,7 +208,7 @@ class JelangPulangSeeder extends Seeder
         $menuList = [
             // Signature
             [
-                'cat' => 'signature', 'name' => 'Kopi Jelang Pulang', 'price' => 22000, 'ice_delta' => 2000, 'featured' => true,
+                'cat' => 'signature', 'name' => 'Kopi Jelang Pulang', 'price' => 22000, 'ice_delta' => 0, 'featured' => true,
                 'desc' => 'Espresso, susu segar, gula aren, krim gurih (sea salt cream).',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot', 'Oatmilk', 'Extra sea salt cream', 'Gula aren'],
@@ -220,7 +220,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'signature', 'name' => 'Singgah Sebentar', 'price' => 23000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'signature', 'name' => 'Singgah Sebentar', 'price' => 23000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Espresso, susu segar, ekstrak pandan, santan kelapa.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot', 'Oatmilk'],
@@ -241,7 +241,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'signature', 'name' => 'Sisa Lelah', 'price' => 24000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'signature', 'name' => 'Sisa Lelah', 'price' => 24000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Espresso, cokelat pekat (dark chocolate), susu, kayu manis.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot', 'Oatmilk'],
@@ -252,7 +252,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'signature', 'name' => 'Jalur Lambat', 'price' => 26000, 'ice_delta' => 2000, 'featured' => true,
+                'cat' => 'signature', 'name' => 'Jalur Lambat', 'price' => 26000, 'ice_delta' => 0, 'featured' => true,
                 'desc' => 'Espresso, susu oat (oat milk), sirup karamel.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot'], // Oatmilk tidak diizinkan karena sudah oat
@@ -265,7 +265,7 @@ class JelangPulangSeeder extends Seeder
 
             // Kopi Klasik
             [
-                'cat' => 'kopi-klasik', 'name' => 'Americano / Long Black', 'price' => 18000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'kopi-klasik', 'name' => 'Americano / Long Black', 'price' => 18000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Espresso ganda dan air mineral segar.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot'],
@@ -274,7 +274,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'kopi-klasik', 'name' => 'Caffè Latte', 'price' => 21000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'kopi-klasik', 'name' => 'Caffè Latte', 'price' => 21000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Espresso dengan susu segar dan busa susu tipis lembut.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot', 'Oatmilk'],
@@ -284,7 +284,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'kopi-klasik', 'name' => 'Cappuccino', 'price' => 21000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'kopi-klasik', 'name' => 'Cappuccino', 'price' => 21000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Espresso dengan susu segar dan busa susu tebal klasik.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot', 'Oatmilk'],
@@ -294,7 +294,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'kopi-klasik', 'name' => 'Mochaccino', 'price' => 23000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'kopi-klasik', 'name' => 'Mochaccino', 'price' => 23000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Espresso, bubuk cokelat, dan susu segar.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Extra shot', 'Oatmilk'],
@@ -336,7 +336,7 @@ class JelangPulangSeeder extends Seeder
 
             // Non-Kopi
             [
-                'cat' => 'non-kopi', 'name' => 'Cokelat Pekat', 'price' => 22000, 'ice_delta' => 2000, 'featured' => true,
+                'cat' => 'non-kopi', 'name' => 'Cokelat Pekat', 'price' => 22000, 'ice_delta' => 0, 'featured' => true,
                 'desc' => 'Dark chocolate murni dan susu segar yang menenangkan.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Oatmilk'],
@@ -346,7 +346,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'non-kopi', 'name' => 'Matcha Latte', 'price' => 23000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'non-kopi', 'name' => 'Matcha Latte', 'price' => 23000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Bubuk teh hijau Jepang (matcha) otentik dan susu segar.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Oatmilk'],
@@ -356,7 +356,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'non-kopi', 'name' => 'Hojicha Latte', 'price' => 24000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'non-kopi', 'name' => 'Hojicha Latte', 'price' => 24000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Teh hijau panggang Jepang aromatik dan susu segar.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Oatmilk'],
@@ -366,7 +366,7 @@ class JelangPulangSeeder extends Seeder
                 ]
             ],
             [
-                'cat' => 'non-kopi', 'name' => 'Teh Tarik Susu', 'price' => 18000, 'ice_delta' => 2000, 'featured' => false,
+                'cat' => 'non-kopi', 'name' => 'Teh Tarik Susu', 'price' => 18000, 'ice_delta' => 0, 'featured' => false,
                 'desc' => 'Teh hitam pekat dengan susu kental manis dan susu evaporasi lembut.',
                 'has_hot' => true, 'has_ice' => true,
                 'allowed_addons' => ['Gula aren'],

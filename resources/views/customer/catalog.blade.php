@@ -160,9 +160,9 @@
                                             @if($product->has_ice && $product->has_hot)
                                                 Tersedia: Hot / Ice
                                             @elseif($product->has_ice)
-                                                Tersedia: Dingin (Ice)
+                                                Tersedia: Ice
                                             @else
-                                                Tersedia: Hangat (Hot)
+                                                Tersedia: Hot
                                             @endif
                                         </p>
                                     @endif
@@ -248,40 +248,30 @@
                             <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Suhu</legend>
                             <div class="grid grid-cols-2 gap-3">
                                 <template x-if="selectedProduct.has_ice">
-                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center justify-between transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center gap-2.5 transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
                                            :class="variant === 'ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
-                                        <span class="flex items-center gap-2.5">
-                                            <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <line x1="2" x2="22" y1="12" y2="12" />
-                                                <line x1="12" x2="12" y1="2" y2="22" />
-                                                <path d="m20 16-4-4 4-4" />
-                                                <path d="m4 8 4 4-4 4" />
-                                                <path d="m16 4-4 4-4-4" />
-                                                <path d="m8 20 4-4 4 4" />
-                                            </svg>
-                                            <span>
-                                                <span class="text-sm block">Dingin (Ice)</span>
-                                                <span class="text-xs font-normal text-ink-secondary block" x-text="selectedProduct.ice_price_delta > 0 ? '+Rp ' + selectedProduct.ice_price_delta.toLocaleString('id-ID') : 'Harga Tetap'"></span>
-                                            </span>
-                                        </span>
+                                        <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="2" x2="22" y1="12" y2="12" />
+                                            <line x1="12" x2="12" y1="2" y2="22" />
+                                            <path d="m20 16-4-4 4-4" />
+                                            <path d="m4 8 4 4-4 4" />
+                                            <path d="m16 4-4 4-4-4" />
+                                            <path d="m8 20 4-4 4 4" />
+                                        </svg>
+                                        <span class="text-sm">Ice</span>
                                         <input type="radio" name="variant" value="ice" x-model="variant" class="sr-only">
                                     </label>
                                 </template>
                                 <template x-if="selectedProduct.has_hot">
-                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center justify-between transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                    <label class="min-h-11 p-3 rounded-card border-2 flex items-center gap-2.5 transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
                                            :class="variant === 'hot' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
-                                        <span class="flex items-center gap-2.5">
-                                            <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M10 2v2" />
-                                                <path d="M14 2v2" />
-                                                <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
-                                                <path d="M6 2v2" />
-                                            </svg>
-                                            <span>
-                                                <span class="text-sm block">Hangat (Hot)</span>
-                                                <span class="text-xs font-normal text-ink-secondary block">Standar</span>
-                                            </span>
-                                        </span>
+                                        <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M10 2v2" />
+                                            <path d="M14 2v2" />
+                                            <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                                            <path d="M6 2v2" />
+                                        </svg>
+                                        <span class="text-sm">Hot</span>
                                         <input type="radio" name="variant" value="hot" x-model="variant" class="sr-only">
                                     </label>
                                 </template>
@@ -293,23 +283,20 @@
                         <fieldset class="space-y-2">
                             <legend class="font-heading text-base font-semibold text-coffee-950 block">Tingkat Manis</legend>
                             <div class="grid grid-cols-3 gap-2">
-                                <label class="min-h-11 p-2.5 rounded-input border text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="sweetness === 'no_sugar' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" name="sweetness" value="no_sugar" x-model="sweetness" class="sr-only">
+                                    <span class="text-xs">No Sugar</span>
+                                </label>
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
+                                       :class="sweetness === 'less_sugar' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
+                                    <input type="radio" name="sweetness" value="less_sugar" x-model="sweetness" class="sr-only">
+                                    <span class="text-xs">Less Sugar</span>
+                                </label>
+                                <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
                                        :class="sweetness === 'normal' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="sweetness" value="normal" x-model="sweetness" class="sr-only">
-                                    <span class="text-xs block">Normal</span>
-                                    <span class="text-[11px] font-normal text-ink-secondary block">100% Aren</span>
-                                </label>
-                                <label class="min-h-11 p-2.5 rounded-input border text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
-                                       :class="sweetness === 'less' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
-                                    <input type="radio" name="sweetness" value="less" x-model="sweetness" class="sr-only">
-                                    <span class="text-xs block">Less Sweet</span>
-                                    <span class="text-[11px] font-normal text-ink-secondary block">70%</span>
-                                </label>
-                                <label class="min-h-11 p-2.5 rounded-input border text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
-                                       :class="sweetness === 'subtle' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
-                                    <input type="radio" name="sweetness" value="subtle" x-model="sweetness" class="sr-only">
-                                    <span class="text-xs block">Sedikit</span>
-                                    <span class="text-[11px] font-normal text-ink-secondary block">30%</span>
+                                    <span class="text-xs">Normal</span>
                                 </label>
                             </div>
                         </fieldset>
@@ -317,7 +304,7 @@
 
                     <template x-if="selectedProduct && selectedProduct.type === 'racikan' && variant === 'ice'">
                         <fieldset class="space-y-2">
-                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Kepadatan Es</legend>
+                            <legend class="font-heading text-base font-semibold text-coffee-950 block">Pilihan Es</legend>
                             <div class="grid grid-cols-2 gap-2">
                                 <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
                                        :class="iceLevel === 'normal_ice' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
@@ -493,10 +480,7 @@
 
                 calculateTotal() {
                     if (!this.selectedProduct) return 0;
-                    let base = this.selectedProduct.price;
-                    if (this.variant === 'ice' && this.selectedProduct.ice_price_delta) {
-                        base += this.selectedProduct.ice_price_delta;
-                    }
+                    const base = this.selectedProduct.price;
                     let addonsTotal = 0;
                     if (this.selectedProduct.add_ons) {
                         this.selectedProduct.add_ons.forEach(a => {

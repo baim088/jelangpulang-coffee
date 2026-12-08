@@ -86,21 +86,29 @@
                                             </h2>
                                             @if($item['variant'] === 'ice')
                                                 <span class="px-2.5 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-medium">
-                                                    Dingin (Ice)
+                                                    Ice
                                                 </span>
                                             @elseif($item['variant'] === 'hot')
                                                 <span class="px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-medium">
-                                                    Hangat (Hot)
+                                                    Hot
                                                 </span>
                                             @endif
                                         </div>
 
                                         <div class="text-xs text-ink-secondary space-y-1">
                                             @if(isset($item['options']['sweetness']))
-                                                <p>Manis: <span class="font-medium text-ink">{{ ucfirst($item['options']['sweetness']) }}</span></p>
+                                                @php
+                                                    $sweetnessLabel = match($item['options']['sweetness']) {
+                                                        'no_sugar' => 'No Sugar',
+                                                        'less_sugar', 'less' => 'Less Sugar',
+                                                        'normal' => 'Normal',
+                                                        default => ucwords(str_replace('_', ' ', $item['options']['sweetness'])),
+                                                    };
+                                                @endphp
+                                                <p>Manis: <span class="font-medium text-ink">{{ $sweetnessLabel }}</span></p>
                                             @endif
                                             @if(isset($item['options']['ice_level']) && $item['variant'] === 'ice')
-                                                <p>Es: <span class="font-medium text-ink">{{ str_replace('_', ' ', ucfirst($item['options']['ice_level'])) }}</span></p>
+                                                <p>Es: <span class="font-medium text-ink">{{ ucwords(str_replace('_', ' ', $item['options']['ice_level'])) }}</span></p>
                                             @endif
                                             @if(!empty($item['add_ons']))
                                                 <div class="pt-0.5">

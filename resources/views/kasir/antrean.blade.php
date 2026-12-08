@@ -231,10 +231,18 @@
                                         @if(!empty($item->options) || $item->addOns->isNotEmpty())
                                             <div class="pl-5 mt-0.5 text-[11px] text-on-surface-variant space-y-0.5">
                                                 @if(isset($item->options['sweetness']))
-                                                    <div>Gula: {{ $item->options['sweetness'] }}</div>
+                                                    @php
+                                                        $sweetnessLabel = match($item->options['sweetness']) {
+                                                            'no_sugar' => 'No Sugar',
+                                                            'less_sugar', 'less' => 'Less Sugar',
+                                                            'normal' => 'Normal',
+                                                            default => ucwords(str_replace('_', ' ', $item->options['sweetness'])),
+                                                        };
+                                                    @endphp
+                                                    <div>Gula: {{ $sweetnessLabel }}</div>
                                                 @endif
                                                 @if(isset($item->options['ice_level']))
-                                                    <div>Es: {{ $item->options['ice_level'] }}</div>
+                                                    <div>Es: {{ ucwords(str_replace('_', ' ', $item->options['ice_level'])) }}</div>
                                                 @endif
                                                 @foreach($item->addOns as $addOn)
                                                     <div class="text-secondary font-medium">+ {{ $addOn->product_name }}</div>

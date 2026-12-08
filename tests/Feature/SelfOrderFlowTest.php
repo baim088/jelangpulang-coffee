@@ -50,12 +50,12 @@ class SelfOrderFlowTest extends TestCase
         $resAddToCart->assertSessionHas('success');
 
         // 5. Cek Isi Keranjang
-        // Harga: Rp 22.000 (dasar) + Rp 2.000 (ice delta) + Rp 7.000 (oatmilk) = Rp 31.000
+        // Harga: Rp 22.000 (dasar, Ice & Hot sama) + Rp 7.000 (oatmilk) = Rp 29.000
         $resCart = $this->get('/keranjang');
         $resCart->assertStatus(200);
         $resCart->assertSee('Kopi Jelang Pulang');
         $resCart->assertSee('Oatmilk');
-        $resCart->assertSee('31.000');
+        $resCart->assertSee('29.000');
 
         // 6. Akses Halaman Checkout
         $resCheckout = $this->get('/checkout');
@@ -75,14 +75,14 @@ class SelfOrderFlowTest extends TestCase
         $this->assertEquals('Dimas Pengunjung', $order->customer_name);
         $this->assertEquals('Meja 07', $order->table_no);
         $this->assertEquals('menunggu_verifikasi', $order->status);
-        $this->assertEquals(31000, $order->total);
+        $this->assertEquals(29000, $order->total);
         $resStoreOrder->assertRedirect(route('order.payment', $order->order_no));
 
         // 8. Akses Halaman Pembayaran QRIS
         $resPayment = $this->get(route('order.payment', $order->order_no));
         $resPayment->assertStatus(200);
         $resPayment->assertSee($order->order_no);
-        $resPayment->assertSee('31.000');
+        $resPayment->assertSee('29.000');
 
         // 9. Upload Bukti Transfer QRIS (Maks 2 MB)
         $fakeImage = UploadedFile::fake()->image('bukti_shopeepay.jpg', 600, 800);
@@ -120,8 +120,8 @@ class SelfOrderFlowTest extends TestCase
         $res = $this->postJson(route('cart.add'), [
             'product_id' => $kopi->id,
             'variant' => 'ice',
-            'sweetness' => 'normal',
-            'ice_level' => 'normal_ice',
+            'sweetness' => 'no_sugar',
+            'ice_level' => 'less_ice',
             'add_ons' => [$oatmilk->id],
             'qty' => 2,
             'note' => 'Sedikit es',
@@ -131,14 +131,19 @@ class SelfOrderFlowTest extends TestCase
             ->assertJson([
                 'message' => "2x {$kopi->name} ditambahkan ke pesanan",
                 'cart_count' => 2,
-                'cart_total' => 62000,
+                'cart_total' => 58000,
             ]);
 
         $resCatalog = $this->get(route('catalog.index'));
         $resCatalog->assertOk()
             ->assertSee('Lihat Keranjang')
             ->assertSee('2 item dalam pesanan')
-            ->assertSee('62.000');
+            ->assertSee('58.000');
+
+        $resCart = $this->get(route('cart.index'));
+        $resCart->assertOk()
+            ->assertSee('No Sugar')
+            ->assertSee('Less Ice');
     }
 
     public function test_non_ajax_add_to_cart_redirects_back_preserving_catalog_filter(): void
@@ -150,10 +155,13 @@ class SelfOrderFlowTest extends TestCase
         $res = $this->from('/katalog?kategori=signature')->post(route('cart.add'), [
             'product_id' => $kopi->id,
             'variant' => 'hot',
+            'sweetness' => 'less_sugar',
             'qty' => 1,
         ]);
 
         $res->assertRedirect('/katalog?kategori=signature')
             ->assertSessionHas('success', "1x {$kopi->name} ditambahkan ke pesanan");
+
+        $this->assertEquals(22000, app(\App\Services\CartService::class)->total());
     }
 }
