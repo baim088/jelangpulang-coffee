@@ -1,63 +1,111 @@
 <x-customer-layout>
-    <x-slot:title>Keranjang Pesanan — JelangPulang</x-slot:title>
+    <x-slot:title>Keranjang Pesanan - JelangPulang</x-slot:title>
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/30">
-            <div>
-                <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-primary tracking-tight uppercase leading-none">
-                    Keranjang Saya
-                </h1>
-                <p class="text-xs sm:text-sm text-on-surface-variant mt-1">Sajian terpilih untuk menemani jeda soremu.</p>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @if($errors->any())
+            <div role="alert" class="mb-6 p-4 rounded-card bg-danger text-surface flex items-start gap-3">
+                <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <div class="text-sm space-y-1">
+                    <p class="font-semibold">Keranjang belum dapat diperbarui</p>
+                    <ul class="list-disc list-inside text-xs space-y-0.5">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             </div>
-            <a href="{{ route('catalog.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-secondary hover:text-primary transition-colors">
-                <span class="material-symbols-outlined text-[16px]">add</span>
+        @endif
+
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-8 pb-4 border-b border-beige-200">
+            <div>
+                <h1 class="font-heading text-3xl sm:text-4xl font-bold text-coffee-950 tracking-tight leading-tight">
+                    Keranjang Pesanan
+                </h1>
+                <p class="text-sm text-ink-secondary mt-1">
+                    Sajian terpilih untuk menemani jeda soremu.
+                </p>
+            </div>
+            <a href="{{ route('catalog.index') }}"
+               class="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface border border-beige-300 text-xs font-semibold text-coffee-950 hover:bg-beige-200 transition-colors motion-reduce:transition-none">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
                 <span>Tambah Menu Lain</span>
             </a>
         </div>
 
         @if(empty($items))
-            <div class="text-center py-20 bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/30">
-                <span class="material-symbols-outlined text-6xl text-outline mb-2">shopping_bag</span>
-                <h3 class="font-headline text-2xl font-bold text-primary">Keranjang Belanja Kosong</h3>
-                <p class="text-sm text-on-surface-variant mt-1">Belum ada kopi atau camilan yang Anda pilih.</p>
-                <a href="{{ route('catalog.index') }}" class="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-full bg-primary text-on-primary font-headline text-base font-bold shadow-md hover:bg-primary-container transition-all">
-                    <span>Eksplorasi Menu</span>
-                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <div class="text-center py-16 px-6 bg-surface rounded-modal border border-beige-200 shadow-card">
+                <svg class="w-12 h-12 mx-auto text-coffee-700 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+                <h2 class="font-heading text-xl font-semibold text-coffee-950">Keranjang belanja masih kosong</h2>
+                <p class="text-sm text-ink-secondary mt-1">Belum ada kopi atau camilan yang Anda pilih.</p>
+                <a href="{{ route('catalog.index') }}"
+                   class="min-h-11 inline-flex items-center justify-center mt-6 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none">
+                    Lihat Katalog Menu
                 </a>
             </div>
         @else
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                <!-- Left Column: Item List -->
                 <div class="lg:col-span-7 space-y-4">
                     @foreach($items as $item)
-                        <div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm border border-outline-variant/30 flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-start justify-between gap-3">
-                                    <div>
-                                        <div class="flex items-center gap-2 mb-1">
+                        <article x-data="{ submitting: false }" class="bg-surface rounded-card p-4 sm:p-5 shadow-card border border-beige-200 flex flex-col justify-between">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-cream-100 border border-beige-200 shrink-0">
+                                        @if(!empty($item['photo']))
+                                            <img src="{{ asset($item['photo']) }}"
+                                                 alt="{{ $item['product_name'] }}"
+                                                 width="80"
+                                                 height="80"
+                                                 class="w-full h-full object-cover">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-coffee-700/70" aria-hidden="true">
+                                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M10 2v2" />
+                                                    <path d="M14 2v2" />
+                                                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                                                    <path d="M6 2v2" />
+                                                </svg>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                                            <h2 class="font-heading text-lg font-semibold text-coffee-950 leading-snug">
+                                                {{ $item['product_name'] }}
+                                            </h2>
                                             @if($item['variant'] === 'ice')
-                                                <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container text-[10px] font-bold font-headline">ICE</span>
+                                                <span class="px-2.5 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-medium">
+                                                    Dingin (Ice)
+                                                </span>
                                             @elseif($item['variant'] === 'hot')
-                                                <span class="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold font-headline">HOT</span>
+                                                <span class="px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-medium">
+                                                    Hangat (Hot)
+                                                </span>
                                             @endif
-                                            <h3 class="font-headline text-xl font-bold text-primary">{{ $item['product_name'] }}</h3>
                                         </div>
 
-                                        <!-- Customization Attributes -->
-                                        <div class="text-[11px] text-on-surface-variant space-y-0.5">
+                                        <div class="text-xs text-ink-secondary space-y-1">
                                             @if(isset($item['options']['sweetness']))
-                                                <p>Manis: <span class="font-semibold text-on-surface">{{ ucfirst($item['options']['sweetness']) }}</span></p>
+                                                <p>Manis: <span class="font-medium text-ink">{{ ucfirst($item['options']['sweetness']) }}</span></p>
                                             @endif
                                             @if(isset($item['options']['ice_level']) && $item['variant'] === 'ice')
-                                                <p>Es: <span class="font-semibold text-on-surface">{{ str_replace('_', ' ', ucfirst($item['options']['ice_level'])) }}</span></p>
+                                                <p>Es: <span class="font-medium text-ink">{{ str_replace('_', ' ', ucfirst($item['options']['ice_level'])) }}</span></p>
                                             @endif
                                             @if(!empty($item['add_ons']))
-                                                <div class="pt-1">
-                                                    <span class="font-bold text-secondary">Tambahan (Add-On):</span>
-                                                    <ul class="list-disc list-inside text-on-surface">
+                                                <div class="pt-0.5">
+                                                    <span class="font-semibold text-coffee-700">Tambahan:</span>
+                                                    <ul class="list-disc list-inside text-ink mt-0.5">
                                                         @foreach($item['add_ons'] as $ao)
                                                             <li>{{ $ao['name'] }} (+Rp {{ number_format($ao['price'], 0, ',', '.') }})</li>
                                                         @endforeach
@@ -65,99 +113,129 @@
                                                 </div>
                                             @endif
                                             @if(!empty($item['note']))
-                                                <p class="italic text-primary/80 pt-1">Catatan: "{{ $item['note'] }}"</p>
+                                                <p class="text-coffee-800 pt-0.5">Catatan: "{{ $item['note'] }}"</p>
                                             @endif
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- Delete Button -->
-                                    <form method="POST" action="{{ route('cart.remove') }}">
+                                <form method="POST"
+                                      action="{{ route('cart.remove') }}"
+                                      @submit="if (submitting) { $event.preventDefault(); return; } submitting = true">
+                                    @csrf
+                                    <input type="hidden" name="key" value="{{ $item['key'] }}">
+                                    <button type="submit"
+                                            :disabled="submitting"
+                                            aria-label="Hapus {{ $item['product_name'] }} dari keranjang"
+                                            class="w-11 h-11 rounded-full inline-flex items-center justify-center text-ink-secondary hover:text-danger hover:bg-cream-100 disabled:opacity-50 transition-colors motion-reduce:transition-none shrink-0">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="mt-4 pt-3.5 border-t border-beige-200 flex items-center justify-between gap-3">
+                                <span class="font-body text-base font-semibold text-coffee-800 tabular-nums">
+                                    Rp {{ number_format($item['subtotal'], 0, ',', '.') }}
+                                </span>
+
+                                <div class="flex items-center gap-1 bg-cream-100 rounded-full p-1 border border-beige-200">
+                                    <form method="POST"
+                                          action="{{ route('cart.update') }}"
+                                          class="inline"
+                                          @submit="if (submitting) { $event.preventDefault(); return; } submitting = true">
                                         @csrf
                                         <input type="hidden" name="key" value="{{ $item['key'] }}">
-                                        <button type="submit" class="text-outline hover:text-error transition-colors p-1" title="Hapus item">
-                                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                                        <input type="hidden" name="qty" value="{{ $item['qty'] - 1 }}">
+                                        <button type="submit"
+                                                :disabled="submitting"
+                                                aria-label="Kurangi jumlah {{ $item['product_name'] }}"
+                                                class="w-11 h-11 rounded-full bg-surface border border-beige-200 inline-flex items-center justify-center font-semibold text-coffee-800 hover:bg-beige-200 disabled:opacity-50 transition-colors motion-reduce:transition-none">
+                                            -
+                                        </button>
+                                    </form>
+
+                                    <span class="w-9 text-center font-body text-sm font-semibold text-coffee-950 tabular-nums">{{ $item['qty'] }}</span>
+
+                                    <form method="POST"
+                                          action="{{ route('cart.update') }}"
+                                          class="inline"
+                                          @submit="if (submitting) { $event.preventDefault(); return; } submitting = true">
+                                        @csrf
+                                        <input type="hidden" name="key" value="{{ $item['key'] }}">
+                                        <input type="hidden" name="qty" value="{{ $item['qty'] + 1 }}">
+                                        <button type="submit"
+                                                :disabled="submitting || {{ $item['qty'] >= 50 ? 'true' : 'false' }}"
+                                                aria-label="Tambah jumlah {{ $item['product_name'] }}"
+                                                class="w-11 h-11 rounded-full bg-surface border border-beige-200 inline-flex items-center justify-center font-semibold text-coffee-800 hover:bg-beige-200 disabled:opacity-50 transition-colors motion-reduce:transition-none">
+                                            +
                                         </button>
                                     </form>
                                 </div>
                             </div>
-
-                            <!-- Stepper & Subtotal -->
-                            <div class="mt-4 pt-3 border-t border-outline-variant/20 flex items-center justify-between">
-                                <span class="font-price text-xl text-secondary font-bold">
-                                    Rp {{ number_format($item['subtotal'], 0, ',', '.') }}
-                                </span>
-
-                                <!-- Stepper Form -->
-                                <div class="flex items-center gap-1 bg-surface-container rounded-full p-1 border border-outline-variant/30">
-                                    <form method="POST" action="{{ route('cart.update') }}" class="inline">
-                                        @csrf
-                                        <input type="hidden" name="key" value="{{ $item['key'] }}">
-                                        <input type="hidden" name="qty" value="{{ $item['qty'] - 1 }}">
-                                        <button type="submit" class="w-7 h-7 rounded-full bg-surface flex items-center justify-center font-bold text-primary hover:bg-surface-container-high transition-colors">-</button>
-                                    </form>
-
-                                    <span class="w-8 text-center font-headline text-base font-bold text-primary">{{ $item['qty'] }}</span>
-
-                                    <form method="POST" action="{{ route('cart.update') }}" class="inline">
-                                        @csrf
-                                        <input type="hidden" name="key" value="{{ $item['key'] }}">
-                                        <input type="hidden" name="qty" value="{{ $item['qty'] + 1 }}">
-                                        <button type="submit" class="w-7 h-7 rounded-full bg-surface flex items-center justify-center font-bold text-primary hover:bg-surface-container-high transition-colors">+</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
 
-                <!-- Right Column: Summary & Checkout Button -->
-                <div class="lg:col-span-5 bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-outline-variant/30 sticky top-28">
-                    <h2 class="font-headline text-2xl font-bold text-primary mb-4 pb-2 border-b border-outline-variant/20">
+                <aside class="lg:col-span-5 bg-surface rounded-modal p-6 shadow-card border border-beige-200 lg:sticky lg:top-24">
+                    <h2 class="font-heading text-xl font-semibold text-coffee-950 mb-4 pb-3 border-b border-beige-200">
                         Ringkasan Pembayaran
                     </h2>
 
-                    <div class="space-y-3 text-sm mb-6">
-                        <div class="flex items-center justify-between text-on-surface-variant">
-                            <span>Subtotal Menu</span>
-                            <span class="font-price text-lg font-bold text-on-surface">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                    <dl class="space-y-3 text-sm mb-6">
+                        <div class="flex items-center justify-between text-ink-secondary">
+                            <dt>Subtotal Menu</dt>
+                            <dd class="font-body text-base font-semibold text-ink tabular-nums">
+                                Rp {{ number_format($subtotal, 0, ',', '.') }}
+                            </dd>
                         </div>
-                        <div class="flex items-center justify-between text-on-surface-variant">
-                            <span>Pajak & Layanan</span>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Termasuk</span>
+                        <div class="flex items-center justify-between text-ink-secondary">
+                            <dt>Pajak &amp; Layanan</dt>
+                            <dd class="text-xs font-medium text-coffee-950 bg-cream-100 border border-beige-200 px-2.5 py-0.5 rounded-full">
+                                Termasuk
+                            </dd>
                         </div>
-                        <div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
-                            <span class="font-headline text-xl font-bold text-primary">Total Tagihan</span>
-                            <span class="font-price text-3xl font-extrabold text-secondary">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                        <div class="pt-3 border-t border-beige-200 flex items-center justify-between">
+                            <dt class="font-heading text-lg font-semibold text-coffee-950">Total Tagihan</dt>
+                            <dd class="font-heading text-2xl font-bold text-coffee-800 tabular-nums">
+                                Rp {{ number_format($total, 0, ',', '.') }}
+                            </dd>
                         </div>
-                    </div>
+                    </dl>
 
                     @if(auth()->check() && (auth()->user()->isKasir() || auth()->user()->isAdmin()))
-                        <div class="p-3 mb-4 rounded-2xl bg-secondary-fixed text-on-secondary-container text-xs space-y-2 border border-secondary/30">
-                            <p class="font-bold flex items-center gap-1.5">
-                                <span class="material-symbols-outlined text-[16px]">info</span>
-                                Akun Staf Operasional
+                        <div class="p-4 rounded-card bg-beige-200/70 text-coffee-950 text-xs space-y-2.5 border border-beige-300">
+                            <p class="font-semibold flex items-center gap-1.5">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 16v-4" />
+                                    <path d="M12 8h.01" />
+                                </svg>
+                                <span>Akun Staf Operasional</span>
                             </p>
-                            <p class="text-[11px] leading-relaxed">
-                                Anda login sebagai Kasir/Admin. Akun staf tidak melakukan self-order pelanggan.
+                            <p class="text-xs leading-relaxed text-ink">
+                                Anda masuk sebagai Kasir atau Admin. Akun staf tidak melakukan pemesanan mandiri pelanggan.
                             </p>
-                            <a href="{{ route('kasir.pos') }}" class="block text-center py-2 px-4 rounded-xl bg-primary text-on-primary font-bold text-xs hover:bg-primary-container">
+                            <a href="{{ route('kasir.pos') }}"
+                               class="min-h-11 inline-flex w-full items-center justify-center py-2.5 px-4 rounded-full bg-coffee-800 text-surface font-semibold text-xs hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
                                 Buka Sistem POS Kasir
                             </a>
                         </div>
                     @else
-                        <a href="{{ route('checkout.index') }}" class="w-full py-3.5 px-6 rounded-full bg-primary text-on-primary font-headline text-lg font-bold hover:bg-primary-container transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 text-center">
-                            <span>Lanjut ke Checkout</span>
-                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        <a href="{{ route('checkout.index') }}"
+                           class="w-full min-h-11 py-3 px-6 rounded-full bg-coffee-800 text-surface text-sm font-semibold hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none inline-flex items-center justify-center text-center">
+                            Lanjut ke Checkout
                         </a>
 
-                        <p class="text-[11px] text-center text-on-surface-variant mt-3">
-                            Pembayaran via QRIS ShopeePay atau Tunai di Kasir.
+                        <p class="text-xs text-center text-ink-secondary mt-3">
+                            Pembayaran via QRIS atau Tunai di Kasir.
                         </p>
                     @endif
-                </div>
-
+                </aside>
             </div>
         @endif
-
     </div>
 </x-customer-layout>
