@@ -193,5 +193,13 @@ class CustomerProfileTest extends TestCase
             ->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-5 items-start', false)
             ->assertSee('QRIS JelangPulang')
             ->assertSee('18.000');
+
+        $this->actingAs($user)
+            ->get(route('order.status', $paidProofOrder->order_no))
+            ->assertOk()
+            ->assertSee('max-w-5xl', false)
+            ->assertSee('grid grid-cols-1 lg:grid-cols-12 gap-6 items-start', false)
+            ->assertSee('Progres Pesanan Anda')
+            ->assertSee('Rincian Pesanan');
     }
 }

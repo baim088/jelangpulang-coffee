@@ -5,7 +5,7 @@
         $parentItems = $order->items->whereNull('parent_id');
     @endphp
 
-    <div x-data="orderTracker(@js($order->order_no), @js($order->status), @js(!empty($order->payment_proof)), @js($order->cancel_reason ?? ''))" class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+    <div x-data="orderTracker(@js($order->order_no), @js($order->status), @js(!empty($order->payment_proof)), @js($order->cancel_reason ?? ''))" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         <header class="bg-surface rounded-card p-6 shadow-card border border-beige-200 mb-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -72,8 +72,9 @@
             </div>
         @endif
 
-        <section aria-labelledby="status-progress-heading" class="bg-surface rounded-card p-6 shadow-card border border-beige-200 mb-6">
-            <h2 id="status-progress-heading" class="font-heading text-xl font-semibold text-coffee-950 mb-6">Progres Pesanan Anda</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <section aria-labelledby="status-progress-heading" class="lg:col-span-7 bg-surface rounded-card p-6 shadow-card border border-beige-200">
+                <h2 id="status-progress-heading" class="font-heading text-xl font-semibold text-coffee-950 mb-6">Progres Pesanan Anda</h2>
 
             <ol class="relative pl-7 border-l-2 border-beige-200 space-y-7">
                 <li class="relative">
@@ -136,12 +137,12 @@
                 </button>
             </div>
             <p x-cloak x-show="fetchError" role="alert" class="text-xs text-danger mt-2" x-text="fetchError"></p>
-        </section>
+            </section>
 
-        <section aria-labelledby="status-summary-heading" class="bg-surface rounded-card p-6 shadow-card border border-beige-200 space-y-4">
-            <h2 id="status-summary-heading" class="font-heading text-xl font-semibold text-coffee-950 pb-3 border-b border-beige-200">
-                Rincian Pesanan
-            </h2>
+            <section aria-labelledby="status-summary-heading" class="lg:col-span-5 lg:sticky lg:top-24 bg-surface rounded-card p-6 shadow-card border border-beige-200 space-y-4">
+                <h2 id="status-summary-heading" class="font-heading text-xl font-semibold text-coffee-950 pb-3 border-b border-beige-200">
+                    Rincian Pesanan
+                </h2>
 
             <div class="space-y-3">
                 @foreach($parentItems as $item)
@@ -187,7 +188,8 @@
                 <span class="text-sm font-medium text-ink-secondary">Total Tagihan</span>
                 <span class="font-heading text-2xl font-bold text-coffee-800 tabular-nums">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
             </div>
-        </section>
+            </section>
+        </div>
 
     </div>
 
