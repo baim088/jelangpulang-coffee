@@ -68,7 +68,7 @@
         @endif
 
         <div class="bg-surface rounded-card border border-beige-200 shadow-card p-4 sm:p-5 flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center gap-2">
+            <div data-live-results="tabs" class="flex flex-wrap items-center gap-2">
                 @foreach([
                     'all' => 'Semua (' . $counts['all'] . ')',
                     'active' => 'Aktif (' . $counts['active'] . ')',
@@ -81,7 +81,7 @@
                 @endforeach
             </div>
 
-            <form action="{{ route('admin.categories') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center gap-3 pt-3.5 border-t border-beige-200">
+            <form action="{{ route('admin.categories') }}" method="GET" data-live-search class="flex flex-col sm:flex-row sm:items-center gap-3 pt-3.5 border-t border-beige-200">
                 <input type="hidden" name="status" value="{{ $status }}">
                 <div class="flex-1 min-w-0 relative flex items-center">
                     <label for="categories-search" class="sr-only">Cari nama kategori</label>
@@ -95,18 +95,20 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="submit" class="min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
-                        Cari
+                        Terapkan
                     </button>
-                    @if($search !== '' || $status !== 'all')
-                        <a href="{{ route('admin.categories') }}" class="min-h-11 px-4 py-2.5 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 inline-flex items-center">
-                            Reset
-                        </a>
-                    @endif
+                    <span data-live-results="reset" class="contents">
+                        @if($search !== '' || $status !== 'all')
+                            <a href="{{ route('admin.categories') }}" class="min-h-11 px-4 py-2.5 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 inline-flex items-center">
+                                Reset
+                            </a>
+                        @endif
+                    </span>
                 </div>
             </form>
         </div>
 
-        <div class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
+        <div data-live-results="results" class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-beige-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
                     <h2 class="text-sm font-semibold text-coffee-950">Daftar Kategori</h2>

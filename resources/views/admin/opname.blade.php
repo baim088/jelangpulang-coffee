@@ -59,7 +59,7 @@
         @endif
 
         <div class="bg-surface rounded-card border border-beige-200 shadow-card p-4 sm:p-5">
-            <form action="{{ route('admin.opname') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <form action="{{ route('admin.opname') }}" method="GET" data-live-search class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div class="sm:col-span-5">
                     <label for="opname-item-filter" class="block text-xs font-semibold text-coffee-950 mb-1">Filter Item Stok</label>
                     <select id="opname-item-filter" name="stock_item_id"
@@ -80,18 +80,20 @@
 
                 <div class="sm:col-span-3 flex items-center gap-2">
                     <button type="submit" class="flex-1 min-h-11 px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
-                        Filter
+                        Terapkan
                     </button>
-                    @if($search !== '' || $stockItemId !== 'all')
-                        <a href="{{ route('admin.opname') }}" class="min-h-11 px-4 py-2.5 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 inline-flex items-center">
-                            Reset
-                        </a>
-                    @endif
+                    <span data-live-results="reset" class="contents">
+                        @if($search !== '' || $stockItemId !== 'all')
+                            <a href="{{ route('admin.opname') }}" class="min-h-11 px-4 py-2.5 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 inline-flex items-center">
+                                Reset
+                            </a>
+                        @endif
+                    </span>
                 </div>
             </form>
         </div>
 
-        <div class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
+        <div data-live-results="results" class="bg-surface rounded-card border border-beige-200 shadow-card overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-beige-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
                     <h2 class="text-sm font-semibold text-coffee-950">Riwayat Penyesuaian Stock Opname</h2>

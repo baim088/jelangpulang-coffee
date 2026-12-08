@@ -109,7 +109,7 @@
 
         <div class="bg-surface rounded-card p-4 border border-beige-200 shadow-card flex flex-col gap-3.5 mb-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
+                <div data-live-results="tabs" class="flex flex-wrap items-center gap-2">
                     <a href="{{ route('kasir.antrean', ['status' => 'all', 'search' => $search, 'dining' => $dining]) }}"
                        class="min-h-11 inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold transition-colors {{ $status === 'all' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950' }}">
                         Semua
@@ -146,7 +146,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('kasir.antrean') }}" method="GET" class="flex flex-col md:flex-row md:items-center gap-3 pt-3.5 border-t border-beige-200">
+            <form action="{{ route('kasir.antrean') }}" method="GET" data-live-search class="flex flex-col md:flex-row md:items-center gap-3 pt-3.5 border-t border-beige-200">
                 <input type="hidden" name="status" value="{{ $status }}">
 
                 <div class="flex-1 min-w-0 relative flex items-center">
@@ -171,22 +171,25 @@
 
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="submit" class="flex-1 md:flex-initial min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
-                        Cari
+                        Terapkan
                     </button>
-                    @if($search || $dining !== 'all')
-                        <a href="{{ route('kasir.antrean', ['status' => $status]) }}"
-                           aria-label="Reset filter"
-                           class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-cream-100 border border-beige-200 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950 transition-colors shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M18 6 6 18" />
-                                <path d="m6 6 12 12" />
-                            </svg>
-                        </a>
-                    @endif
+                    <span data-live-results="reset" class="contents">
+                        @if($search || $dining !== 'all')
+                            <a href="{{ route('kasir.antrean', ['status' => $status]) }}"
+                               aria-label="Reset filter"
+                               class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-cream-100 border border-beige-200 text-ink-secondary hover:bg-beige-200 hover:text-coffee-950 transition-colors shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18" />
+                                    <path d="m6 6 12 12" />
+                                </svg>
+                            </a>
+                        @endif
+                    </span>
                 </div>
             </form>
         </div>
 
+        <div data-live-results="results">
         @if($orders->isEmpty())
             <div class="bg-surface rounded-card p-10 sm:p-12 text-center border border-beige-200 shadow-card flex flex-col items-center justify-center">
                 <div class="w-14 h-14 rounded-full bg-cream-100 text-coffee-700 flex items-center justify-center mb-3">
@@ -440,6 +443,7 @@
                 {{ $orders->links() }}
             </div>
         @endif
+        </div>
 
         <div x-cloak
              x-show="previewModal"

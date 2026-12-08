@@ -32,7 +32,7 @@
                 </p>
             </div>
 
-            <form method="GET" action="{{ route('catalog.index') }}" class="w-full md:w-80">
+            <form method="GET" action="{{ route('catalog.index') }}" data-live-search class="w-full md:w-80">
                 <input type="hidden" name="kategori" value="{{ $selectedCat }}">
                 <label class="relative block">
                     <span class="sr-only">Cari nama kopi atau camilan</span>
@@ -47,7 +47,7 @@
         </div>
 
         {{-- Mobile / tablet category chips --}}
-        <nav aria-label="Filter kategori menu" class="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-6">
+        <nav data-live-results="catalog-nav-mobile" aria-label="Filter kategori menu" class="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-6">
             <a href="{{ route('catalog.index', ['kategori' => 'all', 'q' => request('q')]) }}"
                @if($selectedCat === 'all') aria-current="true" @endif
                class="min-h-11 inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold transition-colors motion-reduce:transition-none shrink-0 {{ $selectedCat === 'all' ? 'bg-coffee-800 text-surface' : 'bg-beige-200 text-coffee-950 hover:bg-beige-300' }}">
@@ -65,7 +65,7 @@
         <div class="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
             {{-- Sticky desktop sidebar filter --}}
             <aside class="hidden lg:block lg:col-span-3 lg:sticky lg:top-24">
-                <div class="bg-surface rounded-card border border-beige-200 p-4 shadow-card space-y-3">
+                <div data-live-results="catalog-sidebar" class="bg-surface rounded-card border border-beige-200 p-4 shadow-card space-y-3">
                     <div class="flex items-center justify-between px-2 pb-2 border-b border-beige-200">
                         <h2 class="font-heading text-base font-semibold text-coffee-950">Kategori Menu</h2>
                         @if($selectedCat !== 'all' || request('q'))
@@ -92,7 +92,7 @@
                 </div>
             </aside>
 
-            <div class="lg:col-span-9">
+            <div data-live-results="catalog-grid" class="lg:col-span-9">
                 @if($products->isEmpty())
                     <div class="text-center py-16 px-6 bg-surface rounded-card border border-beige-200 shadow-card">
                         <svg class="w-12 h-12 mx-auto text-coffee-700 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -63,7 +63,7 @@
 
                 <div class="sm:col-span-2 flex items-center gap-2">
                     <button type="submit" class="flex-1 min-h-11 px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
-                        Filter
+                        Terapkan
                     </button>
                     @if($direction !== 'all' || $sourceType !== 'all' || $stockItemId !== 'all' || $dateFrom !== '' || $dateTo !== '')
                         <a href="{{ route('admin.stock_movements') }}" class="min-h-11 px-3 py-2.5 rounded-full bg-cream-100 border border-beige-200 text-xs font-semibold text-coffee-950 hover:bg-beige-200 inline-flex items-center">
