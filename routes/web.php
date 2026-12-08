@@ -81,6 +81,7 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'role:kasir'])->grou
 
 // Modul D: Back-Office Admin (FR-D01 s/d FR-D20)
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/api/notifikasi', [AdminController::class, 'apiNotifications'])->name('api_notifications');
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
     Route::get('/pengaturan', [AdminController::class, 'settings'])->name('settings');

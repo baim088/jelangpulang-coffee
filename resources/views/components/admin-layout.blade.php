@@ -207,7 +207,142 @@
                 </svg>
             </button>
 
-            <div class="relative" @click.away="profileDropdown = false">
+            @php
+                $adminNotifSummary = app(\App\Services\AdminNotificationService::class)->summary();
+            @endphp
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div x-data="{
+                        open: false,
+                        tab: 'actions',
+                        count: {{ $adminNotifSummary['count'] }},
+                        version: @js($adminNotifSummary['version']),
+                        items: @js($adminNotifSummary['items']),
+                        activityItems: @js($adminNotifSummary['activity_items']),
+                        pollUrl: @js(route('admin.api_notifications')),
+                        timer: null,
+
+                        init() {
+                            this.timer = setInterval(() => this.refresh(), 20000);
+                        },
+
+                        async refresh() {
+                            if (document.hidden) return;
+                            try {
+                                const res = await fetch(this.pollUrl + '?version=' + encodeURIComponent(this.version), {
+                                    headers: { 'Accept': 'application/json' }
+                                });
+                                if (!res.ok) return;
+                                const data = await res.json();
+                                this.count = data.count ?? 0;
+                                this.version = data.version || this.version;
+                                if (data.changed) {
+                                    this.items = data.items || [];
+                                    this.activityItems = data.activity_items || [];
+                                }
+                            } catch (e) {
+                                // Abaikan galat jaringan sementara saat polling
+                            }
+                        }
+                     }"
+                     @keydown.escape.window="open = false"
+                     @click.away="open = false"
+                     class="relative">
+                    <button type="button"
+                            @click="open = !open"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            :aria-label="'Notifikasi admin (' + count + ' perlu tindakan)'"
+                            aria-label="Notifikasi admin ({{ $adminNotifSummary['count'] }} perlu tindakan)"
+                            class="min-h-11 min-w-11 rounded-full hover:bg-cream-100 active:bg-beige-200 transition-colors inline-flex items-center justify-center text-coffee-800">
+                        <span class="relative w-8 h-8 rounded-full bg-cream-100 inline-flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                            </svg>
+                            <span @if($adminNotifSummary['count'] === 0) x-cloak @endif
+                                  x-show="count > 0"
+                                  x-text="count > 99 ? '99+' : count"
+                                  class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-danger text-surface text-[10px] font-semibold inline-flex items-center justify-center tabular-nums leading-none">
+                                {{ $adminNotifSummary['count'] > 99 ? '99+' : $adminNotifSummary['count'] }}
+                            </span>
+                        </span>
+                    </button>
+
+                    <div x-cloak
+                         x-show="open"
+                         class="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-card bg-surface shadow-dropdown border border-beige-200 overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-beige-200 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-heading text-xs font-semibold text-coffee-950">Notifikasi Admin</span>
+                                <button type="button" @click="refresh()" class="text-[11px] font-semibold text-coffee-800 hover:underline">
+                                    Segarkan
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button"
+                                        @click="tab = 'actions'"
+                                        class="flex-1 min-h-9 px-3 rounded-full text-[11px] font-semibold transition-colors tabular-nums"
+                                        :class="tab === 'actions' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200'">
+                                    Perlu Tindakan (<span x-text="count"></span>)
+                                </button>
+                                <button type="button"
+                                        @click="tab = 'activity'"
+                                        class="flex-1 min-h-9 px-3 rounded-full text-[11px] font-semibold transition-colors tabular-nums"
+                                        :class="tab === 'activity' ? 'bg-coffee-800 text-surface' : 'bg-cream-100 text-ink-secondary hover:bg-beige-200'">
+                                    Info Aktivitas (<span x-text="activityItems.length"></span>)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-show="tab === 'actions'" class="max-h-80 overflow-y-auto divide-y divide-beige-200">
+                            <template x-if="items.length === 0">
+                                <p class="px-4 py-6 text-xs text-center text-ink-secondary">
+                                    Semua operasional terkendali. Tidak ada notifikasi yang perlu ditindaklanjuti.
+                                </p>
+                            </template>
+
+                            <template x-for="item in items" :key="item.key">
+                                <a :href="item.url" class="block px-4 py-3 hover:bg-cream-100 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                                              :class="item.severity === 'danger' ? 'bg-danger text-surface' : 'bg-warning text-ink'"
+                                              x-text="item.badge"></span>
+                                    </div>
+                                    <p class="text-xs font-semibold text-ink mt-1.5 truncate" x-text="item.title"></p>
+                                    <p class="text-[11px] text-ink-secondary mt-0.5 line-clamp-2" x-text="item.detail"></p>
+                                </a>
+                            </template>
+                        </div>
+
+                        <div x-show="tab === 'activity'" class="max-h-80 overflow-y-auto divide-y divide-beige-200">
+                            <template x-if="activityItems.length === 0">
+                                <p class="px-4 py-6 text-xs text-center text-ink-secondary">
+                                    Belum ada aktivitas kritis dalam 24 jam terakhir.
+                                </p>
+                            </template>
+
+                            <template x-for="act in activityItems" :key="act.id">
+                                <a :href="act.url" class="block px-4 py-3 hover:bg-cream-100 transition-colors">
+                                    <p class="text-xs font-semibold text-ink truncate" x-text="act.title"></p>
+                                    <div class="flex items-center justify-between gap-2 mt-1 text-[11px] text-ink-secondary">
+                                        <span x-text="'Oleh ' + act.actor"></span>
+                                        <span x-text="act.time_human"></span>
+                                    </div>
+                                </a>
+                            </template>
+                        </div>
+
+                        <div class="p-2.5 border-t border-beige-200 bg-cream-100/60">
+                            <a href="{{ route('admin.stock_items', ['alert' => 'low']) }}"
+                               class="min-h-11 w-full inline-flex items-center justify-center rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors">
+                                Cek Item Stok Menipis
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative" @click.away="profileDropdown = false">
                 <button type="button"
                         @click="profileDropdown = !profileDropdown"
                         :aria-expanded="profileDropdown.toString()"
@@ -270,6 +405,7 @@
                         </form>
                     </div>
                 </div>
+            </div>
             </div>
         </header>
 

@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\StockItem;
 use App\Models\StoreSetting;
 use App\Models\User;
+use App\Services\AdminNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -317,5 +318,29 @@ class AdminController extends Controller
         ]);
 
         return redirect()->route('admin.users')->with('success', "Kata sandi akun {$user->name} berhasil direset.");
+    }
+
+    /**
+     * Endpoint polling ringan notifikasi back-office Admin.
+     */
+    public function apiNotifications(Request $request, AdminNotificationService $notifService)
+    {
+        $summary = $notifService->summary();
+
+        if ($request->query('version') === $summary['version']) {
+            return response()->json([
+                'changed' => false,
+                'version' => $summary['version'],
+                'count' => $summary['count'],
+            ]);
+        }
+
+        return response()->json([
+            'changed' => true,
+            'version' => $summary['version'],
+            'count' => $summary['count'],
+            'items' => $summary['items'],
+            'activity_items' => $summary['activity_items'],
+        ]);
     }
 }
