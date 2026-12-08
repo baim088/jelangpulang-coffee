@@ -89,10 +89,24 @@ class CustomerProfileTest extends TestCase
 
     public function test_guest_tetap_melihat_landing_page_dan_navigasi_publik(): void
     {
-        $this->get('/')
-            ->assertOk()
+        $res = $this->get('/');
+        $res->assertOk()
             ->assertSee('Tentang Kami')
-            ->assertSee('Kontak');
+            ->assertSee('Kontak')
+            ->assertSee('images/hero-bg.webp')
+            ->assertSee('opacity-55')
+            ->assertSee('Satu Gelas Sebelum<br>Arah Pulang', false)
+            ->assertDontSee('Kedai Sedang Buka')
+            ->assertDontSee('Buka Hari Ini')
+            ->assertSee('backdrop-blur-md')
+            ->assertSee('featuredCarousel(')
+            ->assertSee('Menu unggulan sebelumnya')
+            ->assertSee('Menu unggulan berikutnya')
+            ->assertSee('Bagaimana cara memesan mandiri dari meja tanpa antre?')
+            ->assertSee('Kapan jam operasional kedai dan bisakah memesan untuk acara kantor?');
+
+        $this->assertSame(6, substr_count($res->getContent(), '<details'));
+        $this->assertSame(6, substr_count($res->getContent(), 'min-h-dvh'));
     }
 
     public function test_pelanggan_dapat_memperbarui_nama_dan_kontak(): void

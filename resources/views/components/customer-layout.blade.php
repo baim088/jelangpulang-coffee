@@ -19,12 +19,21 @@
     @php
         $isCustomerUser = auth()->check() && auth()->user()->role === 'user';
         $brandHomeUrl = $isCustomerUser ? route('customer.profile') : route('home');
+        $isHomeLanding = request()->routeIs('home') && !$isCustomerUser;
     @endphp
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-coffee-800 focus:text-surface focus:text-sm focus:font-semibold">
         Lewati ke konten utama
     </a>
 
-    <header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-beige-200 shadow-card">
+    <header @if($isHomeLanding)
+                x-data="{ scrolled: false }"
+                x-init="scrolled = window.scrollY > 40"
+                @scroll.window="scrolled = window.scrollY > 40"
+                :class="scrolled ? 'bg-surface border-b border-beige-200 shadow-card' : 'bg-cream-100/60 backdrop-blur-md border-b border-transparent'"
+                class="fixed top-0 left-0 right-0 z-50 transition-colors duration-200 motion-reduce:transition-none"
+            @else
+                class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-beige-200 shadow-card"
+            @endif>
         <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
                 <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" class="h-10 sm:h-11 w-auto object-contain">
@@ -48,24 +57,29 @@
                         Riwayat Pesanan
                     </a>
                 @else
+                    @php
+                        $guestLinkBase = $isHomeLanding
+                            ? 'text-coffee-950/85 border-transparent hover:text-coffee-950'
+                            : 'text-ink-secondary border-transparent hover:text-coffee-800';
+                    @endphp
                     <a href="{{ route('home') }}"
                        @if(request()->routeIs('home')) aria-current="page" @endif
-                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('home') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('home') ? 'text-coffee-950 font-semibold border-coffee-800' : $guestLinkBase }}">
                         Beranda
                     </a>
                     <a href="{{ route('catalog.index') }}"
                        @if(request()->routeIs('catalog.*')) aria-current="page" @endif
-                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('catalog.*') ? 'text-coffee-800 font-semibold border-coffee-800' : $guestLinkBase }}">
                         Katalog Menu
                     </a>
                     <a href="{{ route('about') }}"
                        @if(request()->routeIs('about')) aria-current="page" @endif
-                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('about') ? 'text-coffee-800 font-semibold border-coffee-800' : $guestLinkBase }}">
                         Tentang Kami
                     </a>
                     <a href="{{ route('contact') }}"
                        @if(request()->routeIs('contact')) aria-current="page" @endif
-                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold border-coffee-800' : 'text-ink-secondary border-transparent hover:text-coffee-800' }}">
+                       class="inline-flex items-center min-h-11 text-sm font-medium border-b-2 transition-colors motion-reduce:transition-none {{ request()->routeIs('contact') ? 'text-coffee-800 font-semibold border-coffee-800' : $guestLinkBase }}">
                         Kontak
                     </a>
                 @endif
@@ -302,7 +316,7 @@
         </div>
     </div>
 
-    <main id="main-content" class="flex-1 w-full pt-20 pb-4 md:pb-0">
+    <main id="main-content" class="flex-1 w-full {{ $isHomeLanding ? 'pt-0' : 'pt-20 pb-4 md:pb-0' }}">
         {{ $slot }}
     </main>
 
@@ -432,7 +446,7 @@
             $footerWaDigits = '62' . substr($footerWaDigits, 1);
         }
     @endphp
-    <footer class="bg-surface border-t border-beige-200 pt-12 pb-24 md:pb-12 mt-16 text-ink">
+    <footer class="bg-surface border-t border-beige-200 pt-12 pb-24 md:pb-12 {{ $isHomeLanding ? 'mt-0' : 'mt-16' }} text-ink">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             <div class="md:col-span-5 space-y-3">
                 <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
