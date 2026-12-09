@@ -9,10 +9,24 @@
         cancelModal: false,
         cancelActionUrl: '',
         cancelOrderNo: '',
+        verifyModal: false,
+        verifyActionUrl: '',
+        verifyOrderNo: '',
+        verifyCustomerName: '',
+        verifyMethod: '',
+        verifyTotal: '',
         showCancelModal(url, no) {
             this.cancelActionUrl = url;
             this.cancelOrderNo = no;
             this.cancelModal = true;
+        },
+        showVerifyModal(url, no, customer, method, total) {
+            this.verifyActionUrl = url;
+            this.verifyOrderNo = no;
+            this.verifyCustomerName = customer;
+            this.verifyMethod = method;
+            this.verifyTotal = total;
+            this.verifyModal = true;
         },
         showProofModal(url, no, total) {
             this.previewImg = url;
@@ -21,7 +35,7 @@
             this.previewModal = true;
         }
     }"
-    @keydown.escape.window="previewModal = false; cancelModal = false">
+    @keydown.escape.window="previewModal = false; cancelModal = false; verifyModal = false">
 
         @if($errors->has('cancel_reason'))
             <div role="alert" class="mb-6 p-4 rounded-card bg-surface border border-danger/40 text-ink shadow-card flex items-start gap-2.5 text-sm">
@@ -380,19 +394,20 @@
                                         Tolak / Batalkan
                                     </button>
 
-                                    <form action="{{ route('kasir.antrean.verifikasi', $order->order_no) }}"
-                                          method="POST"
-                                          x-data="{ submitting: false }"
-                                          @submit="if (!confirm('Verifikasi pembayaran dan proses pesanan ini?')) { $event.preventDefault(); return; } submitting = true">
-                                        @csrf
-                                        <button type="submit" :disabled="submitting" class="min-h-11 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 disabled:opacity-60 transition-colors text-xs font-semibold">
-                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <polyline points="20 6 9 17 4 12" />
-                                            </svg>
-                                            <span x-show="!submitting">Terima &amp; Proses (Potong Stok)</span>
-                                            <span x-cloak x-show="submitting">Memproses...</span>
-                                        </button>
-                                    </form>
+                                    @php
+                                        $verifyMethodLabel = $order->payment_method === 'qris'
+                                            ? 'QRIS'
+                                            : ($order->payment_method === 'cash' ? 'Tunai / Kasir' : 'Bayar di Kasir');
+                                        $verifyTotalLabel = 'Rp ' . number_format($order->total, 0, ',', '.');
+                                    @endphp
+                                    <button type="button"
+                                            @click="showVerifyModal('{{ route('kasir.antrean.verifikasi', $order->order_no) }}', {{ \Illuminate\Support\Js::from($order->order_no) }}, {{ \Illuminate\Support\Js::from($order->customer_name) }}, {{ \Illuminate\Support\Js::from($verifyMethodLabel) }}, {{ \Illuminate\Support\Js::from($verifyTotalLabel) }})"
+                                            class="min-h-11 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 transition-colors text-xs font-semibold">
+                                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                        <span>Terima &amp; Proses (Potong Stok)</span>
+                                    </button>
                                 @elseif($order->isDiproses())
                                     <button type="button"
                                             @click="showCancelModal('{{ route('kasir.antrean.batalkan', $order->order_no) }}', '{{ $order->order_no }}')"
@@ -541,6 +556,76 @@
                             <span x-cloak x-show="submitting">Membatalkan...</span>
                         </button>
                     </div>
+                </form>
+            </div>
+        </div>
+
+        <div x-cloak
+             x-show="verifyModal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="verify-modal-title"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="verifyModal = false">
+                <div class="flex items-center justify-between gap-3 border-b border-beige-200 pb-3">
+                    <div class="flex items-center gap-2 text-coffee-800">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <h2 id="verify-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Verifikasi Pembayaran</h2>
+                    </div>
+                    <button type="button"
+                            @click="verifyModal = false"
+                            aria-label="Tutup modal verifikasi pembayaran"
+                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100 hover:text-ink transition-colors shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <p class="text-xs text-ink-secondary leading-relaxed">
+                        Pastikan dana telah diterima. Pesanan akan langsung diteruskan ke antrean barista dan stok bahan baku dipotong otomatis.
+                    </p>
+
+                    <div class="p-3.5 rounded-input bg-cream-100 border border-beige-200 flex flex-col gap-2 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-ink-secondary">No. Pesanan</span>
+                            <span class="font-semibold text-coffee-950 tabular-nums" x-text="verifyOrderNo"></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-ink-secondary">Pemesan</span>
+                            <span class="font-medium text-ink" x-text="verifyCustomerName"></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-ink-secondary">Metode</span>
+                            <span class="font-medium text-ink" x-text="verifyMethod"></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-beige-200">
+                            <span class="text-ink-secondary font-medium">Total Pembayaran</span>
+                            <span class="font-heading text-sm font-bold text-coffee-950 tabular-nums" x-text="verifyTotal"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <form :action="verifyActionUrl" method="POST" x-data="{ submitting: false }" @submit="submitting = true" class="flex items-center justify-end gap-2 pt-2 border-t border-beige-200">
+                    @csrf
+                    <button type="button" @click="verifyModal = false" class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" :disabled="submitting" class="min-h-11 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 disabled:opacity-60 transition-colors">
+                        <span x-show="!submitting">Ya, Verifikasi &amp; Proses</span>
+                        <span x-cloak x-show="submitting">Memproses...</span>
+                    </button>
                 </form>
             </div>
         </div>
