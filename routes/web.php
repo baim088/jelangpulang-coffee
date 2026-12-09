@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/tentang-kami', [HomeController::class, 'about'])->name('about');
 Route::get('/kontak', [HomeController::class, 'contact'])->name('contact');
+Route::post('/kontak', [HomeController::class, 'sendContact'])->name('contact.send');
 
 // Modul B: Katalog & Self-Order User
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');

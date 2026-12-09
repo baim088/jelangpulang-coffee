@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ContactInquiryMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class StaticPagesTest extends TestCase
@@ -33,11 +35,38 @@ class StaticPagesTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Hubungi Kami');
         $response->assertSee('Susun Pesan untuk Kedai');
+        $response->assertSee('halo@jelangpulang.id');
+        $response->assertSee('Jl. Sultan Hasanuddin Dalam No. 12, Melawai, Kebayoran Baru, Jakarta Selatan 12160');
+        $response->assertSee('https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033', false);
+        $response->assertDontSee('mailto:');
+        $response->assertDontSee('bbaim898@gmail.com');
         $response->assertDontSee('Titik Temu Kedai');
         $response->assertDontSee('Kenyamanan yang Tersedia');
         $response->assertDontSee('Rute &amp; Aksesibilitas', false);
         $response->assertDontSee('Kanal Percakapan Cepat');
         $response->assertDontSee('Waze');
+    }
+
+    public function test_kirim_pesan_kontak_terkirim_ke_mailtrap_via_mail_facade(): void
+    {
+        Mail::fake();
+
+        $res = $this->post(route('contact.send'), [
+            'name' => 'Rafi Pengunjung',
+            'channel' => '081234567890',
+            'subject' => 'Reservasi meja sore',
+            'message' => 'Apakah ada meja untuk 5 orang jam 17:00 WIB?',
+        ]);
+
+        $res->assertRedirect(route('contact'));
+        $res->assertSessionHas('success');
+
+        $expectedRecipient = config('mail.from.address', 'halo@jelangpulang.id') ?: 'halo@jelangpulang.id';
+        Mail::assertSent(ContactInquiryMail::class, function (ContactInquiryMail $mail) use ($expectedRecipient) {
+            return $mail->hasTo($expectedRecipient)
+                && $mail->payload['name'] === 'Rafi Pengunjung'
+                && $mail->payload['subject'] === 'Reservasi meja sore';
+        });
     }
 
     public function test_navigasi_desktop_dan_mobile_memuat_tautan_tentang_dan_kontak()
@@ -51,7 +80,8 @@ class StaticPagesTest extends TestCase
         $response->assertSee('Kontak');
         $response->assertSee('Ruang &amp; Fasilitas Kedai', false);
         $response->assertSee('Pertanyaan Umum');
-        $response->assertSee('maps.google.com');
+        $response->assertSee('https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033', false);
+        $response->assertDontSee('mailto:');
         $response->assertDontSee('waze.com');
     }
 }

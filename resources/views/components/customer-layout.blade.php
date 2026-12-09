@@ -450,9 +450,9 @@
         $footerTagline = \App\Models\StoreSetting::get('store_tagline', 'Satu gelas sebelum arah pulang.');
         $footerDescription = \App\Models\StoreSetting::get('store_description', 'Kedai kopi artisanal sore hari, jeda transisi antara hiruk-pikuk aktivitas dan kenyamanan rumah.');
         $footerHours = \App\Models\StoreSetting::get('store_hours', '15:00 - 22:00 WIB');
-        $footerAddress = \App\Models\StoreSetting::get('store_address', 'Jl. Senja Kencana No. 42, Kebayoran Baru, Jakarta Selatan');
+        $footerAddress = \App\Models\StoreSetting::get('store_address', 'Jl. Sultan Hasanuddin Dalam No. 12, Melawai, Kebayoran Baru, Jakarta Selatan 12160');
         $footerPhone = \App\Models\StoreSetting::get('store_phone', '087778417496');
-        $footerEmail = \App\Models\StoreSetting::get('store_email', 'bbaim898@gmail.com');
+        $footerEmail = \App\Models\StoreSetting::get('store_email', 'halo@jelangpulang.id');
         $footerWaDigits = preg_replace('/\D+/', '', $footerPhone);
         if (str_starts_with($footerWaDigits, '0')) {
             $footerWaDigits = '62' . substr($footerWaDigits, 1);
@@ -500,7 +500,7 @@
                     <p>{{ $footerEmail }}</p>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
-                    <a href="https://maps.google.com/?q={{ urlencode($footerAddress) }}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
+                    <a href="https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
                             <circle cx="12" cy="10" r="3" />
@@ -509,12 +509,6 @@
                     <a href="https://wa.me/{{ $footerWaDigits }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-                        </svg>
-                    </a>
-                    <a href="mailto:{{ $footerEmail }}" aria-label="Kirim email ke JelangPulang" class="w-11 h-11 rounded-full bg-cream-100 border border-beige-200 hover:bg-coffee-800 hover:text-surface hover:border-coffee-800 text-coffee-800 inline-flex items-center justify-center transition-colors motion-reduce:transition-none">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect height="16" rx="2" width="20" x="2" y="4" />
-                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                         </svg>
                     </a>
                 </div>

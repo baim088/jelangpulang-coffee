@@ -80,11 +80,7 @@
                            class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
                             Chat WhatsApp
                         </a>
-                        <a href="mailto:{{ $storeEmail }}"
-                           class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors motion-reduce:transition-none">
-                            Kirim Email
-                        </a>
-                        <a href="https://maps.google.com/?q={{ urlencode($storeAddress) }}"
+                        <a href="https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors motion-reduce:transition-none">
@@ -95,33 +91,34 @@
 
                 <div class="lg:col-span-7 bg-surface rounded-modal p-6 sm:p-8 shadow-card border border-beige-200"
                      x-data="{
-                        name: '',
-                        channel: '',
-                        subject: '',
-                        message: '',
+                        name: {{ \Illuminate\Support\Js::from(old('name', '')) }},
+                        channel: {{ \Illuminate\Support\Js::from(old('channel', '')) }},
+                        subject: {{ \Illuminate\Support\Js::from(old('subject', '')) }},
+                        message: {{ \Illuminate\Support\Js::from(old('message', '')) }},
                         errorMsg: '',
                         sentChannel: '',
                         lastLink: '',
-                        sendVia(target) {
+                        validateInputs() {
                             this.errorMsg = '';
                             if (!this.name.trim() || !this.channel.trim() || !this.subject.trim() || !this.message.trim()) {
                                 this.errorMsg = 'Mohon lengkapi nama, kontak Anda, subjek, dan detail pesan terlebih dahulu.';
-                                return;
+                                return false;
                             }
+                            return true;
+                        },
+                        submitEmail(formEl) {
+                            if (!this.validateInputs()) return;
+                            formEl.submit();
+                        },
+                        sendWhatsapp() {
+                            if (!this.validateInputs()) return;
                             const bodyText = 'Halo JelangPulang,\n\nNama: ' + this.name.trim()
                                 + '\nKontak: ' + this.channel.trim()
                                 + '\nSubjek: ' + this.subject.trim()
                                 + '\n\nPesan:\n' + this.message.trim();
-
-                            if (target === 'whatsapp') {
-                                this.lastLink = 'https://wa.me/{{ $waDigits }}?text=' + encodeURIComponent(bodyText);
-                                window.open(this.lastLink, '_blank', 'noopener,noreferrer');
-                                this.sentChannel = 'WhatsApp';
-                            } else {
-                                this.lastLink = 'mailto:{{ $storeEmail }}?subject=' + encodeURIComponent(this.subject.trim()) + '&body=' + encodeURIComponent(bodyText);
-                                window.location.href = this.lastLink;
-                                this.sentChannel = 'Email';
-                            }
+                            this.lastLink = 'https://wa.me/{{ $waDigits }}?text=' + encodeURIComponent(bodyText);
+                            window.open(this.lastLink, '_blank', 'noopener,noreferrer');
+                            this.sentChannel = 'WhatsApp';
                         }
                      }">
                     <div class="mb-6">
@@ -129,11 +126,33 @@
                             Susun Pesan untuk Kedai
                         </h2>
                         <p class="text-sm text-ink-secondary mt-1">
-                            Isi formulir di bawah ini untuk langsung membuka draf pesan terformat ke WhatsApp atau email JelangPulang.
+                            Isi formulir di bawah ini untuk mengirim pesan langsung via email ke tim kedai atau membuka draf WhatsApp JelangPulang.
                         </p>
                     </div>
 
-                    <form class="space-y-4" novalidate @submit.prevent="sendVia('whatsapp')">
+                    @if(session('success'))
+                        <div role="status" class="mb-5 p-4 rounded-card bg-cream-100 border border-beige-300 text-coffee-950 text-sm flex items-center gap-2.5">
+                            <svg class="w-5 h-5 text-success shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                    @endif
+
+                    @if(session('error') || $errors->any())
+                        <div role="alert" class="mb-5 p-4 rounded-card bg-danger text-surface text-sm flex items-start gap-2.5">
+                            <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" x2="12" y1="8" y2="12" />
+                                <line x1="12" x2="12.01" y1="16" y2="16" />
+                            </svg>
+                            <span>{{ session('error') ?? $errors->first() }}</span>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('contact.send') }}" class="space-y-4" novalidate @submit.prevent="submitEmail($el)">
+                        @csrf
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="flex flex-col gap-1.5">
                                 <label class="font-body font-semibold text-sm text-coffee-950" for="contact-name">
@@ -141,6 +160,7 @@
                                 </label>
                                 <input x-model="name"
                                        id="contact-name"
+                                       name="name"
                                        type="text"
                                        required
                                        placeholder="Nama lengkap Anda"
@@ -153,6 +173,7 @@
                                 </label>
                                 <input x-model="channel"
                                        id="contact-channel"
+                                       name="channel"
                                        type="text"
                                        required
                                        placeholder="nama@email.com atau 08xxxxxxxxxx"
@@ -166,6 +187,7 @@
                             </label>
                             <input x-model="subject"
                                    id="contact-subject"
+                                   name="subject"
                                    type="text"
                                    required
                                    placeholder="Contoh: Reservasi meja 6 orang untuk Kamis sore"
@@ -178,6 +200,7 @@
                             </label>
                             <textarea x-model="message"
                                       id="contact-message"
+                                      name="message"
                                       rows="4"
                                       required
                                       placeholder="Tuliskan tanggal kunjungan, jumlah porsi, atau pertanyaan Anda..."
@@ -211,15 +234,15 @@
 
                         <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <p class="text-xs text-ink-secondary leading-relaxed sm:max-w-xs">
-                                Pesan dikirim langsung melalui aplikasi WhatsApp atau email Anda.
+                                Pesan email dikirim langsung dari sistem, atau pilih WhatsApp untuk chat cepat.
                             </p>
                             <div class="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-2.5 shrink-0">
-                                <button type="button"
-                                        @click="sendVia('email')"
+                                <button type="submit"
                                         class="min-h-11 px-5 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 text-sm font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none">
                                     Kirim via Email
                                 </button>
-                                <button type="submit"
+                                <button type="button"
+                                        @click="sendWhatsapp()"
                                         class="min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 text-sm font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none inline-flex items-center justify-center gap-2">
                                     <span>Kirim via WhatsApp</span>
                                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
