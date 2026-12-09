@@ -209,20 +209,20 @@
                             </p>
                         </div>
 
-                        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <p class="text-xs text-ink-secondary">
+                        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <p class="text-xs text-ink-secondary leading-relaxed sm:max-w-xs">
                                 Pesan dikirim langsung melalui aplikasi WhatsApp atau email Anda.
                             </p>
-                            <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-2.5 shrink-0">
                                 <button type="button"
                                         @click="sendVia('email')"
-                                        class="min-h-11 px-5 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 text-sm font-semibold transition-colors motion-reduce:transition-none">
+                                        class="min-h-11 px-5 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 hover:bg-beige-200 text-sm font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none">
                                     Kirim via Email
                                 </button>
                                 <button type="submit"
-                                        class="min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 text-sm font-semibold transition-colors motion-reduce:transition-none inline-flex items-center justify-center gap-2">
+                                        class="min-h-11 px-6 py-2.5 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 text-sm font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none inline-flex items-center justify-center gap-2">
                                     <span>Kirim via WhatsApp</span>
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="m22 2-7 20-4-9-9-4Z" />
                                         <path d="M22 2 11 13" />
                                     </svg>
