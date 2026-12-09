@@ -80,4 +80,19 @@ class Order extends Model
             && $this->payment_method === 'qris'
             && empty($this->payment_proof);
     }
+
+    /**
+     * Format label lokasi meja yang konsisten tanpa awalan "Meja" ganda.
+     */
+    public function tableLabel(): string
+    {
+        $raw = trim((string) $this->table_no);
+        if ($raw === '' || strcasecmp($raw, 'Takeaway') === 0) {
+            return 'Takeaway';
+        }
+
+        $stripped = trim((string) preg_replace('/^meja\s+/i', '', $raw));
+
+        return $stripped === '' ? 'Takeaway' : 'Meja ' . $stripped;
+    }
 }

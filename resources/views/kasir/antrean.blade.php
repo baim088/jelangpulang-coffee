@@ -219,9 +219,9 @@
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-heading text-lg font-bold text-coffee-950 tabular-nums">{{ $order->order_no }}</span>
-                                    @if($order->table_no && strcasecmp($order->table_no, 'Takeaway') !== 0)
+                                    @if($order->tableLabel() !== 'Takeaway')
                                         <span class="px-2.5 py-0.5 rounded-full bg-beige-200 text-coffee-950 text-xs font-semibold">
-                                            Meja {{ $order->table_no }}
+                                            {{ $order->tableLabel() }}
                                         </span>
                                     @else
                                         <span class="px-2.5 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-ink-secondary text-xs font-semibold">

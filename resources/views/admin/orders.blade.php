@@ -203,7 +203,7 @@
                                     $payload = [
                                         'order_no' => $order->order_no,
                                         'customer_name' => $order->customer_name,
-                                        'table_no' => $order->table_no ?: 'Takeaway',
+                                        'table_no' => $order->tableLabel(),
                                         'channel' => $order->channel === 'walk_in' ? 'POS Walk-in' : 'Self-Order',
                                         'payment_method' => $order->payment_method,
                                         'method_label' => $methodLabel,
@@ -235,7 +235,7 @@
                                     </td>
                                     <td class="px-3.5 py-3.5 whitespace-nowrap">
                                         <span class="font-semibold text-ink block">{{ $order->customer_name }}</span>
-                                        <span class="text-[11px] text-ink-secondary">{{ $order->channel === 'walk_in' ? 'POS Walk-in' : 'Self-Order' }} &middot; {{ $order->table_no ?: 'Takeaway' }}</span>
+                                        <span class="text-[11px] text-ink-secondary">{{ $order->channel === 'walk_in' ? 'POS Walk-in' : 'Self-Order' }} &middot; {{ $order->tableLabel() }}</span>
                                     </td>
                                     <td class="px-3.5 py-3.5 text-ink whitespace-nowrap">
                                         {{ $methodLabel }}

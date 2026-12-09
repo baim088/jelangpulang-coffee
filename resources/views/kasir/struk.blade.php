@@ -127,7 +127,7 @@
     </div>
     <div class="flex">
         <span>Kasir: {{ $order->processor->name ?? (auth()->user()->name ?? 'Kasir') }}</span>
-        <span>Meja: {{ $order->table_no ?? 'Takeaway' }}</span>
+        <span>Lokasi: {{ $order->tableLabel() }}</span>
     </div>
     <div>Pelanggan: {{ $order->customer_name }}</div>
 

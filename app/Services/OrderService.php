@@ -228,7 +228,7 @@ class OrderService
                 'id' => $order->id,
                 'order_no' => $order->order_no,
                 'customer_name' => $order->customer_name,
-                'table_no' => $order->table_no ?: 'Takeaway',
+                'table_no' => $order->tableLabel(),
                 'total' => (int) $order->total,
                 'has_proof' => !empty($order->payment_proof),
                 'created_at_human' => $order->created_at?->diffForHumans() ?? '',

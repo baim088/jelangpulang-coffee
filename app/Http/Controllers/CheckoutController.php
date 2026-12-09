@@ -6,6 +6,7 @@ use App\Services\CartService;
 use App\Services\OrderService;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
@@ -50,12 +51,22 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'customer_name' => 'required|string|max:60',
             'order_type' => 'required|in:dinein,takeaway',
-            'table_no' => 'nullable|string|max:20',
+            'table_no' => [
+                'nullable',
+                Rule::when($request->input('order_type') === 'dinein', ['digits_between:1,3']),
+            ],
             'payment_method' => 'required|in:qris,pay_at_counter',
+        ], [
+            'table_no.digits_between' => 'Nomor meja hanya boleh berisi angka (maksimal 3 digit).',
         ]);
 
-        // Simpan null untuk takeaway agar konsisten dengan tampilan antrean & struk kasir
-        $tableNo = $validated['order_type'] === 'takeaway' ? null : ($validated['table_no'] ?: 'Meja Langsung');
+        // Simpan null untuk takeaway; dine-in hanya menyimpan digit meja terformat (mis. "04")
+        $rawTable = trim((string) ($validated['table_no'] ?? ''));
+        $tableNo = match (true) {
+            $validated['order_type'] === 'takeaway' => null,
+            $rawTable === '' => 'Langsung',
+            default => str_pad($rawTable, 2, '0', STR_PAD_LEFT),
+        };
 
         try {
             $order = $this->orderService->createFromCart([

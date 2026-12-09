@@ -220,7 +220,9 @@ class KasirController extends Controller
         ]);
 
         $customerName = trim($request->customer_name);
-        $tableNo = $request->table_no ?: null;
+        $rawTable = trim((string) ($request->table_no ?? ''));
+        $cleanedTable = trim((string) preg_replace('/^meja\s+/i', '', $rawTable));
+        $tableNo = $cleanedTable !== '' && strcasecmp($cleanedTable, 'Takeaway') !== 0 ? $cleanedTable : null;
         $paymentMethod = $request->payment_method;
 
         // Hitung total (produk + add-ons valid) dan susun item pesanan

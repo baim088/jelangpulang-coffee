@@ -220,7 +220,7 @@
                                     <td class="p-3 font-semibold text-coffee-950 whitespace-nowrap tabular-nums">{{ $ord->order_no }}</td>
                                     <td class="p-3 font-medium text-ink">{{ $ord->customer_name }}</td>
                                     <td class="p-3 text-ink-secondary">
-                                        {{ $ord->table_no ? 'Meja ' . $ord->table_no : 'Takeaway' }}
+                                        {{ $ord->tableLabel() }}
                                         <span class="text-xs text-ink-secondary block">({{ $ord->channel === 'self_order' ? 'Self-Order' : 'POS Walk-in' }})</span>
                                     </td>
                                     <td class="p-3 font-semibold text-coffee-800 whitespace-nowrap">

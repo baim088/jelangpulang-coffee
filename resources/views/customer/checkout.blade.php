@@ -99,13 +99,17 @@
 
                     <div x-show="orderType === 'dinein'">
                         <label class="block text-sm font-medium text-ink mb-1.5" for="table_no">
-                            Nomor Meja <span class="text-xs font-normal text-ink-secondary">(Lihat stiker nomor di meja kedai)</span>
+                            Nomor Meja <span class="text-xs font-normal text-ink-secondary">(Isi angka saja sesuai stiker meja kedai)</span>
                         </label>
                         <input type="text"
+                               inputmode="numeric"
+                               pattern="[0-9]*"
+                               maxlength="3"
+                               oninput="this.value = this.value.replace(/\D+/g, '').slice(0, 3)"
                                id="table_no"
                                name="table_no"
                                value="{{ old('table_no') }}"
-                               placeholder="Contoh: Meja 04"
+                               placeholder="Contoh: 04"
                                class="w-full min-h-11 px-4 py-2.5 rounded-input bg-cream-100 text-sm text-ink placeholder:text-ink-secondary border border-beige-200 focus:border-coffee-800 focus-visible:outline-2 focus-visible:outline-coffee-800 transition-colors motion-reduce:transition-none">
                         @error('table_no')
                             <p class="text-danger text-xs mt-1.5">{{ $message }}</p>

@@ -21,7 +21,7 @@ class DemoOperationsSeeder extends Seeder
 {
     public function run(): void
     {
-        if (Order::where('order_no', 'like', 'JP-DEMO-%')->exists()) {
+        if (Order::exists() || Restock::exists()) {
             return;
         }
 
@@ -90,7 +90,7 @@ class DemoOperationsSeeder extends Seeder
 
         $restockDefinitions = [
             [
-                'code' => 'RST-DEMO-01',
+                'code' => 'RST-' . now()->subDays(9)->format('ymd') . '-01',
                 'days_ago' => 9,
                 'supplier' => 'Roastery Senja Nusantara · Nota #SN-102',
                 'lines' => [
@@ -99,7 +99,7 @@ class DemoOperationsSeeder extends Seeder
                 ],
             ],
             [
-                'code' => 'RST-DEMO-02',
+                'code' => 'RST-' . now()->subDays(5)->format('ymd') . '-01',
                 'days_ago' => 5,
                 'supplier' => 'CV Kemasan Prima · Nota #KP-441',
                 'lines' => [
@@ -108,7 +108,7 @@ class DemoOperationsSeeder extends Seeder
                 ],
             ],
             [
-                'code' => 'RST-DEMO-03',
+                'code' => 'RST-' . now()->subDays(2)->format('ymd') . '-01',
                 'days_ago' => 2,
                 'supplier' => 'Supplier Pastry & Single Origin · #PO-019',
                 'lines' => [
@@ -208,15 +208,17 @@ class DemoOperationsSeeder extends Seeder
         $pisang = Product::where('slug', 'pisang-goreng-gula-aren-keju')->firstOrFail();
         $oatmilk = Product::where('slug', 'oatmilk')->firstOrFail();
 
+        $todayCode = now()->format('ymd');
+
         $sampleOrders = [
-            ['JP-DEMO-01', 6, 'walk_in', 'selesai', 'cash', [[$kopiJp, 'ice', 2, []], [$croissant, null, 1, []]]],
-            ['JP-DEMO-02', 5, 'self_order', 'selesai', 'qris', [[$latte, 'hot', 1, [$oatmilk]], [$pisang, null, 1, []]]],
-            ['JP-DEMO-03', 4, 'walk_in', 'selesai', 'qris', [[$americano, 'ice', 2, []], [$matchaLatte, 'ice', 1, []]]],
-            ['JP-DEMO-04', 3, 'self_order', 'selesai', 'qris', [[$kopiJp, 'ice', 3, []]]],
-            ['JP-DEMO-05', 2, 'walk_in', 'selesai', 'cash', [[$latte, 'ice', 2, []], [$croissant, null, 2, []]]],
-            ['JP-DEMO-06', 1, 'self_order', 'selesai', 'qris', [[$kopiJp, 'hot', 2, [$oatmilk]]]],
-            ['JP-DEMO-07', 0, 'walk_in', 'selesai', 'cash', [[$kopiJp, 'ice', 2, []], [$pisang, null, 1, []]]],
-            ['JP-DEMO-08', 0, 'self_order', 'diproses', 'qris', [[$matchaLatte, 'ice', 1, []], [$croissant, null, 1, []]]],
+            ['JP-' . now()->subDays(6)->format('ymd') . '-01', 6, 'walk_in', 'selesai', 'cash', [[$kopiJp, 'ice', 2, []], [$croissant, null, 1, []]]],
+            ['JP-' . now()->subDays(5)->format('ymd') . '-01', 5, 'self_order', 'selesai', 'qris', [[$latte, 'hot', 1, [$oatmilk]], [$pisang, null, 1, []]]],
+            ['JP-' . now()->subDays(4)->format('ymd') . '-01', 4, 'walk_in', 'selesai', 'qris', [[$americano, 'ice', 2, []], [$matchaLatte, 'ice', 1, []]]],
+            ['JP-' . now()->subDays(3)->format('ymd') . '-01', 3, 'self_order', 'selesai', 'qris', [[$kopiJp, 'ice', 3, []]]],
+            ['JP-' . now()->subDays(2)->format('ymd') . '-01', 2, 'walk_in', 'selesai', 'cash', [[$latte, 'ice', 2, []], [$croissant, null, 2, []]]],
+            ['JP-' . now()->subDays(1)->format('ymd') . '-01', 1, 'self_order', 'selesai', 'qris', [[$kopiJp, 'hot', 2, [$oatmilk]]]],
+            ["JP-{$todayCode}-01", 0, 'walk_in', 'selesai', 'cash', [[$kopiJp, 'ice', 2, []], [$pisang, null, 1, []]]],
+            ["JP-{$todayCode}-02", 0, 'self_order', 'diproses', 'qris', [[$matchaLatte, 'ice', 1, []], [$croissant, null, 1, []]]],
         ];
 
         foreach ($sampleOrders as $idx => [$orderNo, $daysAgo, $channel, $status, $method, $lines]) {
@@ -235,7 +237,7 @@ class DemoOperationsSeeder extends Seeder
                 'order_no' => $orderNo,
                 'user_id' => $channel === 'self_order' ? $customer->id : null,
                 'customer_name' => $customer->name,
-                'table_no' => $channel === 'self_order' ? 'Meja 0' . (($idx % 5) + 1) : 'Takeaway',
+                'table_no' => $channel === 'self_order' ? '0' . (($idx % 5) + 1) : null,
                 'channel' => $channel,
                 'status' => $status,
                 'payment_method' => $method,
@@ -281,10 +283,10 @@ class DemoOperationsSeeder extends Seeder
 
         // 7. Pesanan menunggu verifikasi melewati batas waktu (alert Admin)
         $expOrder = Order::create([
-            'order_no' => 'JP-DEMO-09',
+            'order_no' => "JP-{$todayCode}-03",
             'user_id' => $mainCustomer->id,
             'customer_name' => $mainCustomer->name,
-            'table_no' => 'Meja 04',
+            'table_no' => '04',
             'channel' => 'self_order',
             'status' => 'menunggu_verifikasi',
             'payment_method' => 'qris',
@@ -304,10 +306,10 @@ class DemoOperationsSeeder extends Seeder
 
         // 8. Contoh Void + Refund Selesai & Refund Diajukan (alert Admin)
         $voidOrder = Order::create([
-            'order_no' => 'JP-DEMO-10',
+            'order_no' => "JP-{$todayCode}-04",
             'user_id' => $mainCustomer->id,
             'customer_name' => 'Raka Pratama',
-            'table_no' => 'Takeaway',
+            'table_no' => null,
             'channel' => 'walk_in',
             'status' => 'dibatalkan',
             'payment_method' => 'cash',
@@ -338,10 +340,10 @@ class DemoOperationsSeeder extends Seeder
         ]);
 
         $pendingRefundOrder = Order::create([
-            'order_no' => 'JP-DEMO-11',
+            'order_no' => "JP-{$todayCode}-05",
             'user_id' => $mainCustomer->id,
             'customer_name' => 'Nadia Putri',
-            'table_no' => 'Meja 02',
+            'table_no' => '02',
             'channel' => 'self_order',
             'status' => 'diproses',
             'payment_method' => 'qris',

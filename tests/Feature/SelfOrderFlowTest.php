@@ -63,17 +63,25 @@ class SelfOrderFlowTest extends TestCase
         $resCheckout->assertSee('Konfirmasi');
 
         // 7. Submit Checkout
-        $resStoreOrder = $this->post('/checkout', [
+        $this->post('/checkout', [
             'customer_name' => 'Dimas Pengunjung',
             'order_type' => 'dinein',
             'table_no' => 'Meja 07',
+            'payment_method' => 'qris',
+        ])->assertSessionHasErrors('table_no');
+
+        $resStoreOrder = $this->post('/checkout', [
+            'customer_name' => 'Dimas Pengunjung',
+            'order_type' => 'dinein',
+            'table_no' => '7',
             'payment_method' => 'qris',
         ]);
 
         $order = Order::first();
         $this->assertNotNull($order);
         $this->assertEquals('Dimas Pengunjung', $order->customer_name);
-        $this->assertEquals('Meja 07', $order->table_no);
+        $this->assertEquals('07', $order->table_no);
+        $this->assertEquals('Meja 07', $order->tableLabel());
         $this->assertEquals('menunggu_verifikasi', $order->status);
         $this->assertEquals(29000, $order->total);
         $resStoreOrder->assertRedirect(route('order.payment', $order->order_no));
