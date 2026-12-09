@@ -192,7 +192,7 @@
 
     <div class="flex">
         <span>Metode:</span>
-        <span class="font-bold">{{ $order->payment_method === 'cash' ? 'Tunai' : 'QRIS' }}</span>
+        <span class="font-bold">{{ $order->paymentLabel() }}</span>
     </div>
 
     @if($order->payment_method === 'cash' && $order->cash_received)

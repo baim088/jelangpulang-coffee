@@ -244,4 +244,27 @@ class CustomerProfileTest extends TestCase
             ->assertDontSee('Navigasi utama')
             ->assertDontSee('Kunjungi &amp; Hubungi', false);
     }
+
+    public function test_riwayat_pesanan_memformat_bayar_di_kasir_dengan_benar(): void
+    {
+        $user = User::where('role', 'user')->firstOrFail();
+
+        Order::create([
+            'order_no' => 'JP-HIST-01',
+            'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'table_no' => '05',
+            'channel' => 'self_order',
+            'status' => 'menunggu_verifikasi',
+            'payment_method' => 'pay_at_counter',
+            'subtotal' => 22000,
+            'total' => 22000,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('order.history'))
+            ->assertOk()
+            ->assertSee('Bayar di Kasir')
+            ->assertDontSee('Pay_at_counter');
+    }
 }

@@ -224,7 +224,7 @@
                                         <span class="text-xs text-ink-secondary block">({{ $ord->channel === 'self_order' ? 'Self-Order' : 'POS Walk-in' }})</span>
                                     </td>
                                     <td class="p-3 font-semibold text-coffee-800 whitespace-nowrap">
-                                        {{ $ord->payment_method === 'cash' ? 'Tunai' : 'QRIS' }}
+                                        {{ $ord->paymentLabel() }}
                                     </td>
                                     <td class="p-3 text-right font-semibold text-ink whitespace-nowrap tabular-nums">
                                         Rp {{ number_format($ord->total, 0, ',', '.') }}

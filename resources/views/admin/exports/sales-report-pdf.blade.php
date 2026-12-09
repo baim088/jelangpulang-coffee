@@ -131,7 +131,7 @@
                         <td>{{ $order->customer_name }}</td>
                         <td>
                             {{ $order->channel === 'walk_in' ? 'Walk-in' : 'Self-Order' }}
-                            <div class="muted">{{ strtoupper($order->payment_method) }}</div>
+                            <div class="muted">{{ $order->paymentLabel() }}</div>
                         </td>
                         <td>{{ $itemText ?: '-' }}</td>
                         <td class="text-right">Rp {{ number_format($order->total, 0, ',', '.') }}</td>

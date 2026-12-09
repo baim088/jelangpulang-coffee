@@ -102,4 +102,17 @@ class Order extends Model
 
         return 'Meja ' . $stripped;
     }
+
+    /**
+     * Format label metode pembayaran yang rapi untuk pelanggan, kasir, dan laporan.
+     */
+    public function paymentLabel(): string
+    {
+        return match ($this->payment_method) {
+            'qris' => 'QRIS',
+            'cash', 'tunai' => 'Tunai',
+            'pay_at_counter' => 'Bayar di Kasir',
+            default => ucfirst(str_replace('_', ' ', (string) $this->payment_method)),
+        };
+    }
 }

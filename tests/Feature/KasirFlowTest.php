@@ -197,6 +197,12 @@ class KasirFlowTest extends TestCase
 
         $response->assertRedirect(route('kasir.pos'));
         $response->assertSessionHas('success');
+        $response->assertSessionHas('success_order');
+
+        $this->actingAs($kasir)
+            ->get(route('kasir.pos'))
+            ->assertOk()
+            ->assertSee('Cetak Struk Thermal');
 
         // Pastikan order tersimpan di DB
         $order = Order::where('customer_name', 'Dimas')->first();

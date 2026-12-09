@@ -59,11 +59,7 @@
                     @php
                         $mainItems = $order->items->whereNull('parent_id');
                         $displayItems = $mainItems->isNotEmpty() ? $mainItems : $order->items;
-                        $paymentLabel = match($order->payment_method) {
-                            'qris' => 'QRIS',
-                            'cash', 'tunai' => 'Tunai',
-                            default => ucfirst($order->payment_method),
-                        };
+                        $paymentLabel = $order->paymentLabel();
                         $statusBadge = match($order->status) {
                             'menunggu_verifikasi' => [
                                 'label' => $order->needsQrisProof() ? 'Menunggu Pembayaran' : 'Menunggu Verifikasi',
