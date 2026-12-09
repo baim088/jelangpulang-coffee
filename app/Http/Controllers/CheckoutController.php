@@ -53,20 +53,20 @@ class CheckoutController extends Controller
             'order_type' => 'required|in:dinein,takeaway',
             'table_no' => [
                 'nullable',
+                'required_if:order_type,dinein',
                 Rule::when($request->input('order_type') === 'dinein', ['digits_between:1,3']),
             ],
             'payment_method' => 'required|in:qris,pay_at_counter',
         ], [
+            'table_no.required_if' => 'Nomor meja wajib diisi untuk pesanan Dine-in (Di Tempat).',
             'table_no.digits_between' => 'Nomor meja hanya boleh berisi angka (maksimal 3 digit).',
         ]);
 
-        // Simpan null untuk takeaway; dine-in hanya menyimpan digit meja terformat (mis. "04")
+        // Simpan null untuk takeaway; dine-in menyimpan digit meja terformat (mis. "04")
         $rawTable = trim((string) ($validated['table_no'] ?? ''));
-        $tableNo = match (true) {
-            $validated['order_type'] === 'takeaway' => null,
-            $rawTable === '' => 'Langsung',
-            default => str_pad($rawTable, 2, '0', STR_PAD_LEFT),
-        };
+        $tableNo = $validated['order_type'] === 'takeaway'
+            ? null
+            : str_pad($rawTable, 2, '0', STR_PAD_LEFT);
 
         try {
             $order = $this->orderService->createFromCart([

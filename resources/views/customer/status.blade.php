@@ -14,10 +14,8 @@
                     <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tabular-nums mt-0.5">{{ $order->order_no }}</h1>
                     <p class="text-xs text-ink-secondary mt-1">
                         Pemesan: <strong class="font-semibold text-ink">{{ $order->customer_name }}</strong>
-                        @if($order->tableLabel() !== 'Takeaway')
-                            <span aria-hidden="true" class="mx-1">&middot;</span>
-                            Lokasi: <strong class="font-semibold text-coffee-800">{{ $order->tableLabel() }}</strong>
-                        @endif
+                        <span aria-hidden="true" class="mx-1">&middot;</span>
+                        Lokasi: <strong class="font-semibold text-coffee-800">{{ $order->tableLabel() }}</strong>
                     </p>
                 </div>
 

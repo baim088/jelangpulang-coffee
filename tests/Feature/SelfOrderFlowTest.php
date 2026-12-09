@@ -66,6 +66,13 @@ class SelfOrderFlowTest extends TestCase
         $this->post('/checkout', [
             'customer_name' => 'Dimas Pengunjung',
             'order_type' => 'dinein',
+            'table_no' => '',
+            'payment_method' => 'qris',
+        ])->assertSessionHasErrors('table_no');
+
+        $this->post('/checkout', [
+            'customer_name' => 'Dimas Pengunjung',
+            'order_type' => 'dinein',
             'table_no' => 'Meja 07',
             'payment_method' => 'qris',
         ])->assertSessionHasErrors('table_no');

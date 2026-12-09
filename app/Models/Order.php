@@ -92,7 +92,14 @@ class Order extends Model
         }
 
         $stripped = trim((string) preg_replace('/^meja\s+/i', '', $raw));
+        if ($stripped === '') {
+            return 'Takeaway';
+        }
 
-        return $stripped === '' ? 'Takeaway' : 'Meja ' . $stripped;
+        if (strcasecmp($stripped, 'Langsung') === 0) {
+            return 'Dine-in (Di Tempat)';
+        }
+
+        return 'Meja ' . $stripped;
     }
 }

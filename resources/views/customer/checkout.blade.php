@@ -99,12 +99,13 @@
 
                     <div x-show="orderType === 'dinein'">
                         <label class="block text-sm font-medium text-ink mb-1.5" for="table_no">
-                            Nomor Meja <span class="text-xs font-normal text-ink-secondary">(Isi angka saja sesuai stiker meja kedai)</span>
+                            Nomor Meja <span x-show="orderType === 'dinein'" class="text-danger">*</span> <span class="text-xs font-normal text-ink-secondary">(Isi angka saja sesuai stiker meja kedai)</span>
                         </label>
                         <input type="text"
                                inputmode="numeric"
                                pattern="[0-9]*"
                                maxlength="3"
+                               :required="orderType === 'dinein'"
                                oninput="this.value = this.value.replace(/\D+/g, '').slice(0, 3)"
                                id="table_no"
                                name="table_no"
