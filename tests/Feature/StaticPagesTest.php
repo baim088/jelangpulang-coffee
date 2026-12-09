@@ -37,7 +37,7 @@ class StaticPagesTest extends TestCase
         $response->assertSee('Susun Pesan untuk Kedai');
         $response->assertSee('halo@jelangpulang.id');
         $response->assertSee('Jl. Sultan Hasanuddin Dalam No. 12, Melawai, Kebayoran Baru, Jakarta Selatan 12160');
-        $response->assertSee('https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033', false);
+        $response->assertSee('https://maps.app.goo.gl/REFfc84S4qQgip799', false);
         $response->assertDontSee('mailto:');
         $response->assertDontSee('bbaim898@gmail.com');
         $response->assertDontSee('Titik Temu Kedai');
@@ -80,7 +80,7 @@ class StaticPagesTest extends TestCase
         $response->assertSee('Kontak');
         $response->assertSee('Ruang &amp; Fasilitas Kedai', false);
         $response->assertSee('Pertanyaan Umum');
-        $response->assertSee('https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033', false);
+        $response->assertSee('https://maps.app.goo.gl/REFfc84S4qQgip799', false);
         $response->assertDontSee('mailto:');
         $response->assertDontSee('waze.com');
     }

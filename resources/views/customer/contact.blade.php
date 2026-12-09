@@ -80,7 +80,7 @@
                            class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 transition-colors motion-reduce:transition-none">
                             Chat WhatsApp
                         </a>
-                        <a href="https://www.google.com/maps/search/?api=1&query=-6.244263,106.798033"
+                        <a href="https://maps.app.goo.gl/REFfc84S4qQgip799"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-cream-100 border border-beige-300 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors motion-reduce:transition-none">
