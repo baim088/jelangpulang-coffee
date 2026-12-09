@@ -212,7 +212,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone'],
             'role' => ['required', Rule::in(['admin', 'kasir', 'user'])],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
@@ -250,7 +250,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($user->id)],
             'role' => ['required', Rule::in(['admin', 'kasir', 'user'])],
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',

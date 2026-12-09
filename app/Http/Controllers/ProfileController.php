@@ -52,7 +52,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'name'  => 'required|string|max:100',
             'email' => 'required|string|email|max:100|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|unique:users,phone,' . $user->id,
         ], [
             'name.required'  => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',

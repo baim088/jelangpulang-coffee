@@ -49,7 +49,7 @@ class CartService
         $addons = [];
         $addonsPrice = 0;
         if (!empty($addonIds)) {
-            $validAddons = $product->addOns()->whereIn('products.id', $addonIds)->get();
+            $validAddons = $product->addOns()->where('products.is_active', true)->whereIn('products.id', $addonIds)->get();
             foreach ($validAddons as $addon) {
                 $addons[] = [
                     'product_id' => $addon->id,
@@ -75,7 +75,7 @@ class CartService
         $singleItemTotal = $unitPrice + $addonsPrice;
 
         if (isset($cart[$key])) {
-            $cart[$key]['qty'] += $qty;
+            $cart[$key]['qty'] = min(50, $cart[$key]['qty'] + $qty);
             $cart[$key]['subtotal'] = $cart[$key]['qty'] * $singleItemTotal;
         } else {
             $cart[$key] = [

@@ -137,6 +137,10 @@ class AdminOrderController extends Controller
      */
     public function storeRefund(Request $request, Order $order)
     {
+        if ($order->isMenungguVerifikasi()) {
+            return redirect()->back()->with('error', "Pesanan {$order->order_no} belum diverifikasi pembayarannya sehingga belum dapat dicatat sebagai refund.");
+        }
+
         $validated = $request->validate([
             'amount' => ['required', 'integer', 'min:1', 'max:' . max(1, (int) $order->total)],
             'method' => ['required', Rule::in(['tunai', 'transfer'])],

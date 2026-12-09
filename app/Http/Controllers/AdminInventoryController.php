@@ -259,7 +259,7 @@ class AdminInventoryController extends Controller
 
         $restock = DB::transaction(function () use ($validated) {
             $prefix = 'RST-' . now()->format('ymd') . '-';
-            $lastRestock = Restock::where('code', 'like', "{$prefix}%")->orderByDesc('id')->first();
+            $lastRestock = Restock::where('code', 'like', "{$prefix}%")->orderByDesc('id')->lockForUpdate()->first();
             $nextSeq = 1;
             if ($lastRestock && str_contains($lastRestock->code, '-')) {
                 $parts = explode('-', $lastRestock->code);

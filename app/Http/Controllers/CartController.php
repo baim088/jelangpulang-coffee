@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Services\CartService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
@@ -22,17 +23,24 @@ class CartController extends Controller
     public function add(Request $request)
     {
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', Rule::exists('products', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'variant' => 'nullable|string|in:hot,ice,all',
             'sweetness' => 'nullable|string|in:no_sugar,less_sugar,normal',
             'ice_level' => 'nullable|string|in:normal_ice,less_ice',
             'add_ons' => 'nullable|array',
-            'add_ons.*' => 'integer|exists:products,id',
+            'add_ons.*' => ['integer', Rule::exists('products', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'qty' => 'required|integer|min:1|max:20',
             'note' => 'nullable|string|max:100',
         ]);
 
-        $product = Product::with('category')->findOrFail($validated['product_id']);
+        $product = Product::with('category')->where('is_active', true)->findOrFail($validated['product_id']);
+        if (!$product->category || !$product->category->is_active) {
+            $msg = "Menu {$product->name} sedang tidak tersedia karena kategorinya dinonaktifkan.";
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $msg], 422)
+                : redirect()->back()->with('error', $msg);
+        }
         $isSimpleMenu = $product->category?->slug === 'camilan'
             || (! $product->has_hot && ! $product->has_ice && $product->type !== 'racikan');
 

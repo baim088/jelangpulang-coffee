@@ -12,6 +12,7 @@ use App\Services\StockService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class KasirController extends Controller
 {
@@ -44,9 +45,11 @@ class KasirController extends Controller
         }
 
         if ($dining === 'dine_in') {
-            $query->whereNotNull('table_no');
+            $query->whereNotNull('table_no')->where('table_no', '!=', 'Takeaway');
         } elseif ($dining === 'takeaway') {
-            $query->whereNull('table_no');
+            $query->where(function ($q) {
+                $q->whereNull('table_no')->orWhere('table_no', 'Takeaway');
+            });
         }
 
         $orders = $query->paginate(20)->withQueryString();
@@ -75,21 +78,21 @@ class KasirController extends Controller
      */
     public function verifikasi(Request $request, $order_no)
     {
-        $order = Order::where('order_no', $order_no)->firstOrFail();
-
-        if ($order->status !== 'menunggu_verifikasi') {
-            return back()->with('error', "Pesanan {$order->order_no} tidak dapat diverifikasi karena berstatus '{$order->status}'.");
-        }
-
-        // Cek ketersediaan stok terlebih dahulu (BR-01, BR-02)
-        [$isAvailable, $missingItems] = $this->stockService->checkAvailability($order);
-        if (!$isAvailable) {
-            $missingNames = collect($missingItems)->map(fn($m) => "{$m['name']} (butuh {$m['required']}{$m['unit']}, ada {$m['available']})")->implode(', ');
-            return back()->with('error', "Gagal verifikasi! Stok tidak mencukupi: {$missingNames}.");
-        }
-
         try {
-            DB::transaction(function () use ($order) {
+            $order = DB::transaction(function () use ($order_no) {
+                $order = Order::where('order_no', $order_no)->lockForUpdate()->firstOrFail();
+
+                if ($order->status !== 'menunggu_verifikasi') {
+                    throw new Exception("Pesanan {$order->order_no} tidak dapat diverifikasi karena berstatus '{$order->status}'.");
+                }
+
+                // Cek ketersediaan stok terlebih dahulu (BR-01, BR-02)
+                [$isAvailable, $missingItems] = $this->stockService->checkAvailability($order);
+                if (!$isAvailable) {
+                    $missingNames = collect($missingItems)->map(fn($m) => "{$m['name']} (butuh {$m['required']}{$m['unit']}, ada {$m['available']})")->implode(', ');
+                    throw new Exception("Stok tidak mencukupi: {$missingNames}.");
+                }
+
                 // Potong stok bahan baku & kemasan
                 $this->stockService->deductForOrder($order, auth()->user());
 
@@ -99,6 +102,8 @@ class KasirController extends Controller
                     'processed_by' => auth()->id(),
                     'paid_at' => $order->paid_at ?: now(),
                 ]);
+
+                return $order;
             });
 
             return back()->with('success', "Pesanan {$order->order_no} berhasil diverifikasi. Stok telah dipotong dan pesanan masuk antrean barista.");
@@ -118,14 +123,14 @@ class KasirController extends Controller
             'cancel_reason.required' => 'Alasan pembatalan wajib diisi.',
         ]);
 
-        $order = Order::where('order_no', $order_no)->firstOrFail();
-
-        if (in_array($order->status, ['selesai', 'dibatalkan'], true)) {
-            return back()->with('error', "Pesanan berstatus '{$order->status}' tidak dapat dibatalkan.");
-        }
-
         try {
-            DB::transaction(function () use ($order, $request) {
+            $order = DB::transaction(function () use ($order_no, $request) {
+                $order = Order::where('order_no', $order_no)->lockForUpdate()->firstOrFail();
+
+                if (in_array($order->status, ['selesai', 'dibatalkan'], true)) {
+                    throw new Exception("Pesanan berstatus '{$order->status}' tidak dapat dibatalkan.");
+                }
+
                 // Jika sebelumnya sudah diproses (dan stok sudah dipotong), kembalikan stok
                 if ($order->status === 'diproses') {
                     $this->stockService->returnStockForVoidOrder($order, auth()->user());
@@ -136,6 +141,8 @@ class KasirController extends Controller
                     'cancel_reason' => $request->cancel_reason,
                     'processed_by' => auth()->id(),
                 ]);
+
+                return $order;
             });
 
             return back()->with('success', "Pesanan {$order->order_no} berhasil dibatalkan.");
@@ -149,17 +156,25 @@ class KasirController extends Controller
      */
     public function selesai(Request $request, $order_no)
     {
-        $order = Order::where('order_no', $order_no)->firstOrFail();
+        try {
+            $order = DB::transaction(function () use ($order_no) {
+                $order = Order::where('order_no', $order_no)->lockForUpdate()->firstOrFail();
 
-        if ($order->status !== 'diproses') {
-            return back()->with('error', "Hanya pesanan berstatus 'diproses' yang dapat diselesaikan.");
+                if ($order->status !== 'diproses') {
+                    throw new Exception("Hanya pesanan berstatus 'diproses' yang dapat diselesaikan.");
+                }
+
+                $order->update([
+                    'status' => 'selesai',
+                ]);
+
+                return $order;
+            });
+
+            return back()->with('success', "Pesanan {$order->order_no} telah selesai dan siap diserahkan.");
+        } catch (Exception $e) {
+            return back()->with('error', $e->getMessage());
         }
-
-        $order->update([
-            'status' => 'selesai',
-        ]);
-
-        return back()->with('success', "Pesanan {$order->order_no} telah selesai dan siap diserahkan.");
     }
 
     /**
@@ -189,14 +204,14 @@ class KasirController extends Controller
     {
         $request->validate([
             'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.qty' => 'required|integer|min:1',
+            'items.*.product_id' => ['required', Rule::exists('products', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            'items.*.qty' => 'required|integer|min:1|max:50',
             'items.*.variant' => 'nullable|string|in:hot,ice,all',
             'items.*.options' => 'nullable|array',
             'items.*.options.sweetness' => 'nullable|string|in:no_sugar,less_sugar,normal',
             'items.*.options.ice_level' => 'nullable|string|in:normal_ice,less_ice',
             'items.*.add_ons' => 'nullable|array',
-            'items.*.add_ons.*' => 'integer|exists:products,id',
+            'items.*.add_ons.*' => ['integer', Rule::exists('products', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'items.*.note' => 'nullable|string|max:100',
             'payment_method' => 'required|in:cash,qris',
             'customer_name' => 'required|string|max:100',
@@ -213,7 +228,10 @@ class KasirController extends Controller
         $subtotal = 0;
 
         foreach ($request->items as $cartItem) {
-            $product = Product::findOrFail($cartItem['product_id']);
+            $product = Product::with('category')->where('is_active', true)->findOrFail($cartItem['product_id']);
+            if (!$product->category || !$product->category->is_active) {
+                return back()->withInput()->with('error', "Menu {$product->name} sedang tidak aktif atau kategorinya dinonaktifkan.");
+            }
             $qty = (int) $cartItem['qty'];
             $variant = $cartItem['variant'] ?? null;
             $rawOptions = is_array($cartItem['options'] ?? null) ? $cartItem['options'] : [];
@@ -237,6 +255,7 @@ class KasirController extends Controller
             )));
             if (!empty($rawAddonIds)) {
                 $validAddons = $product->addOns()
+                    ->where('products.is_active', true)
                     ->whereIn('products.id', $rawAddonIds)
                     ->get()
                     ->all();

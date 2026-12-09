@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Recipe;
 use App\Models\StockItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -363,9 +365,21 @@ class AdminCatalogController extends Controller
 
     public function destroyProduct(Product $product)
     {
+        $usedInActiveOrder = OrderItem::where('product_id', $product->id)
+            ->whereHas('order', fn ($q) => $q->whereIn('status', ['menunggu_verifikasi', 'diproses']))
+            ->exists();
+
+        if ($usedInActiveOrder) {
+            return redirect()->route('admin.products')
+                ->with('error', "Produk {$product->name} tidak dapat dihapus karena masih ada di pesanan aktif. Nonaktifkan saja agar tidak bisa dipesan lagi.");
+        }
+
         $name = $product->name;
         $id = $product->id;
-        $product->delete();
+        DB::transaction(function () use ($product, $id) {
+            DB::table('product_add_ons')->where('add_on_id', $id)->delete();
+            $product->delete();
+        });
 
         ActivityLog::create([
             'user_id' => auth()->id(),

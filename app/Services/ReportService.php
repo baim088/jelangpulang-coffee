@@ -121,14 +121,25 @@ class ReportService
         $walkInRevenue = (int) $ordersForSummary->where('channel', 'walk_in')->sum('total');
         $walkInCount = $ordersForSummary->where('channel', 'walk_in')->count();
 
-        // Refund disetujui / selesai pada rentang periode (FR-D20)
-        $refunds = Refund::with('order:id,order_no,customer_name')
+        // Refund disetujui / selesai pada rentang periode & sesuai filter metode/kanal (FR-D20)
+        $refundQuery = Refund::with('order:id,order_no,customer_name,status,payment_method,channel')
             ->whereIn('status', ['disetujui', 'selesai'])
-            ->whereBetween('updated_at', [$from, $to])
-            ->latest('id')
-            ->get();
+            ->whereBetween('updated_at', [$from, $to]);
 
-        $refundTotal = (int) $refunds->sum('amount');
+        if (in_array($method, ['qris', 'cash', 'pay_at_counter'], true)) {
+            $refundQuery->whereHas('order', fn ($q) => $q->where('payment_method', $method));
+        }
+
+        if (in_array($channel, ['self_order', 'walk_in'], true)) {
+            $refundQuery->whereHas('order', fn ($q) => $q->where('channel', $channel));
+        }
+
+        $refunds = $refundQuery->latest('id')->get();
+
+        // Refund hanya memotong net_revenue jika order induknya masih masuk dalam omzet kotor (diproses/selesai), bukan yang sudah dibatalkan (dibatalkan sudah keluar dari total_revenue)
+        $refundTotal = (int) $refunds
+            ->filter(fn ($ref) => in_array($ref->order?->status, ['diproses', 'selesai'], true))
+            ->sum('amount');
 
         // Daftar produk terlaris (FR-D16)
         $topProductsQuery = OrderItem::query()
@@ -192,7 +203,7 @@ class ReportService
      */
     public function stockPeriodicData(Carbon $from, Carbon $to, string $type = 'all'): Collection
     {
-        $itemsQuery = StockItem::query()->orderBy('type')->orderBy('name');
+        $itemsQuery = StockItem::withTrashed()->orderBy('type')->orderBy('name');
         if (in_array($type, ['bahan', 'kemasan', 'jadi'], true)) {
             $itemsQuery->where('type', $type);
         }

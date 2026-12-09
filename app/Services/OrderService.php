@@ -26,9 +26,10 @@ class OrderService
         $today = now()->format('ymd');
         $prefix = "JP-{$today}-";
 
-        // Ambil nomor urut terakhir hari ini
+        // Ambil nomor urut terakhir hari ini dengan row lock agar aman saat transaksi bersamaan
         $lastOrder = Order::where('order_no', 'LIKE', "{$prefix}%")
             ->orderBy('id', 'desc')
+            ->lockForUpdate()
             ->first();
 
         $nextSeq = 1;
@@ -55,8 +56,63 @@ class OrderService
         $timeoutMinutes = (int) StoreSetting::get('payment_timeout_minutes', 30);
 
         return DB::transaction(function () use ($validatedData, $user, $cartItems, $timeoutMinutes) {
-            $subtotal = $this->cartService->subtotal();
-            $total = $this->cartService->total();
+            // Validasi & hitung ulang harga live dari DB (cegah harga kadaluarsa / produk dinonaktifkan saat masih di keranjang)
+            $productIds = collect($cartItems)->pluck('product_id')->unique()->all();
+            $liveProducts = Product::with(['category', 'addOns' => fn ($q) => $q->where('is_active', true)])
+                ->whereIn('id', $productIds)
+                ->where('is_active', true)
+                ->whereHas('category', fn ($q) => $q->where('is_active', true))
+                ->get()
+                ->keyBy('id');
+
+            $preparedItems = [];
+            $subtotal = 0;
+
+            foreach ($cartItems as $item) {
+                $product = $liveProducts->get($item['product_id']);
+                if (!$product) {
+                    throw new Exception("Menu \"{$item['product_name']}\" sudah tidak tersedia atau dinonaktifkan. Silakan perbarui keranjang Anda.");
+                }
+
+                $qty = max(1, (int) $item['qty']);
+                $liveUnitPrice = (int) $product->price;
+                $lineSubtotal = $liveUnitPrice * $qty;
+                $subtotal += $lineSubtotal;
+
+                $preparedAddons = [];
+                if (!empty($item['add_ons'])) {
+                    $addonLookup = $product->addOns->keyBy('id');
+                    foreach ($item['add_ons'] as $addOn) {
+                        $liveAddon = $addonLookup->get($addOn['product_id']);
+                        if (!$liveAddon) {
+                            throw new Exception("Tambahan \"{$addOn['name']}\" untuk {$product->name} sudah tidak tersedia.");
+                        }
+                        $addonUnit = (int) $liveAddon->price;
+                        $addonSub = $addonUnit * $qty;
+                        $subtotal += $addonSub;
+                        $preparedAddons[] = [
+                            'product_id' => $liveAddon->id,
+                            'product_name' => $liveAddon->name,
+                            'unit_price' => $addonUnit,
+                            'subtotal' => $addonSub,
+                        ];
+                    }
+                }
+
+                $preparedItems[] = [
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'variant' => $item['variant'] ?? null,
+                    'options' => $item['options'] ?? null,
+                    'qty' => $qty,
+                    'unit_price' => $liveUnitPrice,
+                    'subtotal' => $lineSubtotal,
+                    'note' => $item['note'] ?? null,
+                    'add_ons' => $preparedAddons,
+                ];
+            }
+
+            $total = $subtotal;
 
             $order = Order::create([
                 'order_no' => $this->generateOrderNumber(),
@@ -72,35 +128,33 @@ class OrderService
             ]);
 
             // Simpan setiap item belanja dan add-on-nya
-            foreach ($cartItems as $item) {
+            foreach ($preparedItems as $item) {
                 $orderItem = OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item['product_id'],
                     'parent_id' => null,
                     'product_name' => $item['product_name'],
-                    'variant' => $item['variant'] ?? null,
-                    'options' => $item['options'] ?? null,
+                    'variant' => $item['variant'],
+                    'options' => $item['options'],
                     'qty' => $item['qty'],
                     'unit_price' => $item['unit_price'],
-                    'subtotal' => $item['unit_price'] * $item['qty'],
-                    'note' => $item['note'] ?? null,
+                    'subtotal' => $item['subtotal'],
+                    'note' => $item['note'],
                 ]);
 
                 // Simpan add-ons sebagai child item jika ada
-                if (!empty($item['add_ons'])) {
-                    foreach ($item['add_ons'] as $addOn) {
-                        OrderItem::create([
-                            'order_id' => $order->id,
-                            'product_id' => $addOn['product_id'],
-                            'parent_id' => $orderItem->id,
-                            'product_name' => $addOn['name'],
-                            'variant' => 'all',
-                            'qty' => $item['qty'], // ikut jumlah minuman induk
-                            'unit_price' => $addOn['price'],
-                            'subtotal' => $addOn['price'] * $item['qty'],
-                            'note' => null,
-                        ]);
-                    }
+                foreach ($item['add_ons'] as $addOn) {
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $addOn['product_id'],
+                        'parent_id' => $orderItem->id,
+                        'product_name' => $addOn['product_name'],
+                        'variant' => 'all',
+                        'qty' => $item['qty'], // ikut jumlah minuman induk
+                        'unit_price' => $addOn['unit_price'],
+                        'subtotal' => $addOn['subtotal'],
+                        'note' => null,
+                    ]);
                 }
             }
 
@@ -123,10 +177,11 @@ class OrderService
      */
     public function attachPaymentProof(Order $order, $file): void
     {
-        if ($order->isDibatalkan()) {
-            throw new Exception('Pesanan ini sudah dibatalkan dan tidak dapat menerima bukti bayar.');
+        if (!$order->isMenungguVerifikasi()) {
+            throw new Exception('Bukti bayar hanya dapat diunggah untuk pesanan yang masih menunggu verifikasi.');
         }
 
+        $oldProof = $order->payment_proof;
         // Simpan file ke storage public/payment_proofs
         $path = $file->store('payment_proofs', 'public');
 
@@ -134,6 +189,10 @@ class OrderService
             'payment_proof' => $path,
             'status' => 'menunggu_verifikasi',
         ]);
+
+        if ($oldProof && $oldProof !== $path) {
+            Storage::disk('public')->delete($oldProof);
+        }
     }
 
     /**

@@ -18,6 +18,8 @@ class OrderController extends Controller
             ->with(['items.product', 'items.addOns.product'])
             ->firstOrFail();
 
+        $this->authorizeOrderAccess($order);
+
         // Jika sudah diproses atau selesai, langsung ke status
         if ($order->isDiproses() || $order->isSelesai()) {
             return redirect()->route('order.status', $order->order_no);
@@ -35,6 +37,7 @@ class OrderController extends Controller
         ]);
 
         $order = Order::where('order_no', $order_no)->firstOrFail();
+        $this->authorizeOrderAccess($order);
 
         try {
             $this->orderService->attachPaymentProof($order, $request->file('payment_proof'));
@@ -52,6 +55,8 @@ class OrderController extends Controller
             ->with(['items.product', 'items.addOns.product'])
             ->firstOrFail();
 
+        $this->authorizeOrderAccess($order);
+
         return view('customer.status', compact('order'));
     }
 
@@ -61,6 +66,8 @@ class OrderController extends Controller
         if (!$order) {
             return response()->json(['error' => 'Pesanan tidak ditemukan'], 404);
         }
+
+        $this->authorizeOrderAccess($order);
 
         $labels = [
             'menunggu_verifikasi' => 'Menunggu Verifikasi',
@@ -94,5 +101,28 @@ class OrderController extends Controller
             ->paginate(10);
 
         return view('customer.history', compact('orders'));
+    }
+
+    /**
+     * Cegah IDOR: order akun terdaftar hanya dapat dibuka pemiliknya; order tamu hanya oleh sesi pembuatnya (selain admin/kasir).
+     */
+    private function authorizeOrderAccess(Order $order): void
+    {
+        if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKasir())) {
+            return;
+        }
+
+        if ($order->user_id !== null) {
+            if (!auth()->check() || (int) auth()->id() !== (int) $order->user_id) {
+                abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+            }
+
+            return;
+        }
+
+        $guestOrders = session()->get('jp_guest_orders', []);
+        if (!in_array($order->order_no, $guestOrders, true)) {
+            abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
+        }
     }
 }

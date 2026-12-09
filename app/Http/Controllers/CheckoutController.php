@@ -54,8 +54,8 @@ class CheckoutController extends Controller
             'payment_method' => 'required|in:qris,pay_at_counter',
         ]);
 
-        // Jika dine-in tapi tidak isi meja, tandai umum
-        $tableNo = $validated['order_type'] === 'takeaway' ? 'Takeaway' : ($validated['table_no'] ?: 'Meja Langsung');
+        // Simpan null untuk takeaway agar konsisten dengan tampilan antrean & struk kasir
+        $tableNo = $validated['order_type'] === 'takeaway' ? null : ($validated['table_no'] ?: 'Meja Langsung');
 
         try {
             $order = $this->orderService->createFromCart([
@@ -64,6 +64,12 @@ class CheckoutController extends Controller
                 'channel' => 'self_order',
                 'payment_method' => $validated['payment_method'],
             ], auth()->user());
+
+            if (!auth()->check()) {
+                $guestOrders = session()->get('jp_guest_orders', []);
+                $guestOrders[] = $order->order_no;
+                session()->put('jp_guest_orders', array_values(array_unique($guestOrders)));
+            }
 
             if ($order->payment_method === 'qris') {
                 return redirect()->route('order.payment', $order->order_no)

@@ -25,24 +25,29 @@ class StockService
     {
         $requirements = [];
 
-        // Ambil semua item induk (bukan add-on)
+        // Ambil semua item induk (bukan add-on), tetap muat produk soft-deleted agar order historis aman saat void/verifikasi
         $parentItems = $order->items()
             ->whereNull('parent_id')
-            ->whereDoesntHave('product.category', fn($c) => $c->where('slug', 'tambahan'))
-            ->with(['product.recipes', 'addOns.product.recipes'])
+            ->whereDoesntHave('product', fn ($p) => $p->withTrashed()->whereHas('category', fn ($c) => $c->where('slug', 'tambahan')))
+            ->with([
+                'product' => fn ($q) => $q->withTrashed()->with('recipes'),
+                'addOns.product' => fn ($q) => $q->withTrashed()->with('recipes'),
+            ])
             ->get();
 
         foreach ($parentItems as $item) {
             $product = $item->product;
+            if (!$product) {
+                continue;
+            }
             $variant = $item->variant ?: 'all';
             $qty = $item->qty;
 
             if ($product->isRacikan()) {
                 // Kumpulkan kebutuhan resep dasar minuman
                 $itemRequirements = [];
-                $baseRecipes = $product->recipes()
-                    ->whereIn('variant', [$variant, 'all'])
-                    ->get();
+                $baseRecipes = $product->recipes
+                    ->whereIn('variant', [$variant, 'all']);
 
                 foreach ($baseRecipes as $recipe) {
                     $itemRequirements[$recipe->stock_item_id] = ($itemRequirements[$recipe->stock_item_id] ?? 0)
@@ -52,7 +57,10 @@ class StockService
                 // Cek apakah ada add-on untuk item ini
                 foreach ($item->addOns as $addOnItem) {
                     $addOnProduct = $addOnItem->product;
-                    $addOnRecipes = $addOnProduct->recipes()->get();
+                    if (!$addOnProduct) {
+                        continue;
+                    }
+                    $addOnRecipes = $addOnProduct->recipes;
 
                     foreach ($addOnRecipes as $addOnRecipe) {
                         // Jika resep add-on bersifat substitusi (contoh: Oatmilk menggantikan Susu Sapi Segar)
@@ -84,11 +92,14 @@ class StockService
 
         // Tangani juga jika ada add-on yang diinput sebagai baris item independen (parent_id is null tapi kategorinya Tambahan)
         $independentAddons = $order->items()->whereNull('parent_id')
-            ->whereHas('product', fn($q) => $q->where('type', 'racikan')->whereHas('category', fn($c) => $c->where('slug', 'tambahan')))
-            ->with('product.recipes')
+            ->whereHas('product', fn ($q) => $q->withTrashed()->where('type', 'racikan')->whereHas('category', fn ($c) => $c->where('slug', 'tambahan')))
+            ->with(['product' => fn ($q) => $q->withTrashed()->with('recipes')])
             ->get();
 
         foreach ($independentAddons as $addOnItem) {
+            if (!$addOnItem->product) {
+                continue;
+            }
             foreach ($addOnItem->product->recipes as $addOnRecipe) {
                 $requirements[$addOnRecipe->stock_item_id] = ($requirements[$addOnRecipe->stock_item_id] ?? 0)
                     + ($addOnRecipe->qty_per_portion * $addOnItem->qty);
