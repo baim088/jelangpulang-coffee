@@ -45,7 +45,7 @@ class OrderController extends Controller
             return redirect()->route('order.status', $order->order_no)
                 ->with('success', 'Bukti bayar berhasil diunggah. Kasir sedang memverifikasi pesanan Anda.');
         } catch (Exception $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withErrors(['payment_proof' => $e->getMessage()]);
         }
     }
 

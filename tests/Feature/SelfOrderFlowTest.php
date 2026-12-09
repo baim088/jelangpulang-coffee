@@ -216,4 +216,42 @@ class SelfOrderFlowTest extends TestCase
             ->assertSee("addSimpleItem({$pisang->id},", false)
             ->assertDontSee("openCustomizeModal({$pisang->id}");
     }
+
+    public function test_toast_auto_hide_timers_and_checkout_business_errors_render_inline(): void
+    {
+        $this->seed(\Database\Seeders\JelangPulangSeeder::class);
+
+        $kopi = Product::where('slug', 'kopi-jelang-pulang')->firstOrFail();
+
+        $this->post(route('cart.add'), [
+            'product_id' => $kopi->id,
+            'variant' => 'ice',
+            'qty' => 1,
+        ])->assertRedirect();
+
+        // Flash sukses di customer-layout memakai timer auto-hide 4000 ms
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee('4000', false)
+            ->assertSee("this.type === 'error' ? 5000 : 4000", false);
+
+        // Simulasikan produk nonaktif saat submit checkout -> masuk kotak error statis ($errors) bukan toast sesaat
+        $kopi->update(['is_active' => false]);
+
+        $response = $this->from(route('checkout.index'))->post(route('checkout.store'), [
+            'customer_name' => 'Budi Uji',
+            'order_type' => 'dinein',
+            'table_no' => '04',
+            'payment_method' => 'qris',
+        ]);
+
+        $response->assertRedirect(route('checkout.index'))
+            ->assertSessionHasErrors('order')
+            ->assertSessionMissing('error');
+
+        $this->get(route('checkout.index'))
+            ->assertOk()
+            ->assertSee('Pesanan belum dapat diproses')
+            ->assertSee('sudah tidak tersedia atau dinonaktifkan');
+    }
 }

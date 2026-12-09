@@ -264,47 +264,32 @@
     </header>
 
     <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none space-y-2">
-        @if(session('success'))
-            <div x-data="{ show: true }" x-show="show" role="status" class="p-3.5 pl-4 rounded-card bg-success text-surface shadow-dropdown flex items-center gap-3 pointer-events-auto">
-                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="m9 12 2 2 4-4" />
-                </svg>
-                <span class="text-sm font-medium flex-1">{{ session('success') }}</span>
-                <button type="button" @click="show = false" aria-label="Tutup notifikasi sukses" class="min-h-11 min-w-11 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-coffee-950/15 transition-colors">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18" />
-                        <path d="m6 6 12 12" />
-                    </svg>
-                </button>
-            </div>
-        @endif
-        @if(session('error'))
-            <div x-data="{ show: true }" x-show="show" role="alert" class="p-3.5 pl-4 rounded-card bg-danger text-surface shadow-dropdown flex items-center gap-3 pointer-events-auto">
-                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" x2="12" y1="8" y2="12" />
-                    <line x1="12" x2="12.01" y1="16" y2="16" />
-                </svg>
-                <span class="text-sm font-medium flex-1">{{ session('error') }}</span>
-                <button type="button" @click="show = false" aria-label="Tutup notifikasi error" class="min-h-11 min-w-11 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-coffee-950/15 transition-colors">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18" />
-                        <path d="m6 6 12 12" />
-                    </svg>
-                </button>
-            </div>
-        @endif
-        <div x-data="{ show: false, type: 'success', message: '', timer: null }"
+        <x-toast-flash />
+        <div x-data="{
+                show: false,
+                type: 'success',
+                message: '',
+                timer: null,
+                delay() { return this.type === 'error' ? 5000 : 4000; },
+                schedule() {
+                    clearTimeout(this.timer);
+                    if (this.show) this.timer = setTimeout(() => this.show = false, this.delay());
+                },
+                pause() { clearTimeout(this.timer); }
+             }"
              @toast-notify.window="
                 type = $event.detail?.type || 'success';
                 message = $event.detail?.message || '';
                 show = Boolean(message);
-                clearTimeout(timer);
-                if (show) timer = setTimeout(() => show = false, 3500);
+                schedule();
              "
+             @mouseenter="pause()"
+             @mouseleave="schedule()"
              x-cloak
              x-show="show"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
              :role="type === 'error' ? 'alert' : 'status'"
              aria-live="polite"
              :class="type === 'error' ? 'bg-danger text-surface' : 'bg-success text-surface'"

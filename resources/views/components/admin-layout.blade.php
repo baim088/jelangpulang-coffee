@@ -439,51 +439,7 @@
 
         @if(session('success') || session('error'))
             <div class="fixed top-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-md space-y-2 pointer-events-none print:hidden">
-                @if(session('success'))
-                    <div x-data="{ show: true }"
-                         x-init="setTimeout(() => show = false, 4000)"
-                         x-show="show"
-                         role="status"
-                         aria-live="polite"
-                         class="p-3.5 pl-4 rounded-card bg-success text-surface shadow-dropdown flex items-center justify-between gap-3 text-sm font-medium pointer-events-auto">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10" />
-                                <path d="m9 12 2 2 4-4" />
-                            </svg>
-                            <span class="flex-1">{{ session('success') }}</span>
-                        </div>
-                        <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="min-h-11 min-w-11 -mr-1.5 inline-flex items-center justify-center rounded-full hover:bg-coffee-950/15 transition-colors shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M18 6 6 18" />
-                                <path d="m6 6 12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div x-data="{ show: true }"
-                         x-init="setTimeout(() => show = false, 5000)"
-                         x-show="show"
-                         role="alert"
-                         class="p-3.5 pl-4 rounded-card bg-danger text-surface shadow-dropdown flex items-center justify-between gap-3 text-sm font-medium pointer-events-auto">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="12" x2="12" y1="8" y2="12" />
-                                <line x1="12" x2="12.01" y1="16" y2="16" />
-                            </svg>
-                            <span class="flex-1">{{ session('error') }}</span>
-                        </div>
-                        <button type="button" @click="show = false" aria-label="Tutup pesan galat" class="min-h-11 min-w-11 -mr-1.5 inline-flex items-center justify-center rounded-full hover:bg-coffee-950/15 transition-colors shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M18 6 6 18" />
-                                <path d="m6 6 12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                @endif
+                <x-toast-flash />
             </div>
         @endif
 

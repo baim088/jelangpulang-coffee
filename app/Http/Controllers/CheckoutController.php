@@ -90,7 +90,7 @@ class CheckoutController extends Controller
             return redirect()->route('order.status', $order->order_no)
                 ->with('success', 'Pesanan dibuat. Silakan lakukan pembayaran di kasir.');
         } catch (Exception $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+            return back()->withInput()->withErrors(['order' => $e->getMessage()]);
         }
     }
 }

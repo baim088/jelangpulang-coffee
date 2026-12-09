@@ -39,7 +39,7 @@ class CartController extends Controller
 
             return $request->expectsJson()
                 ? response()->json(['message' => $msg], 422)
-                : redirect()->back()->with('error', $msg);
+                : redirect()->back()->withErrors(['product_id' => $msg]);
         }
         $isSimpleMenu = $product->category?->slug === 'camilan'
             || (! $product->has_hot && ! $product->has_ice && $product->type !== 'racikan');
