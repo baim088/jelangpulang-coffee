@@ -81,7 +81,18 @@ class StaticPagesTest extends TestCase
         $response->assertSee('Ruang &amp; Fasilitas Kedai', false);
         $response->assertSee('Pertanyaan Umum');
         $response->assertSee('https://maps.app.goo.gl/REFfc84S4qQgip799', false);
+        $response->assertSee('id="customer-mobile-drawer"', false);
         $response->assertDontSee('mailto:');
         $response->assertDontSee('waze.com');
+    }
+
+    public function test_halaman_auth_menyembunyikan_ilustrasi_di_mobile_dan_memusatkan_form()
+    {
+        foreach (['/login', '/register'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('hidden lg:flex', false)
+                ->assertSee('w-full max-w-md mx-auto', false);
+        }
     }
 }

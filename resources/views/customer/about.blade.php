@@ -5,7 +5,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-5">
-                    <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-coffee-950 tracking-tight leading-[1.1]">
+                    <h1 class="font-heading text-2xl sm:text-4xl lg:text-5xl font-bold text-coffee-950 tracking-tight leading-[1.1]">
                         Ruang transisi dari hiruk-pikuk menuju rumah.
                     </h1>
                     <p class="text-base sm:text-lg text-ink-secondary max-w-2xl leading-relaxed">

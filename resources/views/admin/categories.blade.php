@@ -226,7 +226,7 @@
         {{-- Modal Tambah Kategori --}}
         <div x-cloak x-show="createModal" role="dialog" aria-modal="true" aria-labelledby="create-category-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="createModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="createModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="create-category-title" class="font-heading text-lg font-semibold text-coffee-950">Tambah Kategori Menu</h2>
                     <button type="button" @click="createModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -270,7 +270,7 @@
         {{-- Modal Edit Kategori --}}
         <div x-cloak x-show="editModal" role="dialog" aria-modal="true" aria-labelledby="edit-category-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="editModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="editModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="edit-category-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Kategori Menu</h2>
                     <button type="button" @click="editModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -310,7 +310,7 @@
         {{-- Modal Konfirmasi Hapus Kategori --}}
         <div x-cloak x-show="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delete-category-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="deleteModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="deleteModal = false">
                 <h2 id="delete-category-title" class="font-heading text-lg font-semibold text-coffee-950">Hapus Kategori</h2>
                 <p class="text-xs leading-relaxed text-ink-secondary">
                     Kategori <span class="font-semibold text-coffee-950" x-text="deleteName"></span> akan dihapus (soft delete). Kategori yang masih memiliki produk aktif tidak dapat dihapus.

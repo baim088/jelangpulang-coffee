@@ -166,7 +166,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5"
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5"
                  @click.away="editProfileModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div class="flex items-center gap-2 text-coffee-950">
@@ -281,7 +281,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5"
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5"
                  @click.away="editPasswordModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div class="flex items-center gap-2 text-coffee-950">

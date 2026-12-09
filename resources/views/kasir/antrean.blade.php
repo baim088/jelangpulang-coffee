@@ -457,7 +457,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-lg w-full p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="previewModal = false">
+            <div class="bg-surface rounded-modal max-w-lg w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="previewModal = false">
                 <div class="flex items-start justify-between gap-3 border-b border-beige-200 pb-3">
                     <div>
                         <h2 id="proof-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Bukti Transfer QRIS</h2>
@@ -498,7 +498,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="cancelModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 shadow-modal border border-beige-200 flex flex-col gap-4" @click.away="cancelModal = false">
                 <div class="flex items-center justify-between gap-3 border-b border-beige-200 pb-3">
                     <div class="flex items-center gap-2 text-danger">
                         <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

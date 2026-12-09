@@ -369,7 +369,7 @@
         {{-- Modal Tambah Produk --}}
         <div x-cloak x-show="createModal" role="dialog" aria-modal="true" aria-labelledby="create-product-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-xl w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="createModal = false">
+            <div class="bg-surface rounded-modal max-w-xl w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="createModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="create-product-title" class="font-heading text-lg font-semibold text-coffee-950">Tambah Produk Menu</h2>
                     <button type="button" @click="createModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -500,7 +500,7 @@
         {{-- Modal Edit Produk --}}
         <div x-cloak x-show="editModal" role="dialog" aria-modal="true" aria-labelledby="edit-product-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-xl w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="editModal = false">
+            <div class="bg-surface rounded-modal max-w-xl w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="editModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="edit-product-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Produk Menu</h2>
                     <button type="button" @click="editModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -635,7 +635,7 @@
         {{-- Modal Konfirmasi Hapus Produk --}}
         <div x-cloak x-show="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delete-product-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="deleteModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="deleteModal = false">
                 <h2 id="delete-product-title" class="font-heading text-lg font-semibold text-coffee-950">Hapus Produk</h2>
                 <p class="text-xs leading-relaxed text-ink-secondary">
                     Produk <span class="font-semibold text-coffee-950" x-text="deleteName"></span> akan dihapus secara soft delete. Riwayat pesanan lama tetap aman tersimpan.

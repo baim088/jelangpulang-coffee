@@ -95,7 +95,7 @@
                             Margin {{ number_format($summary['margin_percent'], 1, ',', '.') }}%
                         </span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-beige-200 text-xs tabular-nums">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-beige-200 text-xs tabular-nums">
                         <div>
                             <span class="block text-[11px] text-ink-secondary">Harga Jual</span>
                             <span class="font-semibold text-ink">Rp {{ number_format($summary['selling_price'], 0, ',', '.') }}</span>
@@ -245,7 +245,7 @@
         {{-- Modal Tambah Bahan Resep --}}
         <div x-cloak x-show="createModal" role="dialog" aria-modal="true" aria-labelledby="create-recipe-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="createModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="createModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="create-recipe-title" class="font-heading text-lg font-semibold text-coffee-950">Tambah Bahan Resep</h2>
                     <button type="button" @click="createModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -313,7 +313,7 @@
         {{-- Modal Edit Bahan Resep --}}
         <div x-cloak x-show="editModal" role="dialog" aria-modal="true" aria-labelledby="edit-recipe-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="editModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="editModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="edit-recipe-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Takaran Resep</h2>
                     <button type="button" @click="editModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">

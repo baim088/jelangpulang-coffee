@@ -11,7 +11,7 @@
     <section class="w-full bg-cream-100 pt-8 pb-16 lg:pt-12 lg:pb-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div class="max-w-2xl space-y-3">
-                <h1 class="font-heading text-4xl sm:text-5xl font-bold text-coffee-950 tracking-tight leading-[1.1]">
+                <h1 class="font-heading text-2xl sm:text-4xl lg:text-5xl font-bold text-coffee-950 tracking-tight leading-[1.1]">
                     Hubungi Kami
                 </h1>
                 <p class="text-base sm:text-lg text-ink-secondary leading-relaxed">

@@ -28,7 +28,7 @@
 
         <div class="mb-6 pb-4 border-b border-beige-200 flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h1 class="font-heading text-3xl sm:text-4xl font-bold text-coffee-950 tracking-tight leading-tight">
+                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-coffee-950 tracking-tight leading-tight">
                     Konfirmasi &amp; Pembayaran
                 </h1>
             </div>
@@ -51,7 +51,7 @@
                         <h2 id="checkout-customer-heading" class="font-heading text-xl font-semibold text-coffee-950">Informasi Pemesan</h2>
                     </div>
 
-                    <div role="group" aria-label="Tipe layanan pesanan" class="grid grid-cols-2 gap-2 p-1 bg-cream-100 border border-beige-200 rounded-full">
+                    <div role="group" aria-label="Tipe layanan pesanan" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 bg-cream-100 border border-beige-200 rounded-2xl sm:rounded-full">
                         <button type="button"
                                 @click="orderType = 'dinein'"
                                 :aria-pressed="(orderType === 'dinein').toString()"

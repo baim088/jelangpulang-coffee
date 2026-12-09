@@ -64,31 +64,35 @@
                     <p class="text-xs text-ink-secondary mt-0.5">Akumulasi pesanan berstatus diproses dan selesai per hari.</p>
                 </div>
 
-                <div class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-52 pt-4 border-b border-beige-200 pb-3">
-                    @foreach($dailyTrend as $day)
-                        @php
-                            $heightPercent = $day['revenue'] > 0
-                                ? max(10, (int) round(($day['revenue'] / $maxTrendRevenue) * 100))
-                                : 4;
-                        @endphp
-                        <div class="flex flex-col items-center justify-end h-full gap-1.5 min-w-0">
-                            <span class="text-[10px] font-medium text-ink-secondary tabular-nums truncate max-w-full">
-                                {{ $day['revenue'] > 0 ? number_format($day['revenue'] / 1000, 0) . 'rb' : '0' }}
-                            </span>
-                            <div class="w-full max-w-10 rounded-t-md transition-all {{ $day['revenue'] > 0 ? 'bg-coffee-800' : 'bg-beige-200' }}"
-                                 style="height: {{ $heightPercent }}%;"
-                                 title="{{ $day['date_label'] }}: Rp {{ number_format($day['revenue'], 0, ',', '.') }} ({{ $day['count'] }} transaksi)"></div>
+                <div class="overflow-x-auto">
+                    <div class="min-w-[420px] sm:min-w-0">
+                        <div class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-52 pt-4 border-b border-beige-200 pb-3">
+                            @foreach($dailyTrend as $day)
+                                @php
+                                    $heightPercent = $day['revenue'] > 0
+                                        ? max(10, (int) round(($day['revenue'] / $maxTrendRevenue) * 100))
+                                        : 4;
+                                @endphp
+                                <div class="flex flex-col items-center justify-end h-full gap-1.5 min-w-0">
+                                    <span class="text-[10px] font-medium text-ink-secondary tabular-nums truncate max-w-full">
+                                        {{ $day['revenue'] > 0 ? number_format($day['revenue'] / 1000, 0) . 'rb' : '0' }}
+                                    </span>
+                                    <div class="w-full max-w-10 rounded-t-md transition-all {{ $day['revenue'] > 0 ? 'bg-coffee-800' : 'bg-beige-200' }}"
+                                         style="height: {{ $heightPercent }}%;"
+                                         title="{{ $day['date_label'] }}: Rp {{ number_format($day['revenue'], 0, ',', '.') }} ({{ $day['count'] }} transaksi)"></div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
 
-                <div class="grid grid-cols-7 gap-2 sm:gap-3 pt-2.5 text-center">
-                    @foreach($dailyTrend as $day)
-                        <div>
-                            <span class="block text-xs font-semibold text-coffee-950">{{ $day['label'] }}</span>
-                            <span class="block text-[11px] text-ink-secondary tabular-nums">{{ $day['date_label'] }}</span>
+                        <div class="grid grid-cols-7 gap-2 sm:gap-3 pt-2.5 text-center">
+                            @foreach($dailyTrend as $day)
+                                <div>
+                                    <span class="block text-xs font-semibold text-coffee-950">{{ $day['label'] }}</span>
+                                    <span class="block text-[11px] text-ink-secondary tabular-nums">{{ $day['date_label'] }}</span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                    </div>
                 </div>
             </section>
 

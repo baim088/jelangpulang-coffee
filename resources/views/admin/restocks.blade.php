@@ -220,7 +220,7 @@
         {{-- Modal Catat Restock --}}
         <div x-cloak x-show="createModal" role="dialog" aria-modal="true" aria-labelledby="create-restock-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-3xl w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-5 max-h-[92vh] overflow-y-auto" @click.away="createModal = false">
+            <div class="bg-surface rounded-modal max-w-3xl w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-5 max-h-[90vh] overflow-y-auto" @click.away="createModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div>
                         <h2 id="create-restock-title" class="font-heading text-lg font-semibold text-coffee-950">Catat Restock Pembelian</h2>
@@ -343,7 +343,7 @@
         {{-- Modal Detail Nota Restock --}}
         <div x-cloak x-show="detailModal" role="dialog" aria-modal="true" aria-labelledby="detail-restock-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-2xl w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="detailModal = false">
+            <div class="bg-surface rounded-modal max-w-2xl w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="detailModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div>
                         <h2 id="detail-restock-title" class="font-heading text-lg font-semibold text-coffee-950" x-text="'Nota Restock ' + (detailRestock?.code || '')"></h2>

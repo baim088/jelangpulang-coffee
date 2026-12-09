@@ -129,7 +129,7 @@
             </div>
         @endif
 
-        <div x-cloak x-show="cart.length > 0" class="xl:hidden p-3.5 rounded-card bg-surface border border-beige-200 shadow-card flex items-center justify-between gap-3">
+        <div x-cloak x-show="cart.length > 0" class="xl:hidden sticky top-[4.5rem] z-20 p-3.5 rounded-card bg-surface/95 backdrop-blur-sm border border-beige-200 shadow-card flex items-center justify-between gap-3">
             <div>
                 <p class="text-xs text-ink-secondary tabular-nums" x-text="totalItems + ' item di keranjang'"></p>
                 <p class="font-body text-base font-bold text-coffee-950 tabular-nums" x-text="formatRupiah(totalCart)"></p>
@@ -305,7 +305,7 @@
                 </div>
             </section>
 
-            <aside id="pos-cart-panel" aria-label="Keranjang Transaksi POS" class="col-span-12 xl:col-span-5 bg-surface rounded-card p-5 border border-beige-200 shadow-card flex flex-col justify-between xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)]">
+            <aside id="pos-cart-panel" aria-label="Keranjang Transaksi POS" class="col-span-12 xl:col-span-5 scroll-mt-20 bg-surface rounded-card p-5 border border-beige-200 shadow-card flex flex-col justify-between xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)]">
                 <form id="posCheckoutForm" action="{{ route('kasir.pos.checkout') }}" method="POST" class="flex flex-col flex-1 justify-between min-h-0">
                     @csrf
 
@@ -536,7 +536,7 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-lg w-full shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]"
+            <div class="bg-surface rounded-modal max-w-lg w-[92%] sm:w-full shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]"
                  @click.away="closeCustomizeModal()">
                 <div class="p-5 border-b border-beige-200 flex items-start justify-between gap-3 bg-cream-100">
                     <div class="flex items-start gap-3 min-w-0">
@@ -605,7 +605,7 @@
                     <template x-if="customProduct && customProduct.type === 'racikan'">
                         <fieldset class="space-y-2">
                             <legend class="font-heading text-base font-semibold text-coffee-950 block">Tingkat Manis</legend>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors focus-within:ring-2 focus-within:ring-coffee-800"
                                        :class="customSweetness === 'no_sugar' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" x-model="customSweetness" value="no_sugar" class="sr-only">
@@ -712,7 +712,7 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 shadow-modal border border-beige-200 flex flex-col gap-4"
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 shadow-modal border border-beige-200 flex flex-col gap-4"
                  @click.away="if (!submitting) cashModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div class="flex items-center gap-2 text-coffee-950">
@@ -801,7 +801,7 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 shadow-modal border border-beige-200 flex flex-col gap-4"
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 shadow-modal border border-beige-200 flex flex-col gap-4"
                  @click.away="if (!submitting) qrisModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div class="flex items-center gap-2 text-coffee-950">

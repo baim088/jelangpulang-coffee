@@ -17,7 +17,7 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-cream-100 font-body text-ink antialiased flex flex-col min-h-screen">
+<body class="bg-cream-100 font-body text-ink antialiased flex flex-col min-h-screen overflow-x-clip">
     @php
         $isCustomerUser = auth()->check() && auth()->user()->role === 'user';
         $brandHomeUrl = $isCustomerUser ? route('customer.profile') : route('home');
@@ -28,17 +28,20 @@
     </a>
 
     <header @if($isHomeLanding)
-                x-data="{ scrolled: false }"
+                x-data="{ scrolled: false, mobileMenuOpen: false }"
                 x-init="scrolled = window.scrollY > 40"
                 @scroll.window="scrolled = window.scrollY > 40"
-                :class="scrolled ? 'bg-surface border-b border-beige-200 shadow-card' : 'bg-cream-100/60 backdrop-blur-md border-b border-transparent'"
+                @keydown.escape.window="mobileMenuOpen = false"
+                :class="(scrolled || mobileMenuOpen) ? 'bg-surface border-b border-beige-200 shadow-card' : 'bg-cream-100/60 backdrop-blur-md border-b border-transparent'"
                 class="fixed top-0 left-0 right-0 z-50 transition-colors duration-200 motion-reduce:transition-none"
             @else
+                x-data="{ mobileMenuOpen: false }"
+                @keydown.escape.window="mobileMenuOpen = false"
                 class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-beige-200 shadow-card"
             @endif>
-        <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg">
-                <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" class="h-10 sm:h-11 w-auto object-contain">
+        <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-4">
+            <a href="{{ $brandHomeUrl }}" class="inline-flex items-center min-h-11 rounded-lg shrink-0">
+                <img src="{{ asset('images/logo.webp') }}" alt="JelangPulang" width="888" height="248" class="h-8 sm:h-10 lg:h-11 w-auto object-contain">
             </a>
 
             <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
@@ -251,7 +254,7 @@
                     </div>
                 @else
                     <div class="flex items-center gap-2">
-                        <a href="/login" class="inline-flex items-center justify-center min-h-11 font-semibold text-xs px-4 rounded-full border border-coffee-800 text-coffee-800 hover:bg-cream-100 active:bg-beige-200 transition-colors motion-reduce:transition-none">
+                        <a href="/login" class="inline-flex items-center justify-center min-h-11 font-semibold text-xs px-3.5 sm:px-4 rounded-full border border-coffee-800 text-coffee-800 hover:bg-cream-100 active:bg-beige-200 transition-colors motion-reduce:transition-none">
                             Masuk
                         </a>
                         <a href="/register" class="hidden sm:inline-flex items-center justify-center min-h-11 font-semibold text-xs px-4 rounded-full bg-coffee-800 text-surface hover:bg-coffee-950 active:bg-coffee-950 transition-colors motion-reduce:transition-none">
@@ -259,7 +262,81 @@
                         </a>
                     </div>
                 @endauth
+
+                <button type="button"
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        :aria-expanded="mobileMenuOpen.toString()"
+                        aria-controls="customer-mobile-drawer"
+                        aria-label="Menu navigasi"
+                        class="md:hidden min-h-11 min-w-11 rounded-full bg-cream-100 hover:bg-beige-200 active:bg-beige-300 text-coffee-950 inline-flex items-center justify-center transition-colors motion-reduce:transition-none shrink-0">
+                    <svg x-show="!mobileMenuOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" x2="20" y1="6" y2="6" />
+                        <line x1="4" x2="20" y1="12" y2="12" />
+                        <line x1="4" x2="20" y1="18" y2="18" />
+                    </svg>
+                    <svg x-cloak x-show="mobileMenuOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
+        </div>
+
+        <div id="customer-mobile-drawer"
+             x-cloak
+             x-show="mobileMenuOpen"
+             @click.away="mobileMenuOpen = false"
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-1"
+             class="md:hidden border-t border-beige-200 bg-surface shadow-dropdown px-4 py-4 space-y-2">
+            <nav aria-label="Menu navigasi seluler" class="flex flex-col gap-1">
+                @if($isCustomerUser)
+                    <a href="{{ route('customer.profile') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('customer.profile*') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Beranda Akun
+                    </a>
+                    <a href="{{ route('catalog.index') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('catalog.*') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Katalog Menu
+                    </a>
+                    <a href="{{ route('order.history') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('order.history') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Riwayat Pesanan
+                    </a>
+                @else
+                    <a href="{{ route('home') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('home') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Beranda
+                    </a>
+                    <a href="{{ route('catalog.index') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('catalog.*') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Katalog Menu
+                    </a>
+                    <a href="{{ route('about') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('about') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Tentang Kami
+                    </a>
+                    <a href="{{ route('contact') }}" @click="mobileMenuOpen = false"
+                       class="min-h-11 px-3.5 rounded-input flex items-center text-sm {{ request()->routeIs('contact') ? 'bg-coffee-800 text-surface font-semibold' : 'text-ink hover:bg-cream-100 font-medium' }}">
+                        Kontak
+                    </a>
+                @endif
+            </nav>
+
+            @guest
+                <div class="pt-3 border-t border-beige-200 grid grid-cols-2 gap-2">
+                    <a href="/login" class="min-h-11 px-4 rounded-full border border-coffee-800 text-coffee-800 text-xs font-semibold inline-flex items-center justify-center hover:bg-cream-100">
+                        Masuk
+                    </a>
+                    <a href="/register" class="min-h-11 px-4 rounded-full bg-coffee-800 text-surface text-xs font-semibold inline-flex items-center justify-center hover:bg-coffee-950">
+                        Daftar Akun
+                    </a>
+                </div>
+            @endguest
         </div>
     </header>
 
@@ -313,7 +390,7 @@
         </div>
     </div>
 
-    <main id="main-content" class="flex-1 w-full {{ $isHomeLanding ? 'pt-0' : 'pt-20 pb-4 md:pb-0' }}">
+    <main id="main-content" class="flex-1 w-full {{ $isHomeLanding ? 'pt-0' : 'pt-20 pb-20 md:pb-0' }}">
         {{ $slot }}
     </main>
 

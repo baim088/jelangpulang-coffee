@@ -17,13 +17,13 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-cream-100 font-body text-ink antialiased min-h-dvh flex items-center justify-center px-4 py-6 sm:px-6 lg:py-10">
+<body class="bg-cream-100 font-body text-ink antialiased min-h-dvh overflow-x-clip flex items-center justify-center px-4 py-6 sm:px-6 lg:py-10">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-coffee-800 focus:text-surface focus:text-sm focus:font-semibold">
         Lewati ke konten utama
     </a>
 
     <div class="w-full max-w-5xl bg-surface rounded-modal border border-beige-200 shadow-card overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-        <div class="flex flex-col justify-between px-6 py-6 sm:px-10 sm:py-8">
+        <div class="flex flex-col justify-between px-5 py-6 sm:px-10 sm:py-8">
             <header class="flex items-center justify-between gap-4">
                 <a href="{{ route('home') }}"
                    aria-label="JelangPulang - Kembali ke beranda"
@@ -46,7 +46,7 @@
 
             <main id="main-content" class="w-full max-w-md mx-auto my-auto py-6 sm:py-8">
                 <div class="text-center mb-6">
-                    <h1 class="font-heading text-2xl font-bold text-coffee-950 tracking-tight">
+                    <h1 class="font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight">
                         {{ $heading }}
                     </h1>
                     <p class="text-xs sm:text-sm text-ink-secondary mt-1.5 leading-relaxed">

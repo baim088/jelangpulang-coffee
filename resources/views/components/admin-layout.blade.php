@@ -17,7 +17,7 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-cream-100 font-body text-ink antialiased flex min-h-screen"
+<body class="bg-cream-100 font-body text-ink antialiased flex min-h-screen overflow-x-clip"
       x-data="{
           mobileMenuOpen: false,
           editProfileModal: {{ (old('_admin_profile_form') === 'profile' && $errors->any()) ? 'true' : 'false' }},
@@ -454,7 +454,7 @@
          aria-modal="true"
          aria-labelledby="admin-profile-modal-title"
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-        <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editProfileModal = false">
+        <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editProfileModal = false">
             <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                 <h2 id="admin-profile-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Profil Admin</h2>
                 <button type="button" @click="editProfileModal = false" aria-label="Tutup modal edit profil" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -502,7 +502,7 @@
          aria-modal="true"
          aria-labelledby="admin-password-modal-title"
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-        <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editPasswordModal = false">
+        <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editPasswordModal = false">
             <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                 <h2 id="admin-password-modal-title" class="font-heading text-lg font-semibold text-coffee-950">Ganti Kata Sandi</h2>
                 <button type="button" @click="editPasswordModal = false" aria-label="Tutup modal ganti sandi" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">

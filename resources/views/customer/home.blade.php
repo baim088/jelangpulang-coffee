@@ -15,7 +15,7 @@
 
         <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-auto py-4 lg:py-6">
             <div class="max-w-xl text-left flex flex-col items-start space-y-6">
-                <h1 class="font-heading text-4xl sm:text-5xl lg:text-[54px] font-bold text-coffee-950 tracking-tight leading-[1.1]">
+                <h1 class="font-heading text-3xl sm:text-4xl lg:text-[54px] font-bold text-coffee-950 tracking-tight leading-[1.1]">
                     @if(strcasecmp(trim($storeTagline), 'Satu gelas sebelum arah pulang') === 0)
                         Satu gelas sebelum<br>arah pulang
                     @else
@@ -65,7 +65,7 @@
                         <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
                         <path d="M6 2v2" />
                     </svg>
-                    <span class="text-xs sm:text-sm font-medium text-coffee-950 whitespace-nowrap tabular-nums">
+                    <span class="text-xs sm:text-sm font-medium text-coffee-950 sm:whitespace-nowrap tabular-nums">
                         {{ $categories->count() }} kategori &middot; {{ $featuredProducts->count() }} sajian unggulan hari ini
                     </span>
                 </a>

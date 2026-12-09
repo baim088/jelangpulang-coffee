@@ -22,7 +22,7 @@
 
         <div class="flex flex-wrap items-end justify-between gap-4 mb-8 pb-4 border-b border-beige-200">
             <div>
-                <h1 class="font-heading text-3xl sm:text-4xl font-bold text-coffee-950 tracking-tight leading-tight">
+                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-coffee-950 tracking-tight leading-tight">
                     Keranjang Pesanan
                 </h1>
                 <p class="text-sm text-ink-secondary mt-1">

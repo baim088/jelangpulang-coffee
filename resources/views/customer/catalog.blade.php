@@ -2,7 +2,7 @@
     <x-slot:title>Katalog Menu - JelangPulang</x-slot:title>
 
     @php $cartService = app(\App\Services\CartService::class); @endphp
-    <div x-data="catalogApp()" @keydown.escape.window="if (modalOpen) closeModal()" :class="cartCount > 0 ? 'pb-28 md:pb-24' : ''" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div x-data="catalogApp()" @keydown.escape.window="if (modalOpen) closeModal()" :class="cartCount > 0 ? 'pb-32 md:pb-24' : ''" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         @if($errors->any())
             <div role="alert" class="mb-6 p-4 rounded-card bg-danger text-surface flex items-start gap-3">
@@ -24,7 +24,7 @@
 
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:mb-8">
             <div>
-                <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-coffee-950 tracking-tight leading-tight">
+                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold text-coffee-950 tracking-tight leading-tight">
                     Katalog Seduhan &amp; Cerita
                 </h1>
                 <p class="text-sm text-ink-secondary mt-1.5">
@@ -221,7 +221,7 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
 
-            <div @click.away="closeModal()" class="bg-surface w-full max-w-lg rounded-modal shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div @click.away="closeModal()" class="bg-surface w-[92%] sm:w-full max-w-lg rounded-modal shadow-modal border border-beige-200 overflow-hidden flex flex-col max-h-[90vh]">
                 <div class="p-5 border-b border-beige-200 flex items-start justify-between gap-3 bg-cream-100">
                     <div class="flex items-start gap-3.5 min-w-0">
                         <template x-if="selectedProduct?.photo">
@@ -302,7 +302,7 @@
                     <template x-if="selectedProduct && selectedProduct.type === 'racikan'">
                         <fieldset class="space-y-2">
                             <legend class="font-heading text-base font-semibold text-coffee-950 block">Tingkat Manis</legend>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 <label class="min-h-11 p-2.5 rounded-input border flex items-center justify-center text-center transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-coffee-800"
                                        :class="sweetness === 'no_sugar' ? 'border-coffee-800 bg-cream-100 text-coffee-950 font-semibold' : 'border-beige-200 bg-surface text-ink hover:border-beige-300'">
                                     <input type="radio" name="sweetness" value="no_sugar" x-model="sweetness" class="sr-only">

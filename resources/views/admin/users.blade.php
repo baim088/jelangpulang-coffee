@@ -239,7 +239,7 @@
 
         {{-- Modal Tambah Akun --}}
         <div x-cloak x-show="createModal" role="dialog" aria-modal="true" aria-labelledby="create-user-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="createModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="createModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="create-user-title" class="font-heading text-lg font-semibold text-coffee-950">Tambah Akun Baru</h2>
                     <button type="button" @click="createModal = false" aria-label="Tutup dialog" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -302,7 +302,7 @@
 
         {{-- Modal Edit Akun --}}
         <div x-cloak x-show="editModal" role="dialog" aria-modal="true" aria-labelledby="edit-user-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="editModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="editModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="edit-user-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Data Akun</h2>
                     <button type="button" @click="editModal = false" aria-label="Tutup dialog" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -354,7 +354,7 @@
 
         {{-- Modal Reset Sandi --}}
         <div x-cloak x-show="resetModal" role="dialog" aria-modal="true" aria-labelledby="reset-user-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="resetModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="resetModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="reset-user-title" class="font-heading text-lg font-semibold text-coffee-950">Reset Kata Sandi</h2>
                     <button type="button" @click="resetModal = false" aria-label="Tutup dialog" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">

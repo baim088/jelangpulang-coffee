@@ -17,7 +17,7 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-cream-100 font-body text-ink antialiased flex min-h-screen"
+<body class="bg-cream-100 font-body text-ink antialiased flex min-h-screen overflow-x-clip"
       x-data="{
           mobileMenuOpen: false,
           editProfileModal: {{ ($errors->has('name') || $errors->has('email') || $errors->has('phone')) ? 'true' : 'false' }},
@@ -340,7 +340,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
-        <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editProfileModal = false">
+        <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editProfileModal = false">
             <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                 <div class="flex items-center gap-2.5 text-coffee-950">
                     <svg class="w-5 h-5 text-coffee-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -422,7 +422,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
-        <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editPasswordModal = false">
+        <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5" @click.away="editPasswordModal = false">
             <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                 <div class="flex items-center gap-2.5 text-coffee-950">
                     <svg class="w-5 h-5 text-coffee-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

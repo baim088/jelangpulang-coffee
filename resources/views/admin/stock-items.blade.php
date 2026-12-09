@@ -262,7 +262,7 @@
         {{-- Modal Tambah Item Stok --}}
         <div x-cloak x-show="createModal" role="dialog" aria-modal="true" aria-labelledby="create-stock-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-lg w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="createModal = false">
+            <div class="bg-surface rounded-modal max-w-lg w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="createModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="create-stock-title" class="font-heading text-lg font-semibold text-coffee-950">Tambah Item Stok</h2>
                     <button type="button" @click="createModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -341,7 +341,7 @@
         {{-- Modal Edit Item Stok --}}
         <div x-cloak x-show="editModal" role="dialog" aria-modal="true" aria-labelledby="edit-stock-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-lg w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="editModal = false">
+            <div class="bg-surface rounded-modal max-w-lg w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="editModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <h2 id="edit-stock-title" class="font-heading text-lg font-semibold text-coffee-950">Edit Item Stok</h2>
                     <button type="button" @click="editModal = false" aria-label="Tutup modal" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-cream-100">
@@ -417,7 +417,7 @@
         {{-- Modal Konfirmasi Hapus Item Stok --}}
         <div x-cloak x-show="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delete-stock-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="deleteModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="deleteModal = false">
                 <h2 id="delete-stock-title" class="font-heading text-lg font-semibold text-coffee-950">Hapus Item Stok</h2>
                 <p class="text-xs leading-relaxed text-ink-secondary">
                     Item <span class="font-semibold text-coffee-950" x-text="deleteName"></span> akan dihapus (soft delete). Item yang masih terhubung ke resep atau produk jadi aktif tidak dapat dihapus.

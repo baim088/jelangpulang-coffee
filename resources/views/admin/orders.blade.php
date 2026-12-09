@@ -316,7 +316,7 @@
         {{-- Modal Detail Pesanan --}}
         <div x-cloak x-show="detailModal" role="dialog" aria-modal="true" aria-labelledby="detail-order-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-lg w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="detailModal = false">
+            <div class="bg-surface rounded-modal max-w-lg w-[92%] sm:w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4 max-h-[90vh] overflow-y-auto" @click.away="detailModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div>
                         <h2 id="detail-order-title" class="font-heading text-lg font-semibold text-coffee-950" x-text="'Detail ' + (detailOrder?.order_no || '')"></h2>
@@ -367,7 +367,7 @@
         {{-- Modal Void / Batalkan Pesanan (BR-07) --}}
         <div x-cloak x-show="voidModal" role="dialog" aria-modal="true" aria-labelledby="void-order-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="voidModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="voidModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div>
                         <h2 id="void-order-title" class="font-heading text-lg font-semibold text-coffee-950">Batalkan / Void Pesanan</h2>
@@ -437,7 +437,7 @@
         {{-- Modal Catat / Proses Refund (FR-D20) --}}
         <div x-cloak x-show="refundModal" role="dialog" aria-modal="true" aria-labelledby="refund-order-title"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60">
-            <div class="bg-surface rounded-modal max-w-md w-full p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="refundModal = false">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-modal border border-beige-200 space-y-4" @click.away="refundModal = false">
                 <div class="flex items-center justify-between border-b border-beige-200 pb-3">
                     <div>
                         <h2 id="refund-order-title" class="font-heading text-lg font-semibold text-coffee-950">Pencatatan Refund</h2>

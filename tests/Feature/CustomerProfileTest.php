@@ -229,7 +229,7 @@ class CustomerProfileTest extends TestCase
             ->assertSee('images/auth-illustration.svg')
             ->assertSee('Selamat Datang Kembali')
             ->assertSee('Masuk untuk memesan menu favorit dan memantau pesananmu.')
-            ->assertSee('font-heading text-2xl font-bold text-coffee-950 tracking-tight', false)
+            ->assertSee('font-heading text-2xl sm:text-3xl font-bold text-coffee-950 tracking-tight', false)
             ->assertDontSee('Akun Uji Coba (Seeder Lokal)')
             ->assertDontSee('Navigasi utama')
             ->assertDontSee('Kunjungi &amp; Hubungi', false)
