@@ -1,66 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/images/logo.webp" alt="Logo Jelang Pulang Coffee" width="260">
 </p>
 
-## About Laravel
+# Jelang Pulang — Sistem Informasi & POS Kedai Kopi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> *"Satu gelas sebelum arah pulang"*
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Jelang Pulang** adalah aplikasi web sistem informasi manajemen kedai kopi berbasis **Laravel 12** dan **Blade** yang dirancang untuk mendigitalisasi operasional kedai sore hari (`15:00 - 22:00 WIB`). Sistem ini menggabungkan halaman profil kedai publik, pemesanan mandiri pelanggan (*self-order* via QRIS statis & bayar di kasir), sistem kasir (*Point of Sale* walk-in), manajemen inventaris berbasis *Bill of Materials* (BoM), hingga laporan penjualan serta mutasi stok dalam satu aplikasi terpadu.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Profil Bisnis (Studi Kasus)
+- **Nama Kedai:** Jelang Pulang Coffee
+- **Jam Operasional:** Senin – Minggu, `15:00 - 22:00 WIB`
+- **Alamat:** Jl. Sultan Hasanuddin Dalam No. 12, Melawai, Kebayoran Baru, Jakarta Selatan 12160
+- **Email Kontak:** `halo@jelangpulang.id`
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Fitur Utama per Peran (Role)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. Publik & Pelanggan (`user` / Tamu)
+- **Halaman Profil & Kontak Kedai:** Landing page dengan etalase menu unggulan, halaman **Tentang Kami** (`/tentang-kami`), serta halaman **Kontak** (`/kontak`) dengan tautan Google Maps, WhatsApp, dan formulir kirim pesan email via SMTP.
+- **Katalog Menu & Pencarian Real-Time (`/katalog`):** Filter kategori (sidebar desktop & chip mobile), live search tanpa reload halaman, pembeda menu unggulan, serta modal kustomisasi minuman racikan (**Hot/Ice**, tingkat manis *No Sugar / Less Sugar / Normal*, pilihan es *Normal Ice / Less Ice*, add-on seperti *Oatmilk*, dan catatan) maupun 1-klik tambah cepat untuk camilan/produk jadi.
+- **Keranjang & Self-Order Checkout (`/keranjang`, `/checkout`):** Pengaturan kuantitas (`+`/`-`), perhitungan harga live langsung dari database server, validasi ketersediaan stok, pilihan layanan **Dine-in** (wajib nomor meja angka 1–3 digit) atau **Takeaway**, serta pilihan pembayaran **QRIS** atau **Bayar di Kasir**.
+- **Pembayaran QRIS & Pelacakan Realtime (`/pesanan/{order_no}`):** Tampilan kode QRIS toko lengkap dengan timer batas waktu bayar, unggah bukti transfer (JPG/PNG maks. 2 MB), pembaruan progres pesanan otomatis tiap 10 detik, serta riwayat pesanan (`/pesanan/riwayat`) dan pengelolaan profil/kata sandi (`/profil`) untuk akun pelanggan login.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Kasir (`kasir`)
+- **Dashboard Antrean Pesanan (`/kasir/antrean`):** Daftar pesanan masuk dengan filter status & lokasi (*Dine-in / Takeaway*), live search, ringkasan metrik harian, pratinjau bukti transfer QRIS, notifikasi dropdown + toast realtime + bunyi *chime*, verifikasi pembayaran (memotong stok secara atomik), pembatalan dengan alasan wajib, hingga penyelesaian pesanan (`selesai`).
+- **POS Walk-in (`/kasir/pos`):** Input transaksi tatap muka dengan kustomisasi minuman/add-on, kalkulator uang tunai dengan tombol pecahan cepat & kembalian otomatis, opsi pembayaran QRIS toko, serta pintasan cetak struk setelah transaksi tersimpan.
+- **Struk Thermal 58 mm & Rekap Shift (`/kasir/rekap`):** Format struk siap cetak berbasis CSS untuk printer thermal 58 mm dan ringkasan shift harian berdasarkan metode pembayaran (Tunai vs QRIS).
 
-## Laravel Sponsors
+### 3. Admin (`admin`)
+- **Dashboard & Pusat Notifikasi Operasional (`/admin/dashboard`):** Ringkasan omzet harian, perbandingan Tunai vs QRIS, grafik omzet 7 hari, 5 menu terlaris, *Low Stock Alert*, dan panel notifikasi 2 tab (*Perlu Tindakan* untuk stok habis/menipis, refund tertunda, verifikasi kedaluwarsa, racikan tanpa resep, serta *Aktivitas 24 Jam*).
+- **Master Data & Pengaturan Toko:** CRUD Kategori, Item Stok (`bahan`, `kemasan`, `jadi`), Produk Menu & Pemetaan Resep BoM (termasuk substitusi bahan add-on serta kalkulasi HPP & margin kotor), Manajemen Akun Pengguna (RBAC & *soft delete*), serta Pengaturan Profil Kedai & unggah gambar QRIS resmi.
+- **Inventaris, Void & Refund:** Pencatatan pembelian *Restock* dengan konversi satuan beli ke satuan pakai terkecil (`IN`), *Stock Opname* untuk penyesuaian stok fisik (`adjustment`), Jurnal Mutasi Stok *append-only* (`/admin/mutasi-stok`), serta fitur *Void* pesanan terbayar (`void` kembali ke stok / `waste`) dan pencatatan *Refund* manual (`/admin/pesanan`).
+- **Laporan & Ekspor (`/admin/laporan-penjualan`, `/admin/laporan-stok`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **rentang tanggal kustom**, rincian per metode/kanal, rekap stok periodik (`Stok Awal + Masuk − Keluar = Stok Akhir`), serta ekspor langsung ke **PDF berbasis teks murni** (font Poppins/Inter) dan **Excel (`.xlsx`)**.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Tech Stack
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+| Kategori | Teknologi / Paket |
+| --- | --- |
+| **Backend Framework** | Laravel 12 (`laravel/framework` `^12.0`), PHP `^8.2` |
+| **Frontend & UI** | Blade Templates, Tailwind CSS v4 (`@tailwindcss/vite` `^4.0`), Alpine.js `3.14` |
+| **Asset Bundler** | Vite `^6.0`, `laravel-vite-plugin` `^1.2` |
+| **Database** | MySQL 8 (operasional lokal/produksi) & SQLite (pengujian otomatis) |
+| **Ekspor Laporan** | `barryvdh/laravel-dompdf` `^3.1` (PDF), `maatwebsite/excel` `^4.0` (`.xlsx`) |
+| **Email Testing** | Laravel Mail + Mailtrap Sandbox (SMTP) |
+| **Pengujian Otomatis** | PHPUnit `^11.5` (Feature & Unit Test) |
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Prasyarat & Panduan Instalasi Lokal
 
-## Code of Conduct
+### Prasyarat
+- **PHP** >= 8.2 (dengan ekstensi standar Laravel seperti `pdo_mysql`, `gd`, `mbstring`, `zip`, `xml`)
+- **Composer**
+- **Node.js** & **NPM**
+- **MySQL 8** (dapat menggunakan Laragon, XAMPP, atau Docker)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Langkah Instalasi
+1. **Clone repository dan masuk ke direktori proyek:**
+   ```bash
+   git clone <url-repository-git> jelangpulang-coffee
+   cd jelangpulang-coffee
+   ```
 
-## Security Vulnerabilities
+2. **Instal dependensi PHP dan JavaScript:**
+   ```bash
+   composer install
+   npm install
+   npm run build
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. **Salin dan sesuaikan file environment:**
+   ```bash
+   cp .env.example .env
+   ```
+   Buka file `.env`, buat database MySQL baru (misal `jelangpulang`), lalu sesuaikan konfigurasi database dan **Mailtrap Sandbox**:
+   ```dotenv
+   APP_NAME="JelangPulang"
+   APP_URL=http://127.0.0.1:8000
 
-## License
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=jelangpulang
+   DB_USERNAME=root
+   DB_PASSWORD=
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   MAIL_MAILER=smtp
+   MAIL_HOST=sandbox.smtp.mailtrap.io
+   MAIL_PORT=2525
+   MAIL_USERNAME=isi_username_mailtrap_anda
+   MAIL_PASSWORD=isi_password_mailtrap_anda
+   MAIL_FROM_ADDRESS="halo@jelangpulang.id"
+   MAIL_FROM_NAME="${APP_NAME}"
+   ```
+
+4. **Generate kunci aplikasi, tautkan storage publik, lalu jalankan migrasi & seeder:**
+   ```bash
+   php artisan key:generate
+   php artisan storage:link
+   php artisan migrate:fresh --seed
+   ```
+
+5. **Jalankan server pengembangan lokal:**
+   ```bash
+   php artisan serve
+   ```
+   Buka aplikasi di browser melalui `http://127.0.0.1:8000` (atau virtual host Laragon seperti `http://jelangpulang-coffee.test`).
+
+6. **Menjalankan Suite Pengujian (Opsional):**
+   ```bash
+   php artisan test
+   ```
+
+---
+
+## Akun Demo / Seeder Login
+
+Setelah menjalankan `php artisan migrate:fresh --seed`, akun berikut otomatis tersedia dari `JelangPulangSeeder` dan `DemoOperationsSeeder`:
+
+| Role | Nama Akun | Email | Password | Akses |
+| --- | --- | --- | --- | --- |
+| **Admin** | Pak Anton | `admin@jelangpulang.test` | `password` | `/admin/dashboard` |
+| **Kasir** | Sari (Kasir) | `kasir@jelangpulang.test` | `password` | `/kasir/antrean` & `/kasir/pos` |
+| **Kasir** | Budi Santoso (Kasir) | `budi.kasir@jelangpulang.test` | `password` | `/kasir/antrean` & `/kasir/pos` |
+| **Pelanggan** | Dimas | `user@jelangpulang.test` | `password` | Katalog, Self-Order, `/profil` |
+
+> Selain akun utama di atas, `DemoOperationsSeeder` juga menyediakan 10 akun pelanggan sampel tambahan (mis. `raka@jelangpulang.test`, `nadia@jelangpulang.test`) dengan kata sandi yang sama (`password`) serta data transaksi operasional untuk menguji laporan dan antrean. **Pastikan mengganti atau menonaktifkan seluruh akun default seeder sebelum deploy ke server produksi.**
+
+---
+
+## Struktur Direktori Utama
+
+```text
+jelangpulang-coffee/
+├── app/
+│   ├── Exports/            # Kelas ekspor Excel laporan penjualan & stok (Maatwebsite Excel)
+│   ├── Http/
+│   │   ├── Controllers/    # Controller Publik, Pelanggan, Kasir POS, dan Back-Office Admin
+│   │   └── Middleware/     # Middleware RBAC pembatasan peran (EnsureRole)
+│   ├── Mail/               # Mailable untuk formulir kontak kedai (ContactInquiryMail)
+│   ├── Models/             # Model Eloquent (Order, Product, StockItem, Recipe, Refund, dll.)
+│   └── Services/           # Logika bisnis terpusat (OrderService, StockService, CartService, ReportService, AdminNotificationService)
+├── database/
+│   ├── migrations/         # Skema tabel inti operasional kedai, BoM, mutasi stok, order, & audit log
+│   └── seeders/            # JelangPulangSeeder (master & BoM) dan DemoOperationsSeeder (data uji)
+├── public/
+│   └── images/             # Aset gambar publik (logo, hero, foto menu WebP, tentang kami, favicon, QRIS)
+├── resources/
+│   ├── css/                # Konfigurasi token desain Tailwind CSS v4 (Poppins & Inter)
+│   ├── js/                 # Utilitas frontend (debounce live search & Vite entry)
+│   └── views/              # Blade templates & komponen layout (admin, kasir, customer, auth, PDF export)
+├── routes/
+│   └── web.php             # Definisi seluruh rute aplikasi & pengelompokan middleware role
+└── tests/
+    └── Feature/            # Suite test otomatis alur bisnis, RBAC, IDOR, stok, laporan, & UI
+```
