@@ -20,10 +20,10 @@ class StaticPagesTest extends TestCase
         $response = $this->get(route('about'));
 
         $response->assertStatus(200);
-        $response->assertSee('Kisah di Balik Secangkir Jeda');
+        $response->assertSee('Ruang transisi dari hiruk-pikuk menuju rumah.');
         $response->assertSee('Perjalanan JelangPulang');
         $response->assertSee('Sangrai Bersahabat');
-        $response->assertSee('Rendra &amp; Alya', false);
+        $response->assertSee('Tim Barista JelangPulang');
     }
 
     public function test_halaman_kontak_dapat_diakses()
@@ -32,7 +32,7 @@ class StaticPagesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Hubungi Kami');
-        $response->assertSee('Kirimkan Sapaan atau Pertanyaan');
+        $response->assertSee('Susun Pesan untuk Kedai');
         $response->assertDontSee('Titik Temu Kedai');
         $response->assertDontSee('Kenyamanan yang Tersedia');
         $response->assertDontSee('Rute &amp; Aksesibilitas', false);
@@ -49,8 +49,8 @@ class StaticPagesTest extends TestCase
         $response->assertSee(route('contact'));
         $response->assertSee('Tentang Kami');
         $response->assertSee('Kontak');
-        $response->assertSee('Kenyamanan yang Tersedia');
-        $response->assertSee('Kerap Ditanyakan Sebelum Singgah');
+        $response->assertSee('Ruang &amp; Fasilitas Kedai', false);
+        $response->assertSee('Pertanyaan Umum');
         $response->assertSee('maps.google.com');
         $response->assertDontSee('waze.com');
     }

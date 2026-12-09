@@ -25,8 +25,8 @@ class SelfOrderFlowTest extends TestCase
         // 2. Akses Landing Page
         $resHome = $this->get('/');
         $resHome->assertStatus(200);
-        $resHome->assertSee('JELANGPULANG');
-        $resHome->assertSee('SATU GELAS SEBELUM ARAH PULANG');
+        $resHome->assertSee('JelangPulang');
+        $resHome->assertSee('Satu gelas sebelum<br>arah pulang', false);
 
         // 3. Akses Katalog
         $resCatalog = $this->get('/katalog');
