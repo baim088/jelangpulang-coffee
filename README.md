@@ -13,6 +13,7 @@
 - **Jam Operasional:** Senin – Minggu, `15:00 - 22:00 WIB`
 - **Alamat:** Jl. Sultan Hasanuddin Dalam No. 12, Melawai, Kebayoran Baru, Jakarta Selatan 12160
 - **Email Kontak:** `halo@jelangpulang.id`
+- **Demo Online:** [https://jelangpulang.my.id](https://jelangpulang.my.id)
 
 ---
 
@@ -20,12 +21,13 @@
 
 ### 1. Publik & Pelanggan (`user` / Tamu)
 - **Halaman Profil & Kontak Kedai:** Landing page dengan etalase menu unggulan, halaman **Tentang Kami** (`/tentang-kami`), serta halaman **Kontak** (`/kontak`) dengan tautan Google Maps, WhatsApp, dan formulir kirim pesan email via SMTP.
-- **Katalog Menu & Pencarian Real-Time (`/katalog`):** Filter kategori (sidebar desktop & chip mobile), live search tanpa reload halaman, pembeda menu unggulan, serta modal kustomisasi minuman racikan (**Hot/Ice**, tingkat manis *No Sugar / Less Sugar / Normal*, pilihan es *Normal Ice / Less Ice*, add-on seperti *Oatmilk*, dan catatan) maupun 1-klik tambah cepat untuk camilan/produk jadi.
+- **Autentikasi Pelanggan (OTP Email, Lupa Sandi, & Hapus Akun):** Pendaftaran pelanggan (`/register`) memvalidasi alamat email asli memakai **kode OTP 6 digit** (`email_otps`, masa berlaku 10 menit, maksimal 5 percobaan salah, cooldown kirim ulang 60 detik); tersedia pula alur **Lupa Kata Sandi** (`/lupa-kata-sandi`) khusus akun pelanggan aktif serta fitur **Hapus Akun Permanen** (`DELETE /profil`) dengan verifikasi kata sandi dan proteksi penolakan bila masih terdapat pesanan aktif.
+- **Katalog Menu & Pencarian Real-Time (`/katalog`):** Filter kategori (sidebar desktop serta **drawer kategori kiri + kartu horizontal ringkas** pada layar mobile `< 640px`), live search tanpa reload halaman, pembeda menu unggulan, serta modal kustomisasi minuman racikan (**Hot/Ice**, tingkat manis *No Sugar / Less Sugar / Normal*, pilihan es *Normal Ice / Less Ice*, add-on seperti *Oatmilk*, dan catatan) maupun 1-klik tambah cepat untuk camilan/produk jadi.
 - **Keranjang & Self-Order Checkout (`/keranjang`, `/checkout`):** Pengaturan kuantitas (`+`/`-`), perhitungan harga live langsung dari database server, validasi ketersediaan stok, pilihan layanan **Dine-in** (wajib nomor meja angka 1–3 digit) atau **Takeaway**, serta pilihan pembayaran **QRIS** atau **Bayar di Kasir**.
-- **Pembayaran QRIS & Pelacakan Realtime (`/pesanan/{order_no}`):** Tampilan kode QRIS toko lengkap dengan timer batas waktu bayar, unggah bukti transfer (JPG/PNG maks. 2 MB), pembaruan progres pesanan otomatis tiap 10 detik, serta riwayat pesanan (`/pesanan/riwayat`) dan pengelolaan profil/kata sandi (`/profil`) untuk akun pelanggan login.
+- **Pembayaran QRIS & Pelacakan Realtime (`/pesanan/{order_no}`):** Tampilan kode QRIS toko lengkap dengan timer batas waktu bayar, unggah bukti transfer (JPG/PNG maks. 2 MB) yang dilayani aman melalui fallback `/storage/{path}`, pembaruan progres pesanan otomatis tiap 10 detik, serta riwayat pesanan (`/pesanan/riwayat`) dan pengelolaan profil/kata sandi (`/profil`) untuk akun pelanggan login.
 
 ### 2. Kasir (`kasir`)
-- **Dashboard Antrean Pesanan (`/kasir/antrean`):** Daftar pesanan masuk dengan filter status & lokasi (*Dine-in / Takeaway*), live search, ringkasan metrik harian, pratinjau bukti transfer QRIS, notifikasi dropdown + toast realtime + bunyi *chime*, verifikasi pembayaran (memotong stok secara atomik), pembatalan dengan alasan wajib, hingga penyelesaian pesanan (`selesai`).
+- **Dashboard Antrean Pesanan (`/kasir/antrean`):** Daftar pesanan masuk dengan filter status & lokasi (*Dine-in / Takeaway*), live search, ringkasan metrik harian, pratinjau bukti transfer QRIS, **modal konfirmasi pembayaran custom**, notifikasi dropdown + toast realtime + bunyi *chime*, verifikasi pembayaran (memotong stok secara atomik), pembatalan dengan alasan wajib, hingga penyelesaian pesanan (`selesai`).
 - **POS Walk-in (`/kasir/pos`):** Input transaksi tatap muka dengan kustomisasi minuman/add-on, kalkulator uang tunai dengan tombol pecahan cepat & kembalian otomatis, opsi pembayaran QRIS toko, serta pintasan cetak struk setelah transaksi tersimpan.
 - **Struk Thermal 58 mm & Rekap Shift (`/kasir/rekap`):** Format struk siap cetak berbasis CSS untuk printer thermal 58 mm dan ringkasan shift harian berdasarkan metode pembayaran (Tunai vs QRIS).
 
@@ -41,43 +43,44 @@
 
 | Kategori | Teknologi / Paket |
 | --- | --- |
-| **Backend Framework** | Laravel 12 (`laravel/framework` `^12.0`), PHP `^8.2` |
-| **Frontend & UI** | Blade Templates, Tailwind CSS v4 (`@tailwindcss/vite` `^4.0`), Alpine.js `3.14` |
+| **Backend Framework** | Laravel 12 (`laravel/framework` `^12.0`), PHP `^8.2` (disarankan **PHP >= 8.3** sesuai kebutuhan `maatwebsite/excel`) |
+| **Frontend & UI** | Blade Templates, Tailwind CSS v4 (`@tailwindcss/vite` `^4.0`), Alpine.js `3.14.8` |
 | **Asset Bundler** | Vite `^6.0`, `laravel-vite-plugin` `^1.2` |
-| **Database** | MySQL 8 (operasional lokal/produksi) & SQLite (pengujian otomatis) |
+| **Database** | MySQL 8 / MariaDB (operasional lokal/produksi, 24 tabel) & SQLite (pengujian otomatis) |
 | **Ekspor Laporan** | `barryvdh/laravel-dompdf` `^3.1` (PDF), `maatwebsite/excel` `^4.0` (`.xlsx`) |
-| **Email Testing** | Laravel Mail + Mailtrap Sandbox (SMTP) |
-| **Pengujian Otomatis** | PHPUnit `^11.5` (Feature & Unit Test) |
+| **Email & Notifikasi** | Laravel Mail — SMTP Domain Produksi (`noreply@jelangpulang.my.id`) / Mailtrap Sandbox (lokal) |
+| **Pengujian Otomatis** | PHPUnit `^11.5` (Feature & Unit Test — 79 test, 786 asersi) |
 
 ---
 
 ## Prasyarat & Panduan Instalasi Lokal
 
 ### Prasyarat
-- **PHP** >= 8.2 (dengan ekstensi standar Laravel seperti `pdo_mysql`, `gd`, `mbstring`, `zip`, `xml`)
+- **PHP** >= 8.3 (dengan ekstensi standar Laravel seperti `pdo_mysql`, `gd`, `mbstring`, `zip`, `xml`)
 - **Composer**
-- **Node.js** & **NPM**
-- **MySQL 8** (dapat menggunakan Laragon, XAMPP, atau Docker)
+- **Node.js** & **NPM** *(opsional bila aset `public/build` sudah tersedia)*
+- **MySQL 8 / MariaDB** (dapat menggunakan Laragon, XAMPP, atau Docker)
 
 ### Langkah Instalasi
-1. **Clone repository dan masuk ke direktori proyek:**
+1. **Clone repository (atau ekstrak arsip proyek) dan masuk ke direktori proyek:**
    ```bash
    git clone <url-repository-git> jelangpulang-coffee
    cd jelangpulang-coffee
    ```
 
-2. **Instal dependensi PHP dan JavaScript:**
+2. **Instal dependensi PHP dan kompilasi aset frontend:**
    ```bash
    composer install
    npm install
    npm run build
    ```
+   *(Jika mengekstrak arsip proyek yang sudah menyertakan folder `vendor/` dan `public/build/`, langkah ini dapat dilewati).*
 
 3. **Salin dan sesuaikan file environment:**
    ```bash
    cp .env.example .env
    ```
-   Buka file `.env`, buat database MySQL baru (misal `jelangpulang`), lalu sesuaikan konfigurasi database dan **Mailtrap Sandbox**:
+   Buka file `.env`, buat database MySQL baru (misal `jelangpulang`), lalu sesuaikan koneksi database dan **Mailtrap Sandbox** (atau SMTP produksi):
    ```dotenv
    APP_NAME="JelangPulang"
    APP_URL=http://127.0.0.1:8000
@@ -90,6 +93,7 @@
    DB_PASSWORD=
 
    MAIL_MAILER=smtp
+   MAIL_SCHEME=null
    MAIL_HOST=sandbox.smtp.mailtrap.io
    MAIL_PORT=2525
    MAIL_USERNAME=isi_username_mailtrap_anda
@@ -98,12 +102,14 @@
    MAIL_FROM_NAME="${APP_NAME}"
    ```
 
-4. **Generate kunci aplikasi, tautkan storage publik, lalu jalankan migrasi & seeder:**
-   ```bash
-   php artisan key:generate
-   php artisan storage:link
-   php artisan migrate:fresh --seed
-   ```
+4. **Generate kunci aplikasi dan isi database:**
+   - **Melalui migrasi & seeder Laravel:**
+     ```bash
+     php artisan key:generate
+     php artisan migrate:fresh --seed
+     ```
+   - **Atau melalui impor file SQL:** impor file `jelangpulang.sql` ke database MySQL yang telah dibuat, lalu jalankan `php artisan key:generate`.
+   - *(Opsional)* `php artisan storage:link` — meskipun tanpa symlink, berkas gambar di `storage/app/public/` tetap dilayani melalui route fallback `/storage/{path}` di `routes/web.php`.
 
 5. **Jalankan server pengembangan lokal:**
    ```bash
@@ -142,20 +148,20 @@ jelangpulang-coffee/
 │   ├── Http/
 │   │   ├── Controllers/    # Controller Publik, Pelanggan, Kasir POS, dan Back-Office Admin
 │   │   └── Middleware/     # Middleware RBAC pembatasan peran (EnsureRole)
-│   ├── Mail/               # Mailable untuk formulir kontak kedai (ContactInquiryMail)
-│   ├── Models/             # Model Eloquent (Order, Product, StockItem, Recipe, Refund, dll.)
+│   ├── Mail/               # Mailable untuk OTP pendaftaran & formulir kontak (RegisterOtpMail, ContactInquiryMail)
+│   ├── Models/             # Model Eloquent (Order, Product, StockItem, Recipe, Refund, EmailOtp, dll.)
 │   └── Services/           # Logika bisnis terpusat (OrderService, StockService, CartService, ReportService, AdminNotificationService)
 ├── database/
-│   ├── migrations/         # Skema tabel inti operasional kedai, BoM, mutasi stok, order, & audit log
+│   ├── migrations/         # Skema 24 tabel (inti operasional kedai, BoM, mutasi stok, order, email_otps, & Laravel)
 │   └── seeders/            # JelangPulangSeeder (master & BoM) dan DemoOperationsSeeder (data uji)
 ├── public/
 │   └── images/             # Aset gambar publik (logo, hero, foto menu WebP, tentang kami, favicon, QRIS)
 ├── resources/
 │   ├── css/                # Konfigurasi token desain Tailwind CSS v4 (Poppins & Inter)
 │   ├── js/                 # Utilitas frontend (debounce live search & Vite entry)
-│   └── views/              # Blade templates & komponen layout (admin, kasir, customer, auth, PDF export)
+│   └── views/              # Blade templates & komponen layout (admin, kasir, customer, auth, mail, PDF export)
 ├── routes/
-│   └── web.php             # Definisi seluruh rute aplikasi & pengelompokan middleware role
+│   └── web.php             # Definisi seluruh rute aplikasi, middleware role, & fallback aset /storage/{path}
 └── tests/
-    └── Feature/            # Suite test otomatis alur bisnis, RBAC, IDOR, stok, laporan, & UI
+    └── Feature/            # Suite test otomatis alur bisnis, OTP, reset sandi, hapus akun, RBAC, IDOR, stok, & laporan
 ```
