@@ -280,4 +280,87 @@ class CustomerProfileTest extends TestCase
             ->assertSee('Bayar di Kasir')
             ->assertDontSee('Pay_at_counter');
     }
+
+    public function test_pelanggan_dapat_menghapus_akun_dan_riwayat_order_tetap_tersimpan(): void
+    {
+        $user = User::where('role', 'user')->firstOrFail();
+
+        $completedOrder = Order::create([
+            'order_no' => 'JP-DEL-DONE-01',
+            'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'channel' => 'self_order',
+            'status' => 'selesai',
+            'payment_method' => 'cash',
+            'subtotal' => 22000,
+            'total' => 22000,
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('customer.profile.destroy'), [
+                'delete_password' => 'password',
+            ])
+            ->assertRedirect(route('home'))
+            ->assertSessionHas('success');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertDatabaseHas('orders', [
+            'id' => $completedOrder->id,
+            'order_no' => 'JP-DEL-DONE-01',
+            'user_id' => null,
+            'total' => 22000,
+        ]);
+    }
+
+    public function test_hapus_akun_gagal_jika_password_salah_atau_ada_pesanan_aktif(): void
+    {
+        $user = User::where('role', 'user')->firstOrFail();
+
+        $this->actingAs($user)
+            ->delete(route('customer.profile.destroy'), [
+                'delete_password' => 'salah-sandi',
+            ])
+            ->assertSessionHasErrors('delete_password');
+
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
+
+        Order::create([
+            'order_no' => 'JP-DEL-ACT-01',
+            'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'channel' => 'self_order',
+            'status' => 'diproses',
+            'payment_method' => 'cash',
+            'subtotal' => 22000,
+            'total' => 22000,
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('customer.profile.destroy'), [
+                'delete_password' => 'password',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
+    }
+
+    public function test_admin_dan_kasir_tidak_bisa_hapus_akun_lewat_endpoint_pelanggan(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $kasir = User::where('role', 'kasir')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('customer.profile.destroy'), ['delete_password' => 'password'])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($kasir)
+            ->delete(route('customer.profile.destroy'), ['delete_password' => 'password'])
+            ->assertRedirect(route('kasir.antrean'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+        $this->assertDatabaseHas('users', ['id' => $kasir->id]);
+    }
 }

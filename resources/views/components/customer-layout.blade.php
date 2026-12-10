@@ -186,6 +186,17 @@
                                         </svg>
                                         <span>Ganti Kata Sandi</span>
                                     </a>
+
+                                    <a href="{{ route('customer.profile') }}?modal=delete" class="flex items-center gap-2.5 px-4 min-h-11 text-xs font-medium text-danger hover:bg-cream-100 transition-colors">
+                                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                            <line x1="10" x2="10" y1="11" y2="17" />
+                                            <line x1="14" x2="14" y1="11" y2="17" />
+                                        </svg>
+                                        <span>Hapus Akun</span>
+                                    </a>
                                 @else
                                     <div class="px-4 py-1.5 text-xs font-semibold text-ink-secondary">
                                         Operasional Kedai

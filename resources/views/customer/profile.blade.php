@@ -3,9 +3,10 @@
 
     <div x-data="{
             editProfileModal: {{ ($errors->has('name') || $errors->has('email') || $errors->has('phone') || request('modal') === 'profile') ? 'true' : 'false' }},
-            editPasswordModal: {{ ($errors->has('current_password') || $errors->has('password') || request('modal') === 'password') ? 'true' : 'false' }}
+            editPasswordModal: {{ ($errors->has('current_password') || $errors->has('password') || request('modal') === 'password') ? 'true' : 'false' }},
+            deleteAccountModal: {{ ($errors->has('delete_password') || request('modal') === 'delete') ? 'true' : 'false' }}
          }"
-         @keydown.escape.window="editProfileModal = false; editPasswordModal = false"
+         @keydown.escape.window="editProfileModal = false; editPasswordModal = false; deleteAccountModal = false"
          class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
 
         @if($errors->any())
@@ -152,6 +153,34 @@
                     @endforeach
                 </div>
             @endif
+        </section>
+
+        <section aria-labelledby="delete-account-heading" class="bg-surface rounded-card p-6 sm:p-8 shadow-card border border-beige-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-xl">
+                <h2 id="delete-account-heading" class="font-heading text-base sm:text-lg font-semibold text-coffee-950">Hapus Akun Pelanggan</h2>
+                <p class="text-xs text-ink-secondary leading-relaxed">
+                    Menghapus akun bersifat permanen sehingga Anda tidak lagi bisa masuk dengan email ini. Riwayat transaksi kedai tetap tersimpan tanpa tertaut ke akun Anda.
+                </p>
+                @if($activeOrders->isNotEmpty())
+                    <p class="text-xs font-medium text-danger pt-0.5">
+                        Selesaikan atau tunggu pesanan aktif Anda berakhir terlebih dahulu sebelum menghapus akun.
+                    </p>
+                @endif
+            </div>
+
+            <button type="button"
+                    @click="deleteAccountModal = true"
+                    @if($activeOrders->isNotEmpty()) disabled @endif
+                    class="min-h-11 px-5 py-2 rounded-full bg-cream-100 border border-danger/40 text-danger text-xs font-semibold hover:bg-danger hover:text-surface disabled:opacity-50 disabled:pointer-events-none transition-colors motion-reduce:transition-none shrink-0 inline-flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    <line x1="10" x2="10" y1="11" y2="17" />
+                    <line x1="14" x2="14" y1="11" y2="17" />
+                </svg>
+                <span>Hapus Akun Permanen</span>
+            </button>
         </section>
 
         <div x-cloak
@@ -375,6 +404,87 @@
                                 :disabled="submitting"
                                 class="min-h-11 px-5 py-2 rounded-full bg-coffee-800 text-surface text-xs font-semibold hover:bg-coffee-950 active:bg-coffee-950 disabled:opacity-60 transition-colors motion-reduce:transition-none inline-flex items-center justify-center">
                             <span x-text="submitting ? 'Memperbarui...' : 'Perbarui Kata Sandi'">Perbarui Kata Sandi</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div x-cloak
+             x-show="deleteAccountModal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="delete-account-modal-title"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-coffee-950/60"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="bg-surface rounded-modal max-w-md w-[92%] sm:w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-modal border border-beige-200 space-y-5"
+                 @click.away="deleteAccountModal = false">
+                <div class="flex items-center justify-between border-b border-beige-200 pb-3">
+                    <div class="flex items-center gap-2 text-danger">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                            <path d="M12 9v4" />
+                            <path d="M12 17h.01" />
+                        </svg>
+                        <h2 id="delete-account-modal-title" class="font-heading text-xl font-semibold">Konfirmasi Hapus Akun</h2>
+                    </div>
+                    <button type="button"
+                            @click="deleteAccountModal = false"
+                            aria-label="Tutup dialog hapus akun"
+                            class="w-11 h-11 -mr-2 rounded-full inline-flex items-center justify-center text-ink-secondary hover:text-coffee-950 hover:bg-cream-100 transition-colors motion-reduce:transition-none">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                @if($errors->has('delete_password'))
+                    <div role="alert" class="p-3 rounded-card bg-danger text-surface text-xs space-y-1">
+                        <p class="font-semibold">{{ $errors->first('delete_password') }}</p>
+                    </div>
+                @endif
+
+                <p class="text-xs text-ink-secondary leading-relaxed">
+                    Apakah Anda yakin ingin menghapus akun <strong class="font-semibold text-coffee-950">{{ $user->email }}</strong> secara permanen? Tindakan ini tidak dapat dibatalkan.
+                </p>
+
+                <form action="{{ route('customer.profile.destroy') }}"
+                      method="POST"
+                      x-data="{ submitting: false }"
+                      @submit="submitting = true"
+                      class="space-y-4">
+                    @csrf
+                    @method('DELETE')
+
+                    <div>
+                        <label class="block text-xs font-semibold text-coffee-950 mb-1.5" for="modal_delete_password">
+                            Konfirmasi Kata Sandi Saat Ini <span class="text-danger">*</span>
+                        </label>
+                        <input type="password"
+                               id="modal_delete_password"
+                               name="delete_password"
+                               required
+                               autocomplete="current-password"
+                               placeholder="Masukkan kata sandi Anda"
+                               class="min-h-11 w-full px-3.5 py-2.5 rounded-input bg-surface text-sm text-ink border border-beige-300 focus:border-coffee-800 focus:ring-2 focus:ring-coffee-800/20">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-beige-200">
+                        <button type="button"
+                                @click="deleteAccountModal = false"
+                                class="min-h-11 px-4 py-2 rounded-full bg-cream-100 border border-beige-200 text-coffee-950 text-xs font-semibold hover:bg-beige-200 transition-colors motion-reduce:transition-none">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                :disabled="submitting"
+                                class="min-h-11 px-5 py-2 rounded-full bg-danger text-surface text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity motion-reduce:transition-none inline-flex items-center justify-center">
+                            <span x-text="submitting ? 'Menghapus...' : 'Ya, Hapus Akun'">Ya, Hapus Akun</span>
                         </button>
                     </div>
                 </form>

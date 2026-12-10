@@ -83,6 +83,7 @@ Route::middleware('auth')->prefix('profil')->name('customer.profile')->group(fun
     Route::get('/', [ProfileController::class, 'index']);
     Route::put('/', [ProfileController::class, 'updateProfile'])->name('.update');
     Route::put('/password', [ProfileController::class, 'updatePassword'])->name('.password');
+    Route::delete('/', [ProfileController::class, 'destroy'])->name('.destroy');
 });
 
 // Modul C: Kasir Operasional (FR-C01 s/d FR-C10)

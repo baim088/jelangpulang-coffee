@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EmailOtp;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
@@ -87,5 +90,48 @@ class ProfileController extends Controller
         ]);
 
         return back()->with('success', 'Kata sandi Anda berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus Akun Pelanggan Secara Permanen (Khusus Role Customer)
+     */
+    public function destroy(Request $request)
+    {
+        $user = auth()->user();
+
+        if ($user->role !== 'user') {
+            $redirectRoute = $user->isAdmin() ? 'admin.dashboard' : 'kasir.antrean';
+
+            return redirect()->route($redirectRoute)
+                ->with('error', 'Penghapusan akun mandiri hanya berlaku untuk akun pelanggan.');
+        }
+
+        $hasActiveOrders = Order::where('user_id', $user->id)
+            ->whereIn('status', ['menunggu_verifikasi', 'diproses'])
+            ->exists();
+
+        if ($hasActiveOrders) {
+            return back()->with('error', 'Akun belum dapat dihapus karena Anda masih memiliki pesanan aktif yang sedang diproses.');
+        }
+
+        $request->validate([
+            'delete_password' => 'required|current_password',
+        ], [
+            'delete_password.required'         => 'Masukkan kata sandi saat ini untuk mengonfirmasi penghapusan akun.',
+            'delete_password.current_password' => 'Kata sandi yang Anda masukkan tidak cocok.',
+        ]);
+
+        DB::transaction(function () use ($user) {
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            EmailOtp::where('email', $user->email)->delete();
+            $user->delete();
+        });
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')
+            ->with('success', 'Akun Anda telah berhasil dihapus secara permanen.');
     }
 }
