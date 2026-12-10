@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Matikan serve otomatis agar route /storage/{path} tidak dibajak dengan 403 saat symlink public/storage absen.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

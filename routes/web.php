@@ -159,3 +159,21 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/laporan-stok', [AdminReportController::class, 'stock'])->name('reports.stock');
     Route::get('/laporan-stok/ekspor/{format}', [AdminReportController::class, 'exportStock'])->name('reports.stock.export');
 });
+
+// Fallback penyajian aset publik (bukti QRIS, foto menu, logo QRIS) saat symlink public/storage tidak tersedia di shared hosting.
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+    $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
+
+    if ($cleanPath === '' || str_contains($cleanPath, '..') || !in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'], true)) {
+        abort(404);
+    }
+
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    $base = realpath($disk->path(''));
+    $full = $disk->exists($cleanPath) ? realpath($disk->path($cleanPath)) : false;
+
+    abort_unless($base && $full && str_starts_with($full, $base . DIRECTORY_SEPARATOR) && is_file($full), 404);
+
+    return response()->file($full);
+})->where('path', '.*');
