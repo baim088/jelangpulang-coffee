@@ -98,6 +98,8 @@
             </div>
             @error('email')
                 <p id="email-error" role="alert" class="text-danger text-xs font-medium mt-1.5">{{ $message }}</p>
+            @else
+                <p class="text-[11px] text-ink-secondary mt-1.5">Kode OTP 6 digit akan dikirim ke email ini untuk verifikasi pendaftaran.</p>
             @enderror
         </div>
 

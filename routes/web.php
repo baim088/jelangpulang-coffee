@@ -56,10 +56,18 @@ Route::get('/api/pesanan/{order_no}/status', [OrderController::class, 'apiStatus
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('guest')->group(function () {
+    Route::get('/daftar/verifikasi-otp', [AuthController::class, 'showVerifyOtp'])->name('register.verify');
+    Route::post('/daftar/verifikasi-otp', [AuthController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1')
+        ->name('register.verify.submit');
+    Route::post('/daftar/kirim-ulang-otp', [AuthController::class, 'resendOtp'])
+        ->middleware('throttle:5,1')
+        ->name('register.resend_otp');
+
     Route::get('/lupa-kata-sandi', [AuthController::class, 'showForgotPassword'])->name('password.request');
     Route::post('/lupa-kata-sandi', [AuthController::class, 'sendResetLink'])
         ->middleware('throttle:5,1')

@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegisterOtpMail;
 use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\JelangPulangSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CustomerProfileTest extends TestCase
@@ -77,6 +79,8 @@ class CustomerProfileTest extends TestCase
 
         auth()->logout();
 
+        Mail::fake();
+
         $regRes = $this->post('/register', [
             'name' => 'Pelanggan Baru',
             'email' => 'baru@jelangpulang.test',
@@ -84,7 +88,16 @@ class CustomerProfileTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
-        $regRes->assertRedirect(route('catalog.index'));
+        $regRes->assertRedirect(route('register.verify'));
+
+        $otpCode = null;
+        Mail::assertSent(RegisterOtpMail::class, function (RegisterOtpMail $mail) use (&$otpCode) {
+            $otpCode = $mail->otpCode;
+            return $mail->hasTo('baru@jelangpulang.test');
+        });
+
+        $verifyRes = $this->post(route('register.verify.submit'), ['otp' => $otpCode]);
+        $verifyRes->assertRedirect(route('catalog.index'));
     }
 
     public function test_guest_tetap_melihat_landing_page_dan_navigasi_publik(): void
