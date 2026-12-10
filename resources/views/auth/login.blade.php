@@ -90,7 +90,7 @@
             @enderror
         </div>
 
-        <div class="pt-0.5">
+        <div class="pt-0.5 flex flex-wrap items-center justify-between gap-2">
             <label for="remember" class="inline-flex items-center gap-2.5 min-h-11 text-xs font-medium text-ink-secondary cursor-pointer select-none">
                 <input type="checkbox"
                        id="remember"
@@ -99,6 +99,10 @@
                        class="w-4 h-4 rounded border-beige-300 text-coffee-800 accent-coffee-800 focus:ring-2 focus:ring-coffee-800">
                 <span>Ingat saya</span>
             </label>
+
+            <a href="{{ route('password.request') }}" class="min-h-11 inline-flex items-center px-1 text-xs font-semibold text-coffee-800 hover:text-coffee-950 hover:underline underline-offset-4">
+                Lupa kata sandi?
+            </a>
         </div>
 
         <button type="submit"

@@ -59,6 +59,17 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/lupa-kata-sandi', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [AuthController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+    Route::get('/atur-ulang-kata-sandi/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [AuthController::class, 'resetPassword'])
+        ->middleware('throttle:10,1')
+        ->name('password.update');
+});
+
 // Dashboard & Profil Pelanggan (Auth)
 Route::middleware('auth')->prefix('profil')->name('customer.profile')->group(function () {
     Route::get('/', [ProfileController::class, 'index']);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\CustomerResetPasswordNotification;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -34,6 +35,11 @@ class User extends Authenticatable
     public function isKasir(): bool
     {
         return $this->role === 'kasir' || $this->role === 'admin';
+    }
+
+    public function sendPasswordResetNotification(mixed $token): void
+    {
+        $this->notify(new CustomerResetPasswordNotification($token));
     }
 
     /**
